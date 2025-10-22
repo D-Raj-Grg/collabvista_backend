@@ -41,10 +41,18 @@ class Payment extends Model
         'gateway_response',
         'metadata',
         'notes',
+        'collaboration_id',
+        'payment_type',
+        'commission_rate',
+        'commission_amount',
+        'net_amount',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'commission_rate' => 'decimal:2',
+        'commission_amount' => 'decimal:2',
+        'net_amount' => 'decimal:2',
         'gateway_response' => 'array',
         'metadata' => 'array',
         'created_at' => 'datetime',
@@ -112,5 +120,56 @@ class Payment extends Model
     public function isRefunded(): bool
     {
         return $this->status === 'refunded';
+    }
+
+    // =====================================================
+    // CollabVista Relationships
+    // =====================================================
+
+    /**
+     * Get the collaboration for this payment.
+     */
+    public function collaboration(): BelongsTo
+    {
+        return $this->belongsTo(Collaboration::class);
+    }
+
+    /**
+     * Calculate commission for collaboration payments.
+     */
+    public function calculateCommission(float $rate = 15.0): array
+    {
+        $commissionAmount = round($this->amount * ($rate / 100), 2);
+        $netAmount = round($this->amount - $commissionAmount, 2);
+
+        return [
+            'commission_rate' => $rate,
+            'commission_amount' => $commissionAmount,
+            'net_amount' => $netAmount,
+        ];
+    }
+
+    /**
+     * Check if payment is for collaboration escrow.
+     */
+    public function isCollaborationEscrow(): bool
+    {
+        return $this->payment_type === 'ESCROW';
+    }
+
+    /**
+     * Check if payment is for subscription.
+     */
+    public function isSubscription(): bool
+    {
+        return $this->payment_type === 'SUBSCRIPTION';
+    }
+
+    /**
+     * Check if payment is for payout.
+     */
+    public function isPayout(): bool
+    {
+        return $this->payment_type === 'PAYOUT';
     }
 }

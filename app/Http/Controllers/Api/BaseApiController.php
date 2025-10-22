@@ -390,7 +390,6 @@ abstract class BaseApiController extends Controller
         ];
     }
 
-
     /**
      * Check team member limits for a workspace.
      * Returns an error response if limit is exceeded, null otherwise.

@@ -57,12 +57,15 @@ class AuthController extends BaseApiController
      * Creates a new user account, organization, and workspace. Optionally accepts an invitation token
      * to join an existing organization instead of creating a new one. Sends email verification and welcome emails.
      *
+     * **CollabVista**: Requires user_type selection (CREATOR or BRAND) to determine organization structure.
+     *
      * @unauthenticated
      *
      * @bodyParam first_name string required The user's first name. Example: John
      * @bodyParam last_name string required The user's last name. Example: Doe
      * @bodyParam email string required The user's email address. Example: john@example.com
      * @bodyParam password string required The user's password (min 8 characters). Example: password123
+     * @bodyParam user_type string required User account type: CREATOR or BRAND. Example: CREATOR
      * @bodyParam invitation_token string optional Invitation token to join an existing organization. Example: abc123xyz
      *
      * @response 201 {
@@ -70,7 +73,9 @@ class AuthController extends BaseApiController
      *   "data": {
      *     "access_token": "1|xyz...",
      *     "token_type": "Bearer",
-     *     "email_verified": false
+     *     "email_verified": false,
+     *     "user_type": "CREATOR",
+     *     "profile_completed": false
      *   },
      *   "message": "User registered successfully. Please check your email to verify your account."
      * }
@@ -87,6 +92,7 @@ class AuthController extends BaseApiController
                 'last_name' => $request->last_name,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
+                'user_type' => $request->user_type, // CREATOR or BRAND
             ]);
 
             // $user->email_verified_at = now();
@@ -125,9 +131,14 @@ class AuthController extends BaseApiController
 
                 $defaultPlanId = Plan::whereSlug(config('constants.default_org_plan_slug'))->value('id') ?? null;
 
+                // Generate organization name based on user type
+                $orgName = $request->user_type === 'CREATOR'
+                    ? $name // Creators get their name as org name
+                    : $name."'s Organization"; // Brands get "Name's Organization"
+
                 /** @var \App\Models\User $user */
                 $organization = $this->organizationService->create($user, [
-                    'name' => $name."'s Organization",
+                    'name' => $orgName,
                     'workspace_name' => $name."'s Workspace",
                     'plan_id' => $defaultPlanId,
                 ]);
@@ -148,10 +159,22 @@ class AuthController extends BaseApiController
 
             $token = $user->createToken('auth_token')->plainTextToken;
 
+            // Check if profile is completed
+            $profileCompleted = false;
+            if ($request->user_type === 'CREATOR') {
+                $profileCompleted = \App\Models\CreatorProfile::where('user_id', $user->id)->exists();
+            } elseif ($request->user_type === 'BRAND') {
+                // For brands, check if they have a brand profile via their organization
+                $org = $user->accessibleOrganizations()->first();
+                $profileCompleted = $org && \App\Models\BrandProfile::where('organization_id', $org->id)->exists();
+            }
+
             return $this->createdResponse([
                 'access_token' => $token,
                 'token_type' => 'Bearer',
                 'email_verified' => false,
+                'user_type' => $request->user_type,
+                'profile_completed' => $profileCompleted,
             ], 'User registered successfully. Please check your email to verify your account.');
         });
     }
@@ -160,6 +183,8 @@ class AuthController extends BaseApiController
      * Login user
      *
      * Authenticate user with email and password. Returns access token for subsequent API requests.
+     *
+     * **CollabVista**: Returns user_type and profile_completed status to guide frontend navigation.
      *
      * @unauthenticated
      *
@@ -172,7 +197,9 @@ class AuthController extends BaseApiController
      *     "access_token": "1|xyz...",
      *     "token_type": "Bearer",
      *     "email_verified": true,
-     *     "email_verified_at": "2024-01-15T10:30:00.000000Z"
+     *     "email_verified_at": "2024-01-15T10:30:00.000000Z",
+     *     "user_type": "CREATOR",
+     *     "profile_completed": true
      *   },
      *   "message": "Login successful"
      * }
@@ -199,11 +226,23 @@ class AuthController extends BaseApiController
         }
         $token = $user->createToken('auth_token')->plainTextToken;
 
+        // Check if profile is completed
+        $profileCompleted = false;
+        if ($user->user_type === 'CREATOR') {
+            $profileCompleted = \App\Models\CreatorProfile::where('user_id', $user->id)->exists();
+        } elseif ($user->user_type === 'BRAND') {
+            // For brands, check if they have a brand profile via their organization
+            $org = $user->accessibleOrganizations()->first();
+            $profileCompleted = $org && \App\Models\BrandProfile::where('organization_id', $org->id)->exists();
+        }
+
         return $this->successResponse([
             'access_token' => $token,
             'token_type' => 'Bearer',
             'email_verified' => (bool) $user->email_verified_at,
             'email_verified_at' => $user->email_verified_at,
+            'user_type' => $user->user_type,
+            'profile_completed' => $profileCompleted,
         ], 'Login successful');
     }
 
@@ -480,6 +519,16 @@ class AuthController extends BaseApiController
 
         // No workspace invitations - only organization invitations exist
 
+        // Check if profile is completed
+        $profileCompleted = false;
+        if ($user->user_type === 'CREATOR') {
+            $profileCompleted = \App\Models\CreatorProfile::where('user_id', $user->id)->exists();
+        } elseif ($user->user_type === 'BRAND') {
+            // For brands, check if they have a brand profile via their current organization
+            $currentOrg = $user->current_organization_id ? \App\Models\Organization::find($user->current_organization_id) : null;
+            $profileCompleted = $currentOrg && \App\Models\BrandProfile::where('organization_id', $currentOrg->id)->exists();
+        }
+
         return $this->successResponse([
             'user' => [
                 'name' => $user->name,
@@ -489,6 +538,8 @@ class AuthController extends BaseApiController
                 'email_verified_at' => $user->email_verified_at,
                 'current_organization_uuid' => $currentOrganizationUuid,
                 'current_workspace_uuid' => $currentWorkspaceUuid,
+                'user_type' => $user->user_type,
+                'profile_completed' => $profileCompleted,
             ],
             'organizations' => $organizations,
             'workspaces' => $workspaces,

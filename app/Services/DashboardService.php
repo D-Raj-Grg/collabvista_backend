@@ -19,7 +19,7 @@ class DashboardService
         }
 
         return [
-            'connections_count' => $workspace->connections()->count(),
+            'connections_count' => 0, // TODO: Implement connections for CollabVista
             'members_count' => $workspace->users()->count(),
             'workspace_name' => $workspace->name,
         ];

@@ -220,7 +220,7 @@ return [
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
                 'memory' => 256,
-            ]
+            ],
         ],
 
         'local' => [
@@ -230,7 +230,7 @@ return [
             'webhook-supervisor' => [
                 'maxProcesses' => 1, // Single webhook process for local
                 'memory' => 128,
-            ]
+            ],
         ],
     ],
 ];

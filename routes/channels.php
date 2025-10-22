@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Collaboration;
 use App\Services\WebSocketListenerService;
 use Illuminate\Support\Facades\Broadcast;
 
@@ -20,4 +21,39 @@ Broadcast::channel('custom.{sessionId}', function ($user, $sessionId) {
 
     // Only allow connection if session is available or already owned by this user
     return $connected;
+});
+
+/*
+|--------------------------------------------------------------------------
+| CollabVista Real-time Channels
+|--------------------------------------------------------------------------
+*/
+
+// Private channel for user notifications
+Broadcast::channel('user.{userId}', function ($user, $userId) {
+    return (int) $user->id === (int) $userId;
+});
+
+// Private channel for collaboration messages
+Broadcast::channel('collaboration.{collaborationId}', function ($user, $collaborationId) {
+    $collaboration = Collaboration::find($collaborationId);
+
+    if (! $collaboration) {
+        return false;
+    }
+
+    // Check if user is the creator
+    if ($user->user_type === 'CREATOR' && $collaboration->creator_id === $user->id) {
+        return ['id' => $user->id, 'name' => $user->first_name.' '.$user->last_name];
+    }
+
+    // Check if user belongs to the brand organization
+    if ($user->user_type === 'BRAND') {
+        $organizationIds = $user->accessibleOrganizations()->pluck('id');
+        if ($organizationIds->contains($collaboration->brand_id)) {
+            return ['id' => $user->id, 'name' => $user->first_name.' '.$user->last_name];
+        }
+    }
+
+    return false;
 });

@@ -62,6 +62,9 @@ class User extends Authenticatable
         'locale',
         'currency_preference',
         'timezone',
+        'user_type',
+        'phone',
+        'profile_image',
     ];
 
     /**
@@ -463,5 +466,81 @@ class User extends Authenticatable
         $environment = config('app.env') === 'production' ? 'live' : 'test';
 
         return $scCustomerIds[$environment] ?? null;
+    }
+
+    // =====================================================
+    // CollabVista Relationships
+    // =====================================================
+
+    /**
+     * Get the creator profile for the user.
+     */
+    public function creatorProfile()
+    {
+        return $this->hasOne(CreatorProfile::class);
+    }
+
+    /**
+     * Get the services created by the user (for creators).
+     */
+    public function services(): HasMany
+    {
+        return $this->hasMany(Service::class, 'creator_id');
+    }
+
+    /**
+     * Get the collaborations as a creator.
+     */
+    public function creatorCollaborations(): HasMany
+    {
+        return $this->hasMany(Collaboration::class, 'creator_id');
+    }
+
+    /**
+     * Get the payout requests made by the user.
+     */
+    public function payoutRequests(): HasMany
+    {
+        return $this->hasMany(PayoutRequest::class);
+    }
+
+    /**
+     * Get the messages sent by the user.
+     */
+    public function sentMessages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'sender_id');
+    }
+
+    /**
+     * Get the messages received by the user.
+     */
+    public function receivedMessages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'receiver_id');
+    }
+
+    /**
+     * Check if user is a creator.
+     */
+    public function isCreator(): bool
+    {
+        return $this->user_type === 'CREATOR';
+    }
+
+    /**
+     * Check if user is a brand.
+     */
+    public function isBrand(): bool
+    {
+        return $this->user_type === 'BRAND';
+    }
+
+    /**
+     * Check if user is an admin.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->user_type === 'ADMIN';
     }
 }

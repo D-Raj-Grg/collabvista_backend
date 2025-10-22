@@ -88,7 +88,6 @@ class EsewaGateway implements PaymentGatewayInterface
         }
     }
 
-
     /**
      * Verify payment with eSewa v2 API
      *

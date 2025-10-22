@@ -20,6 +20,7 @@ class BillingService
     public function __construct(
         protected CurrencyService $currencyService
     ) {}
+
     /**
      * Get the appropriate payment gateway
      */

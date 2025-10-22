@@ -19,6 +19,8 @@ class RegisterRequest extends FormRequest
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users', 'indisposable'],
             'password' => ['required', 'string', 'min:8'],
+            'user_type' => ['required', 'string', 'in:CREATOR,BRAND'],
+            'invitation_token' => ['sometimes', 'string'],
         ];
     }
 
@@ -30,6 +32,8 @@ class RegisterRequest extends FormRequest
             'email.unique' => 'This email is already registered',
             'email.indisposable' => 'Please use a valid, non-temporary email address to continue.',
             'password.min' => 'Password must be at least 8 characters',
+            'user_type.required' => 'Please select your account type (Creator or Brand)',
+            'user_type.in' => 'Account type must be either CREATOR or BRAND',
         ];
     }
 }

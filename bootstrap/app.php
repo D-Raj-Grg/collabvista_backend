@@ -6,6 +6,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -43,6 +44,11 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',
+        then: function () {
+            Route::prefix('api/admin')
+                ->middleware('api')
+                ->group(base_path('routes/api/admin.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // API-specific middleware configuration
@@ -66,6 +72,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'uuid.validate' => \App\Http\Middleware\ValidateUuidParameter::class,
             'context' => \App\Http\Middleware\EnsureValidUserContext::class,
             'rate.limit.headers' => \App\Http\Middleware\RateLimitHeaders::class,
+            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
         ]);
 
         // Web-specific middleware

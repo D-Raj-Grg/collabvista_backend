@@ -38,6 +38,7 @@ class Organization extends Model
         'settings',
         'currency',
         'market',
+        'industry',
     ];
 
     protected $casts = [
@@ -593,5 +594,33 @@ class Organization extends Model
         // Don't auto-attach free plan in created event
         // Let the OrganizationService handle plan attachment
         // This prevents race conditions with plan assignment
+    }
+
+    // =====================================================
+    // CollabVista Relationships
+    // =====================================================
+
+    /**
+     * Get the brand profile for the organization.
+     */
+    public function brandProfile()
+    {
+        return $this->hasOne(BrandProfile::class);
+    }
+
+    /**
+     * Get the campaigns for the organization (brand).
+     */
+    public function campaigns(): HasMany
+    {
+        return $this->hasMany(Campaign::class, 'brand_id');
+    }
+
+    /**
+     * Get the collaborations for the organization (as brand).
+     */
+    public function brandCollaborations(): HasMany
+    {
+        return $this->hasMany(Collaboration::class, 'brand_id');
     }
 }

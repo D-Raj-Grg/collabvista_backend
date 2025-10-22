@@ -14,8 +14,8 @@ class MockGateway implements PaymentGatewayInterface
     {
         try {
             // Generate a mock transaction ID
-            $transactionId = 'MOCK_' . uniqid() . '_' . time();
-            
+            $transactionId = 'MOCK_'.uniqid().'_'.time();
+
             // Redirect directly to frontend success page (the page will verify with backend)
             $frontendBase = rtrim(config('app.frontend_url'), '/');
             $paymentUrl = $frontendBase.'/payment/success?'.http_build_query([
@@ -33,7 +33,7 @@ class MockGateway implements PaymentGatewayInterface
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'error' => 'Mock payment initiation failed: ' . $e->getMessage(),
+                'error' => 'Mock payment initiation failed: '.$e->getMessage(),
             ];
         }
     }
@@ -63,7 +63,7 @@ class MockGateway implements PaymentGatewayInterface
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'error' => 'Mock payment verification failed: ' . $e->getMessage(),
+                'error' => 'Mock payment verification failed: '.$e->getMessage(),
             ];
         }
     }

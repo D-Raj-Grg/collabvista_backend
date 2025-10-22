@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Models;
+
+use App\Traits\HasUuid;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * @property int $id
+ * @property string $uuid
+ * @property int|null $campaign_id
+ * @property int $creator_id
+ * @property int $brand_id
+ * @property int|null $service_id
+ * @property string|null $brief
+ * @property array|null $deliverables
+ * @property float $agreed_price
+ * @property \Carbon\Carbon|null $deadline
+ * @property int $allowed_revisions
+ * @property int $revision_count
+ * @property string $status
+ * @property string $payment_status
+ * @property int|null $payment_id
+ * @property int|null $creator_rating
+ * @property string|null $creator_review
+ * @property int|null $brand_rating
+ * @property string|null $brand_review
+ * @property \Carbon\Carbon|null $disputed_at
+ * @property string|null $dispute_reason
+ * @property string|null $admin_notes
+ * @property \Carbon\Carbon|null $created_at
+ * @property \Carbon\Carbon|null $updated_at
+ * @property \Carbon\Carbon|null $deleted_at
+ */
+class Collaboration extends Model
+{
+    use HasFactory;
+    use HasUuid;
+    use SoftDeletes;
+
+    protected $fillable = [
+        'campaign_id',
+        'creator_id',
+        'brand_id',
+        'service_id',
+        'brief',
+        'deliverables',
+        'agreed_price',
+        'deadline',
+        'allowed_revisions',
+        'revision_count',
+        'status',
+        'payment_status',
+        'payment_id',
+        'creator_rating',
+        'creator_review',
+        'brand_rating',
+        'brand_review',
+        'disputed_at',
+        'dispute_reason',
+        'admin_notes',
+    ];
+
+    protected $casts = [
+        'deliverables' => 'array',
+        'agreed_price' => 'decimal:2',
+        'deadline' => 'date',
+        'allowed_revisions' => 'integer',
+        'revision_count' => 'integer',
+        'creator_rating' => 'integer',
+        'brand_rating' => 'integer',
+        'disputed_at' => 'datetime',
+    ];
+
+    protected $hidden = [
+        'id',
+        'campaign_id',
+        'creator_id',
+        'brand_id',
+        'service_id',
+        'payment_id',
+    ];
+
+    /**
+     * Get the campaign for the collaboration.
+     */
+    public function campaign(): BelongsTo
+    {
+        return $this->belongsTo(Campaign::class);
+    }
+
+    /**
+     * Get the creator for the collaboration.
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    /**
+     * Get the brand organization for the collaboration.
+     */
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class, 'brand_id');
+    }
+
+    /**
+     * Get the service for the collaboration.
+     */
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(Service::class);
+    }
+
+    /**
+     * Get the payment for the collaboration.
+     */
+    public function payment(): BelongsTo
+    {
+        return $this->belongsTo(Payment::class);
+    }
+
+    /**
+     * Get the messages for the collaboration.
+     */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class);
+    }
+
+    /**
+     * Scope to filter by status.
+     */
+    public function scopeWithStatus($query, string $status)
+    {
+        return $query->where('status', $status);
+    }
+
+    /**
+     * Scope to filter pending collaborations.
+     */
+    public function scopePending($query)
+    {
+        return $query->where('status', 'PENDING');
+    }
+
+    /**
+     * Scope to filter active collaborations.
+     */
+    public function scopeActive($query)
+    {
+        return $query->whereIn('status', ['ACCEPTED', 'IN_PROGRESS', 'DELIVERED']);
+    }
+
+    /**
+     * Scope to filter completed collaborations.
+     */
+    public function scopeCompleted($query)
+    {
+        return $query->where('status', 'COMPLETED');
+    }
+
+    /**
+     * Scope to filter disputed collaborations.
+     */
+    public function scopeDisputed($query)
+    {
+        return $query->where('status', 'DISPUTED');
+    }
+
+    /**
+     * Scope to filter by payment status.
+     */
+    public function scopeWithPaymentStatus($query, string $status)
+    {
+        return $query->where('payment_status', $status);
+    }
+
+    /**
+     * Check if collaboration can be rated.
+     */
+    public function canBeRated(): bool
+    {
+        return $this->status === 'COMPLETED';
+    }
+
+    /**
+     * Check if more revisions are allowed.
+     */
+    public function canRequestRevision(): bool
+    {
+        return $this->revision_count < $this->allowed_revisions;
+    }
+}

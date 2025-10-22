@@ -18,7 +18,6 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 /**
  * @group Payments
@@ -217,7 +216,7 @@ class PaymentController extends Controller
     }
 
     /**
-     * Verify payment and attach plan (supports guest verification)
+     * Verify payment and attach plan (supports guest verification and collaboration payments)
      */
     public function verify(Payment $payment, VerifyPaymentRequest $request): JsonResponse
     {
@@ -245,7 +244,71 @@ class PaymentController extends Controller
                 'q', 'payment_uuid',
             ]);
 
-            // Verify payment and attach plan
+            // Check if this is a collaboration payment (ESCROW type)
+            if ($payment->payment_type === 'ESCROW') {
+                // Handle collaboration payment verification
+                $collaboration = \App\Models\Collaboration::where('payment_id', $payment->id)->first();
+
+                if (! $collaboration) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Collaboration not found for this payment',
+                    ], 404);
+                }
+
+                // Check if payment is already completed (prevents duplicate verification)
+                if ($payment->status === 'completed') {
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'Collaboration payment already verified',
+                        'data' => [
+                            'payment_status' => 'completed',
+                            'collaboration_uuid' => $collaboration->uuid,
+                            'collaboration_status' => $collaboration->status,
+                            'payment_status' => $collaboration->payment_status,
+                            'payment_type' => 'ESCROW',
+                            'already_verified' => true,
+                        ],
+                    ]);
+                }
+
+                // Verify with gateway
+                $gatewayService = $this->billingService->getGateway($payment->gateway);
+                $verificationResult = $gatewayService->verifyPayment($payment, $verificationData);
+
+                if (! $verificationResult['success']) {
+                    $payment->update(['status' => 'failed']);
+
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Payment verification failed',
+                    ], 400);
+                }
+
+                // Update payment and collaboration
+                $payment->update([
+                    'status' => 'completed',
+                    'paid_at' => now(),
+                ]);
+
+                $collaboration->update([
+                    'status' => 'IN_PROGRESS',
+                    'payment_status' => 'ESCROWED',
+                ]);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Collaboration payment verified successfully',
+                    'data' => [
+                        'payment_status' => 'completed',
+                        'collaboration_uuid' => $collaboration->uuid,
+                        'collaboration_status' => 'IN_PROGRESS',
+                        'payment_type' => 'ESCROW',
+                    ],
+                ]);
+            }
+
+            // Regular plan payment verification
             $result = $this->billingService->verifyAndAttachPlan($payment, $verificationData);
 
             if (! $result['success']) {
