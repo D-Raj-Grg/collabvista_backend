@@ -60,9 +60,15 @@ class PaymentService
         $wallet = Wallet::getOrCreate($collaboration->creator_id);
 
         // Credit creator wallet with net amount
+        $briefPreview = $collaboration->brief
+            ? (strlen($collaboration->brief) > 50
+                ? substr($collaboration->brief, 0, 50) . '...'
+                : $collaboration->brief)
+            : "Collaboration #{$collaboration->id}";
+
         $transaction = $wallet->credit(
             $netAmount,
-            "Payment for collaboration #{$collaboration->id}",
+            "Payment received: {$briefPreview}",
             Collaboration::class,
             $collaboration->id,
             [
@@ -70,6 +76,8 @@ class PaymentService
                 'commission' => $commission,
                 'commission_rate' => self::COMMISSION_RATE,
                 'payment_id' => $payment->id,
+                'collaboration_uuid' => $collaboration->uuid,
+                'collaboration_brief' => $collaboration->brief,
             ]
         );
 

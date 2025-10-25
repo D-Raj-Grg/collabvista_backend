@@ -22,6 +22,48 @@ class UploadController extends BaseApiController
     }
 
     /**
+     * Auto-detect upload context from authenticated user
+     * Falls back to provided values if available
+     */
+    private function determineUploadContext(Request $request): array
+    {
+        $user = $request->user();
+
+        // Use provided values or auto-detect
+        $userType = $request->input('user_type');
+        $userId = $request->input('user_id');
+        $category = $request->input('category');
+
+        // Auto-detect user_type if not provided
+        if (!$userType && $user) {
+            $userType = strtolower($user->user_type ?? 'creator');
+        }
+
+        // Auto-detect user_id if not provided
+        if (!$userId && $user) {
+            if ($userType === 'creator') {
+                $userId = (string) $user->id;
+            } elseif ($userType === 'brand') {
+                // For brands, use current organization ID
+                $userId = (string) ($user->current_organization_id ?? $user->id);
+            } else {
+                $userId = (string) $user->id;
+            }
+        }
+
+        // Default category to 'deliverables' if not provided
+        if (!$category) {
+            $category = 'deliverables';
+        }
+
+        return [
+            'user_type' => $userType,
+            'user_id' => $userId,
+            'category' => $category,
+        ];
+    }
+
+    /**
      * Upload image
      *
      * Upload an image file for profile pictures, logos, or portfolio content samples.
@@ -53,18 +95,23 @@ class UploadController extends BaseApiController
     {
         $request->validate([
             'file' => 'required|file|mimes:jpg,jpeg,png,webp,gif|max:5120',
-            'user_type' => 'required|string|in:creator,brand,collaboration',
-            'user_id' => 'required|string',
-            'category' => 'required|string|in:profile,portfolio,briefs,deliverables,documents',
+            'user_type' => 'nullable|string|in:creator,brand,collaboration',
+            'user_id' => 'nullable|string',
+            'category' => 'nullable|string|in:profile,portfolio,briefs,deliverables,documents',
         ]);
 
         try {
             $file = $request->file('file');
-            $userType = $request->input('user_type');
-            $userId = $request->input('user_id');
-            $category = $request->input('category');
 
-            $result = $this->fileUploadService->uploadImage($file, $userType, $userId, $category);
+            // Auto-detect context from authenticated user
+            $context = $this->determineUploadContext($request);
+
+            $result = $this->fileUploadService->uploadImage(
+                $file,
+                $context['user_type'],
+                $context['user_id'],
+                $context['category']
+            );
 
             return $this->createdResponse($result, 'Image uploaded successfully');
         } catch (\InvalidArgumentException $e) {
@@ -104,18 +151,23 @@ class UploadController extends BaseApiController
     {
         $request->validate([
             'file' => 'required|file|mimes:pdf,doc,docx,txt|max:10240',
-            'user_type' => 'required|string|in:creator,brand,collaboration',
-            'user_id' => 'required|string',
-            'category' => 'required|string|in:briefs,contracts,documents,deliverables',
+            'user_type' => 'nullable|string|in:creator,brand,collaboration',
+            'user_id' => 'nullable|string',
+            'category' => 'nullable|string|in:briefs,contracts,documents,deliverables',
         ]);
 
         try {
             $file = $request->file('file');
-            $userType = $request->input('user_type');
-            $userId = $request->input('user_id');
-            $category = $request->input('category');
 
-            $result = $this->fileUploadService->uploadDocument($file, $userType, $userId, $category);
+            // Auto-detect context from authenticated user
+            $context = $this->determineUploadContext($request);
+
+            $result = $this->fileUploadService->uploadDocument(
+                $file,
+                $context['user_type'],
+                $context['user_id'],
+                $context['category']
+            );
 
             return $this->createdResponse($result, 'Document uploaded successfully');
         } catch (\InvalidArgumentException $e) {
@@ -155,18 +207,23 @@ class UploadController extends BaseApiController
     {
         $request->validate([
             'file' => 'required|file|mimes:mp4,mov,avi,wmv,flv,webm|max:102400',
-            'user_type' => 'required|string|in:creator,brand,collaboration',
-            'user_id' => 'required|string',
-            'category' => 'required|string|in:portfolio,deliverables',
+            'user_type' => 'nullable|string|in:creator,brand,collaboration',
+            'user_id' => 'nullable|string',
+            'category' => 'nullable|string|in:portfolio,deliverables',
         ]);
 
         try {
             $file = $request->file('file');
-            $userType = $request->input('user_type');
-            $userId = $request->input('user_id');
-            $category = $request->input('category');
 
-            $result = $this->fileUploadService->uploadVideo($file, $userType, $userId, $category);
+            // Auto-detect context from authenticated user
+            $context = $this->determineUploadContext($request);
+
+            $result = $this->fileUploadService->uploadVideo(
+                $file,
+                $context['user_type'],
+                $context['user_id'],
+                $context['category']
+            );
 
             return $this->createdResponse($result, 'Video uploaded successfully');
         } catch (\InvalidArgumentException $e) {

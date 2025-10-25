@@ -125,6 +125,25 @@ class NotificationService
     }
 
     /**
+     * Send payment released notification to creator.
+     */
+    public function sendPaymentReleasedNotification(User $creator, $collaboration, float $netAmount): Notification
+    {
+        return $this->create(
+            user: $creator,
+            type: 'payment_released',
+            title: 'Payment Released',
+            message: "NPR {$netAmount} has been released to your wallet from collaboration #{$collaboration->id}",
+            data: [
+                'collaboration_uuid' => $collaboration->uuid,
+                'net_amount' => $netAmount,
+                'total_amount' => $collaboration->agreed_price,
+            ],
+            actionUrl: '/wallet'
+        );
+    }
+
+    /**
      * Send payout approved notification to creator.
      */
     public function notifyPayoutApproved(User $creator, array $payoutData): Notification

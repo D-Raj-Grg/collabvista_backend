@@ -8,6 +8,7 @@ use App\Models\Organization;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\BillingService;
+use App\Services\NotificationService;
 use App\Services\PaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -521,7 +522,7 @@ class CollaborationController extends BaseApiController
      *   }
      * }
      */
-    public function approveDeliverable(string $uuid, Request $request): JsonResponse
+    public function approveDeliverable(string $uuid, Request $request, PaymentService $paymentService, NotificationService $notificationService): JsonResponse
     {
         $user = $request->user();
 
@@ -533,28 +534,44 @@ class CollaborationController extends BaseApiController
             'feedback' => 'nullable|string|max:1000',
         ]);
 
-        $collaboration = Collaboration::where('uuid', $uuid)->firstOrFail();
+        return DB::transaction(function () use ($uuid, $user, $paymentService, $notificationService) {
+            $collaboration = Collaboration::where('uuid', $uuid)
+                ->with(['payment', 'creator'])
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        // Authorization check
-        $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
-        if (! $organizationIds->contains($collaboration->brand_id)) {
-            return $this->forbiddenResponse('You do not have permission to approve this deliverable');
-        }
+            // Authorization check
+            $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
+            if (! $organizationIds->contains($collaboration->brand_id)) {
+                return $this->forbiddenResponse('You do not have permission to approve this deliverable');
+            }
 
-        if ($collaboration->status !== 'DELIVERED') {
-            return $this->errorResponse('Can only approve delivered collaborations');
-        }
+            if ($collaboration->status !== 'DELIVERED') {
+                return $this->errorResponse('Can only approve delivered collaborations');
+            }
 
-        $collaboration->update([
-            'status' => 'COMPLETED',
-        ]);
+            $collaboration->update([
+                'status' => 'COMPLETED',
+            ]);
 
-        // TODO: Trigger payment release event
-        // TODO: Update payment status to RELEASED
-        // TODO: Credit creator wallet
-        // TODO: Send notification to creator
+            // Auto-release payment to creator's wallet
+            if ($collaboration->payment && $collaboration->payment_status === 'ESCROWED') {
+                // Process payment and credit wallet
+                $result = $paymentService->processCollaborationPayment($collaboration, $collaboration->payment);
 
-        return $this->successResponse($collaboration, 'Deliverable approved. Payment will be released to creator.');
+                // Update collaboration payment status
+                $collaboration->update(['payment_status' => 'RELEASED']);
+
+                // Send notification to creator
+                $notificationService->sendPaymentReleasedNotification(
+                    $collaboration->creator,
+                    $collaboration,
+                    $result['net_amount']
+                );
+            }
+
+            return $this->successResponse($collaboration, 'Deliverable approved. Payment has been released to creator\'s wallet.');
+        });
     }
 
     /**
