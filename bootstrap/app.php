@@ -87,6 +87,12 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\WebHeaders::class,
         ]);
 
+        // Exclude broadcasting auth from CSRF verification (uses Bearer token authentication)
+        $middleware->validateCsrfTokens(except: [
+            '/api/broadcasting/auth',
+            '/broadcasting/auth',
+        ]);
+
         // Keep full web middleware stack including CSRF protection for web routes
     })
     ->withExceptions(function (Exceptions $exceptions): void {

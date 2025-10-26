@@ -5,11 +5,11 @@ namespace App\Events;
 use App\Models\Notification;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class NotificationSent implements ShouldBroadcast
+class NotificationSent implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
@@ -18,7 +18,13 @@ class NotificationSent implements ShouldBroadcast
      */
     public function __construct(
         public Notification $notification
-    ) {}
+    ) {
+        \Log::info('[NotificationSent Event] Constructor called', [
+            'user_id' => $notification->user_id,
+            'channel' => 'user.'.$notification->user_id,
+            'event' => 'notification.sent',
+        ]);
+    }
 
     /**
      * Get the channels the event should broadcast on.
