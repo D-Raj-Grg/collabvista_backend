@@ -27,8 +27,14 @@ class MessageSent implements ShouldBroadcast
      */
     public function broadcastOn(): array
     {
+        // Use partner-based channel (brand-creator pair) instead of collaboration-specific
+        // This allows messages from all collaborations between the same partners to share a channel
+        $ids = [$this->message->sender_id, $this->message->receiver_id];
+        sort($ids);
+        $channelName = 'conversation.'.implode('-', $ids);
+
         return [
-            new PrivateChannel('collaboration.'.$this->message->collaboration_id),
+            new PrivateChannel($channelName),
         ];
     }
 
@@ -37,7 +43,7 @@ class MessageSent implements ShouldBroadcast
      */
     public function broadcastAs(): string
     {
-        return 'message.sent';
+        return 'MessageSent';
     }
 
     /**
@@ -47,18 +53,25 @@ class MessageSent implements ShouldBroadcast
     {
         return [
             'message' => [
+                'id' => $this->message->id,
                 'uuid' => $this->message->uuid,
                 'sender_id' => $this->message->sender_id,
                 'receiver_id' => $this->message->receiver_id,
+                'is_system' => $this->message->is_system,
                 'message' => $this->message->message,
                 'attachments' => $this->message->attachments,
                 'read_at' => $this->message->read_at,
                 'created_at' => $this->message->created_at->toIso8601String(),
-                'sender' => [
+                'sender' => $this->message->sender ? [
                     'uuid' => $this->message->sender->uuid,
+                    'name' => $this->message->sender->name,
                     'first_name' => $this->message->sender->first_name,
                     'last_name' => $this->message->sender->last_name,
                     'profile_image' => $this->message->sender->profile_image,
+                ] : null,
+                'collaboration' => [
+                    'uuid' => $this->message->collaboration->uuid,
+                    'brief' => $this->message->collaboration->brief,
                 ],
             ],
         ];

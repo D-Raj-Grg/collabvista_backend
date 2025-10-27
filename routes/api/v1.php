@@ -256,7 +256,9 @@ Route::middleware(['App\Http\Middleware\RateLimitHeaders'])->group(function (): 
             Route::get('/conversations', [MessageController::class, 'conversations']); // List all conversations
             Route::get('/collaborations/{uuid}/messages', [MessageController::class, 'index']); // Get conversation messages
             Route::post('/collaborations/{uuid}/messages', [MessageController::class, 'store']); // Send message
-            Route::patch('/messages/{uuid}/read', [MessageController::class, 'markAsRead']); // Mark as read
+            Route::patch('/messages/{uuid}/read', [MessageController::class, 'markAsRead']); // Mark single message as read
+            Route::delete('/conversations/{uuid}', [MessageController::class, 'deleteConversation']); // Delete conversation
+            Route::patch('/conversations/{uuid}/mark-as-read', [MessageController::class, 'markConversationAsRead']); // Mark conversation as read
         });
 
         // Workspace Settings

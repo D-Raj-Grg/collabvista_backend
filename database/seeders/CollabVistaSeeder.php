@@ -16,10 +16,17 @@ class CollabVistaSeeder extends Seeder
     /**
      * Run the database seeds.
      *
+     * ⚠️ MANUAL TESTING ONLY - Not run automatically by DatabaseSeeder
+     *
+     * Usage: php artisan db:seed --class=CollabVistaSeeder
+     *
      * Generates test data for CollabVista:
      * - 10 creators with profiles and services
      * - 5 brands with profiles and campaigns
      * - 10 sample collaborations
+     *
+     * Note: This adds data to existing database. To reset completely:
+     * php artisan migrate:fresh --seed (⚠️ DELETES ALL DATA)
      */
     public function run(): void
     {

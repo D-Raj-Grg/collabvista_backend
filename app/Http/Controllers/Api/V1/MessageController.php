@@ -21,9 +21,10 @@ class MessageController extends BaseApiController
     /**
      * Get conversation messages
      *
-     * Retrieve all messages for a specific collaboration.
+     * Retrieve ALL messages between the brand-creator pair across all their collaborations.
+     * Uses any collaboration UUID to identify the partner, then fetches all messages.
      *
-     * @urlParam uuid string required Collaboration UUID. Example: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam uuid string required Collaboration UUID (used to identify partner). Example: 550e8400-e29b-41d4-a716-446655440000
      *
      * @queryParam since string optional Only fetch messages after this timestamp (ISO 8601). Example: 2025-10-19T10:30:00Z
      *
@@ -32,9 +33,11 @@ class MessageController extends BaseApiController
      *   "data": [{
      *     "uuid": "msg-550e8400-e29b-41d4-a716-446655440000",
      *     "message": "Hello! I've uploaded the first draft",
+     *     "is_system": false,
      *     "attachments": ["uploads/collaborations/123/messages/file.pdf"],
      *     "read_at": null,
      *     "sender": {"uuid": "user-123", "name": "John Doe"},
+     *     "collaboration": {"uuid": "collab-123", "brief": "..."},
      *     "created_at": "2025-10-19T10:30:00.000000Z"
      *   }]
      * }
@@ -44,16 +47,22 @@ class MessageController extends BaseApiController
         $user = $request->user();
 
         // Get collaboration and verify access
-        $collaboration = Collaboration::where('uuid', $uuid)->firstOrFail();
+        $collaboration = Collaboration::where('uuid', $uuid)
+            ->with(['creator', 'brand'])
+            ->firstOrFail();
 
-        // Authorization check
+        // Authorization check & identify partner
         $authorized = false;
+        $partnerId = null;
+
         if ($user->user_type === 'CREATOR' && $collaboration->creator_id === $user->id) {
             $authorized = true;
+            $partnerId = $collaboration->brand_id;
         } elseif ($user->user_type === 'BRAND') {
             $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
             if ($organizationIds->contains($collaboration->brand_id)) {
                 $authorized = true;
+                $partnerId = $collaboration->creator_id;
             }
         }
 
@@ -61,8 +70,25 @@ class MessageController extends BaseApiController
             return $this->forbiddenResponse('You do not have access to this conversation');
         }
 
-        $query = Message::where('collaboration_id', $collaboration->id)
-            ->with(['sender', 'receiver']);
+        // Get ALL collaborations with this partner
+        $collaborationQuery = Collaboration::query();
+
+        if ($user->user_type === 'CREATOR') {
+            // Creator viewing: get all collaborations between this creator and the brand
+            $collaborationQuery->where('creator_id', $user->id)
+                ->where('brand_id', $partnerId);
+        } else {
+            // Brand viewing: get all collaborations between any accessible brand orgs and this creator
+            $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
+            $collaborationQuery->whereIn('brand_id', $organizationIds)
+                ->where('creator_id', $partnerId);
+        }
+
+        $allCollaborationIds = $collaborationQuery->pluck('id')->toArray();
+
+        // Fetch ALL messages from all collaborations with this partner
+        $query = Message::whereIn('collaboration_id', $allCollaborationIds)
+            ->with(['sender', 'receiver', 'collaboration']);
 
         // If 'since' parameter provided, only fetch newer messages (for polling)
         if ($request->filled('since')) {
@@ -72,8 +98,8 @@ class MessageController extends BaseApiController
         $messages = $query->orderBy('created_at', 'asc')
             ->paginate(50);
 
-        // Mark received messages as read
-        Message::where('collaboration_id', $collaboration->id)
+        // Mark received messages as read (across all collaborations)
+        Message::whereIn('collaboration_id', $allCollaborationIds)
             ->where('receiver_id', $user->id)
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
@@ -146,7 +172,7 @@ class MessageController extends BaseApiController
                 'attachments' => $validated['attachments'] ?? null,
             ]);
 
-            $message->load(['sender', 'receiver']);
+            $message->load(['sender', 'receiver', 'collaboration']);
 
             // Broadcast real-time message event via Reverb
             broadcast(new MessageSent($message))->toOthers();
@@ -189,21 +215,24 @@ class MessageController extends BaseApiController
     /**
      * List all conversations
      *
-     * Get a list of all collaborations with their latest message and unread count.
-     * Grouped by collaboration for easy conversation navigation.
+     * Get a list of all conversations grouped by brand-creator pair.
+     * Each conversation includes messages from ALL collaborations between the same partners.
      *
      * @response 200 {
      *   "success": true,
      *   "data": [{
-     *     "collaboration": {
+     *     "uuid": "partner-conversation-uuid",
+     *     "partner": {"uuid": "user-123", "name": "John Doe", "avatar": "..."},
+     *     "latest_collaboration": {
      *       "uuid": "550e8400-e29b-41d4-a716-446655440000",
      *       "brief": "Create 3 TikTok videos",
      *       "status": "IN_PROGRESS",
-     *       "creator": {"name": "John Doe"},
-     *       "brand": {"name": "ACME Corp"}
+     *       "campaign": {"title": "Summer Campaign"}
      *     },
+     *     "collaborations_count": 3,
      *     "latest_message": {
      *       "message": "Sounds good!",
+     *       "is_system": false,
      *       "created_at": "2025-10-19T10:30:00.000000Z"
      *     },
      *     "unread_count": 2
@@ -225,41 +254,92 @@ class MessageController extends BaseApiController
         }
 
         $collaborations = $query->with(['creator', 'brand', 'campaign'])
-            // Show all collaborations (including those without messages yet)
+            ->orderBy('created_at', 'desc')
             ->get();
 
-        $conversations = $collaborations->map(function ($collaboration) use ($user) {
-            // Get latest message
-            $latestMessage = Message::where('collaboration_id', $collaboration->id)
+        // Group collaborations by partner (brand-creator pair)
+        $conversationsMap = [];
+
+        foreach ($collaborations as $collaboration) {
+            // Determine the partner (the other person in the conversation)
+            $partner = $user->user_type === 'CREATOR'
+                ? $collaboration->brand
+                : $collaboration->creator;
+
+            $partnerId = $partner->id;
+
+            // Initialize conversation for this partner if not exists
+            if (! isset($conversationsMap[$partnerId])) {
+                $conversationsMap[$partnerId] = [
+                    'partner' => $partner,
+                    'collaborations' => [],
+                ];
+            }
+
+            // Add this collaboration to the partner's conversation
+            $conversationsMap[$partnerId]['collaborations'][] = $collaboration;
+        }
+
+        // Build the response for each conversation
+        $conversations = collect($conversationsMap)->map(function ($data) use ($user) {
+            $partner = $data['partner'];
+            $collaborations = collect($data['collaborations']);
+
+            // Get most recent collaboration
+            $latestCollaboration = $collaborations->first();
+
+            // Get all collaboration IDs for this partner
+            $collaborationIds = $collaborations->pluck('id')->toArray();
+
+            // Get latest message across all collaborations with this partner
+            $latestMessage = Message::whereIn('collaboration_id', $collaborationIds)
                 ->orderBy('created_at', 'desc')
                 ->first();
 
-            // Get unread count
-            $unreadCount = Message::where('collaboration_id', $collaboration->id)
+            // Get unread count across all collaborations with this partner
+            $unreadCount = Message::whereIn('collaboration_id', $collaborationIds)
                 ->where('receiver_id', $user->id)
                 ->whereNull('read_at')
                 ->count();
 
+            // Create a unique conversation UUID based on the pair
+            // Use consistent ordering to ensure same UUID regardless of who's viewing
+            $ids = [$user->id, $partner->id];
+            sort($ids);
+            $conversationUuid = 'conv-' . md5(implode('-', $ids));
+
             return [
-                'collaboration' => [
-                    'uuid' => $collaboration->uuid,
-                    'brief' => $collaboration->brief,
-                    'status' => $collaboration->status,
-                    'creator' => [
-                        'uuid' => $collaboration->creator->uuid,
-                        'name' => $collaboration->creator->name,
-                    ],
-                    'brand' => [
-                        'uuid' => $collaboration->brand->uuid,
-                        'name' => $collaboration->brand->name,
-                    ],
+                'uuid' => $conversationUuid,
+                'partner' => [
+                    'uuid' => $partner->uuid,
+                    'name' => $partner->name,
+                    'avatar' => $partner->profile_image ?? $partner->logo ?? null,
                 ],
+                'latest_collaboration' => [
+                    'uuid' => $latestCollaboration->uuid,
+                    'brief' => $latestCollaboration->brief,
+                    'status' => $latestCollaboration->status,
+                    'campaign' => $latestCollaboration->campaign ? [
+                        'title' => $latestCollaboration->campaign->title,
+                    ] : null,
+                ],
+                'collaborations_count' => $collaborations->count(),
                 'latest_message' => $latestMessage ? [
                     'message' => $latestMessage->message,
-                    'sender_name' => $latestMessage->sender->name,
+                    'is_system' => $latestMessage->is_system,
                     'created_at' => $latestMessage->created_at,
                 ] : null,
                 'unread_count' => $unreadCount,
+                // Keep these for frontend compatibility
+                'creator' => $user->user_type === 'CREATOR' ? [
+                    'uuid' => $user->uuid,
+                    'name' => $user->name,
+                ] : $partner->uuid,
+                'brand' => $user->user_type === 'BRAND' ? $partner : [
+                    'uuid' => $partner->uuid,
+                    'name' => $partner->name,
+                    'logo' => $partner->logo ?? null,
+                ],
             ];
         });
 
@@ -269,5 +349,151 @@ class MessageController extends BaseApiController
         })->values();
 
         return $this->successResponse($sorted);
+    }
+
+    /**
+     * Delete conversation
+     *
+     * Soft delete all messages between the current user and their partner.
+     * Partner is identified via any collaboration UUID.
+     *
+     * @urlParam uuid string required Collaboration UUID (used to identify partner). Example: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Conversation deleted successfully"
+     * }
+     */
+    public function deleteConversation(string $uuid, Request $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+
+            // Get collaboration to identify partner
+            $collaboration = Collaboration::where('uuid', $uuid)
+                ->with(['creator', 'brand'])
+                ->first();
+
+            if (! $collaboration) {
+                return $this->errorResponse('Conversation not found', 404);
+            }
+
+            // Authorization check & identify partner
+            $authorized = false;
+            $partnerId = null;
+
+            if ($user->user_type === 'CREATOR' && $collaboration->creator_id === $user->id) {
+                $authorized = true;
+                $partnerId = $collaboration->brand_id;
+            } elseif ($user->user_type === 'BRAND') {
+                $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
+                if ($organizationIds->contains($collaboration->brand_id)) {
+                    $authorized = true;
+                    $partnerId = $collaboration->creator_id;
+                }
+            }
+
+            if (! $authorized) {
+                return $this->forbiddenResponse('You do not have access to this conversation');
+            }
+
+            // Get ALL collaborations with this partner
+            $collaborationQuery = Collaboration::query();
+
+            if ($user->user_type === 'CREATOR') {
+                $collaborationQuery->where('creator_id', $user->id)
+                    ->where('brand_id', $partnerId);
+            } else {
+                $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
+                $collaborationQuery->whereIn('brand_id', $organizationIds)
+                    ->where('creator_id', $partnerId);
+            }
+
+            $allCollaborationIds = $collaborationQuery->pluck('id')->toArray();
+
+            if (empty($allCollaborationIds)) {
+                return $this->errorResponse('No messages found to delete', 404);
+            }
+
+            // Soft delete all messages in these collaborations
+            $deletedCount = Message::whereIn('collaboration_id', $allCollaborationIds)
+                ->delete();
+
+            return $this->successResponse([
+                'deleted_count' => $deletedCount,
+                'collaboration_ids' => $allCollaborationIds,
+            ], 'Conversation deleted successfully');
+        } catch (\Exception $e) {
+            \Log::error('Delete conversation failed: ' . $e->getMessage(), [
+                'uuid' => $uuid,
+                'user_id' => $request->user()->id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return $this->errorResponse('Failed to delete conversation: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /**
+     * Mark conversation as read
+     *
+     * Mark all messages from partner as read.
+     *
+     * @urlParam uuid string required Collaboration UUID (used to identify partner). Example: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Conversation marked as read"
+     * }
+     */
+    public function markConversationAsRead(string $uuid, Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        // Get collaboration to identify partner
+        $collaboration = Collaboration::where('uuid', $uuid)
+            ->with(['creator', 'brand'])
+            ->firstOrFail();
+
+        // Authorization check & identify partner
+        $authorized = false;
+        $partnerId = null;
+
+        if ($user->user_type === 'CREATOR' && $collaboration->creator_id === $user->id) {
+            $authorized = true;
+            $partnerId = $collaboration->brand_id;
+        } elseif ($user->user_type === 'BRAND') {
+            $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
+            if ($organizationIds->contains($collaboration->brand_id)) {
+                $authorized = true;
+                $partnerId = $collaboration->creator_id;
+            }
+        }
+
+        if (! $authorized) {
+            return $this->forbiddenResponse('You do not have access to this conversation');
+        }
+
+        // Get ALL collaborations with this partner
+        $collaborationQuery = Collaboration::query();
+
+        if ($user->user_type === 'CREATOR') {
+            $collaborationQuery->where('creator_id', $user->id)
+                ->where('brand_id', $partnerId);
+        } else {
+            $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
+            $collaborationQuery->whereIn('brand_id', $organizationIds)
+                ->where('creator_id', $partnerId);
+        }
+
+        $allCollaborationIds = $collaborationQuery->pluck('id')->toArray();
+
+        // Mark all unread messages as read
+        Message::whereIn('collaboration_id', $allCollaborationIds)
+            ->where('receiver_id', $user->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return $this->successResponse(null, 'Conversation marked as read');
     }
 }

@@ -240,11 +240,11 @@
                                                     <li class="tocify-item level-2" data-unique="collaborations-GETapi-v1-collaborations">
                                 <a href="#collaborations-GETapi-v1-collaborations">List own collaborations</a>
                             </li>
-                                                                                <li class="tocify-item level-2" data-unique="collaborations-POSTapi-v1-collaborations">
-                                <a href="#collaborations-POSTapi-v1-collaborations">Create collaboration request</a>
-                            </li>
                                                                                 <li class="tocify-item level-2" data-unique="collaborations-GETapi-v1-collaborations--uuid-">
                                 <a href="#collaborations-GETapi-v1-collaborations--uuid-">Get single collaboration</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="collaborations-POSTapi-v1-collaborations">
+                                <a href="#collaborations-POSTapi-v1-collaborations">Create collaboration request</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="collaborations-POSTapi-v1-collaborations--uuid--accept">
                                 <a href="#collaborations-POSTapi-v1-collaborations--uuid--accept">Accept collaboration</a>
@@ -535,7 +535,7 @@
                                 <a href="#payments-POSTapi-v1-payments-initiate">Initiate a payment</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="payments-GETapi-v1-payments--payment_uuid--verify">
-                                <a href="#payments-GETapi-v1-payments--payment_uuid--verify">Verify payment and attach plan (supports guest verification)</a>
+                                <a href="#payments-GETapi-v1-payments--payment_uuid--verify">Verify payment and attach plan (supports guest verification and collaboration payments)</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="payments-GETapi-v1-payments--payment_uuid--status">
                                 <a href="#payments-GETapi-v1-payments--payment_uuid--status">Get payment status</a>
@@ -670,7 +670,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: October 20, 2025</li>
+        <li>Last updated: October 27, 2025</li>
     </ul>
 </div>
 
@@ -7167,6 +7167,173 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                 </form>
 
+                    <h2 id="collaborations-GETapi-v1-collaborations--uuid-">Get single collaboration</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Retrieve details of a specific collaboration.</p>
+
+<span id="example-requests-GETapi-v1-collaborations--uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/collaborations/550e8400-e29b-41d4-a716-446655440000" \
+    --header "Authorization: Bearer {YOUR_AUTH_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/collaborations/550e8400-e29b-41d4-a716-446655440000"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-collaborations--uuid-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;data&quot;: {
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+        &quot;brief&quot;: &quot;Create 3 TikTok videos&quot;,
+        &quot;agreed_price&quot;: &quot;50000.00&quot;,
+        &quot;deadline&quot;: &quot;2025-11-01&quot;,
+        &quot;status&quot;: &quot;IN_PROGRESS&quot;,
+        &quot;payment_status&quot;: &quot;ESCROWED&quot;,
+        &quot;revision_count&quot;: 0,
+        &quot;allowed_revisions&quot;: 2,
+        &quot;deliverables&quot;: null,
+        &quot;creator&quot;: {
+            &quot;name&quot;: &quot;John Doe&quot;
+        },
+        &quot;brand&quot;: {
+            &quot;name&quot;: &quot;ACME Corp&quot;
+        },
+        &quot;campaign&quot;: {
+            &quot;title&quot;: &quot;Fashion Week 2025&quot;
+        },
+        &quot;service&quot;: {
+            &quot;title&quot;: &quot;TikTok Video Package&quot;
+        },
+        &quot;messages&quot;: []
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-collaborations--uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-collaborations--uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-collaborations--uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-collaborations--uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-collaborations--uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-collaborations--uuid-" data-method="GET"
+      data-path="api/v1/collaborations/{uuid}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-collaborations--uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-collaborations--uuid-"
+                    onclick="tryItOut('GETapi-v1-collaborations--uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-collaborations--uuid-"
+                    onclick="cancelTryOut('GETapi-v1-collaborations--uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-collaborations--uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/collaborations/{uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-collaborations--uuid-"
+               value="Bearer {YOUR_AUTH_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-collaborations--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-collaborations--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="uuid"                data-endpoint="GETapi-v1-collaborations--uuid-"
+               value="550e8400-e29b-41d4-a716-446655440000"
+               data-component="url">
+    <br>
+<p>Collaboration UUID. Example: <code>550e8400-e29b-41d4-a716-446655440000</code></p>
+            </div>
+                    </form>
+
                     <h2 id="collaborations-POSTapi-v1-collaborations">Create collaboration request</h2>
 
 <p>
@@ -7192,7 +7359,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"brief\": \"Create 3 TikTok videos showcasing our sustainable fashion line\",
     \"agreed_price\": 50000,
     \"deadline\": \"2025-11-01\",
-    \"allowed_revisions\": 2
+    \"allowed_revisions\": 2,
+    \"deliverables\": [
+        \"g\"
+    ]
 }"
 </code></pre></div>
 
@@ -7215,7 +7385,10 @@ let body = {
     "brief": "Create 3 TikTok videos showcasing our sustainable fashion line",
     "agreed_price": 50000,
     "deadline": "2025-11-01",
-    "allowed_revisions": 2
+    "allowed_revisions": 2,
+    "deliverables": [
+        "g"
+    ]
 };
 
 fetch(url, {
@@ -7402,174 +7575,20 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <br>
 <p>optional Number of allowed revisions (default: 2). Example: <code>2</code></p>
         </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>deliverables</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="deliverables[0]"                data-endpoint="POSTapi-v1-collaborations"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="deliverables[1]"                data-endpoint="POSTapi-v1-collaborations"
+               data-component="body">
+    <br>
+<p>Must not be greater than 500 characters.</p>
+        </div>
         </form>
-
-                    <h2 id="collaborations-GETapi-v1-collaborations--uuid-">Get single collaboration</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-<p>Retrieve details of a specific collaboration.</p>
-
-<span id="example-requests-GETapi-v1-collaborations--uuid-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost:8000/api/v1/collaborations/550e8400-e29b-41d4-a716-446655440000" \
-    --header "Authorization: Bearer {YOUR_AUTH_TOKEN}" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/v1/collaborations/550e8400-e29b-41d4-a716-446655440000"
-);
-
-const headers = {
-    "Authorization": "Bearer {YOUR_AUTH_TOKEN}",
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "GET",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-GETapi-v1-collaborations--uuid-">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;success&quot;: true,
-    &quot;data&quot;: {
-        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
-        &quot;brief&quot;: &quot;Create 3 TikTok videos&quot;,
-        &quot;agreed_price&quot;: &quot;50000.00&quot;,
-        &quot;deadline&quot;: &quot;2025-11-01&quot;,
-        &quot;status&quot;: &quot;IN_PROGRESS&quot;,
-        &quot;payment_status&quot;: &quot;ESCROWED&quot;,
-        &quot;revision_count&quot;: 0,
-        &quot;allowed_revisions&quot;: 2,
-        &quot;deliverables&quot;: null,
-        &quot;creator&quot;: {
-            &quot;name&quot;: &quot;John Doe&quot;
-        },
-        &quot;brand&quot;: {
-            &quot;name&quot;: &quot;ACME Corp&quot;
-        },
-        &quot;campaign&quot;: {
-            &quot;title&quot;: &quot;Fashion Week 2025&quot;
-        },
-        &quot;service&quot;: {
-            &quot;title&quot;: &quot;TikTok Video Package&quot;
-        },
-        &quot;messages&quot;: []
-    }
-}</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-collaborations--uuid-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-collaborations--uuid-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-collaborations--uuid-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-collaborations--uuid-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-collaborations--uuid-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-collaborations--uuid-" data-method="GET"
-      data-path="api/v1/collaborations/{uuid}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-collaborations--uuid-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-collaborations--uuid-"
-                    onclick="tryItOut('GETapi-v1-collaborations--uuid-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-collaborations--uuid-"
-                    onclick="cancelTryOut('GETapi-v1-collaborations--uuid-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-collaborations--uuid-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/collaborations/{uuid}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-collaborations--uuid-"
-               value="Bearer {YOUR_AUTH_TOKEN}"
-               data-component="header">
-    <br>
-<p>Example: <code>Bearer {YOUR_AUTH_TOKEN}</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-collaborations--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-collaborations--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="uuid"                data-endpoint="GETapi-v1-collaborations--uuid-"
-               value="550e8400-e29b-41d4-a716-446655440000"
-               data-component="url">
-    <br>
-<p>Collaboration UUID. Example: <code>550e8400-e29b-41d4-a716-446655440000</code></p>
-            </div>
-                    </form>
 
                     <h2 id="collaborations-POSTapi-v1-collaborations--uuid--accept">Accept collaboration</h2>
 
@@ -9319,9 +9338,22 @@ fetch(url, {
     &quot;success&quot;: true,
     &quot;data&quot;: {
         &quot;payment_uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+        &quot;payment_url&quot;: &quot;https://esewa.com.np/epay/main&quot;,
         &quot;gateway&quot;: &quot;esewa&quot;,
         &quot;amount&quot;: &quot;50000.00&quot;,
-        &quot;redirect_url&quot;: &quot;https://esewa.com.np/epay/main&quot;
+        &quot;form_params&quot;: {
+            &quot;amount&quot;: &quot;50000&quot;,
+            &quot;tax_amount&quot;: &quot;0&quot;,
+            &quot;total_amount&quot;: &quot;50000&quot;,
+            &quot;transaction_uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+            &quot;product_code&quot;: &quot;EPAYTEST&quot;,
+            &quot;product_service_charge&quot;: &quot;0&quot;,
+            &quot;product_delivery_charge&quot;: &quot;0&quot;,
+            &quot;success_url&quot;: &quot;http://localhost:3000/payment/success&quot;,
+            &quot;failure_url&quot;: &quot;http://localhost:3000/payment/failure&quot;,
+            &quot;signed_field_names&quot;: &quot;total_amount,transaction_uuid,product_code&quot;,
+            &quot;signature&quot;: &quot;xyz...&quot;
+        }
     }
 }</code>
  </pre>
@@ -11472,7 +11504,7 @@ location: https://accounts.google.com/o/oauth2/auth?client_id=.apps.googleuserco
 content-type: text/html; charset=utf-8
 x-ratelimit-limit: 5
 x-ratelimit-remaining: 4
-x-ratelimit-reset: 1760963240
+x-ratelimit-reset: 1761575253
 x-api-version: v1
 x-content-type-options: nosniff
 x-frame-options: DENY
@@ -11627,7 +11659,7 @@ location: http://localhost:3000/login?error=oauth_failed&amp;message=Failed+to+a
 content-type: text/html; charset=utf-8
 x-ratelimit-limit: 5
 x-ratelimit-remaining: 3
-x-ratelimit-reset: 1760963241
+x-ratelimit-reset: 1761575253
 x-api-version: v1
 x-content-type-options: nosniff
 x-frame-options: DENY
@@ -12555,7 +12587,7 @@ fetch(url, {
 content-type: application/json
 x-ratelimit-limit: 500
 x-ratelimit-remaining: 497
-x-ratelimit-reset: 1760963241
+x-ratelimit-reset: 1761575253
 x-api-version: v1
 x-content-type-options: nosniff
 x-frame-options: DENY
@@ -12566,7 +12598,7 @@ access-control-allow-origin: *
 <code class="language-json" style="max-height: 300px;">{
     &quot;status&quot;: &quot;ok&quot;,
     &quot;version&quot;: &quot;v1&quot;,
-    &quot;timestamp&quot;: &quot;2025-10-20T12:26:21+00:00&quot;
+    &quot;timestamp&quot;: &quot;2025-10-27T14:26:33+00:00&quot;
 }</code>
  </pre>
     </span>
@@ -13892,10 +13924,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"settings\": {
         \"cookie_lifetime\": 1,
         \"data_retention_days\": 22,
-        \"gdpr_optin\": false,
+        \"gdpr_optin\": true,
         \"gdpr_text\": \"g\",
         \"gdpr_privacy_link\": \"z\",
-        \"enable_subdomain_cookies\": false
+        \"enable_subdomain_cookies\": true
     }
 }"
 </code></pre></div>
@@ -13916,10 +13948,10 @@ let body = {
     "settings": {
         "cookie_lifetime": 1,
         "data_retention_days": 22,
-        "gdpr_optin": false,
+        "gdpr_optin": true,
         "gdpr_text": "g",
         "gdpr_privacy_link": "z",
-        "enable_subdomain_cookies": false
+        "enable_subdomain_cookies": true
     }
 };
 
@@ -14064,7 +14096,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>gdpr_text</code></b>&nbsp;&nbsp;
@@ -14107,7 +14139,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
                     </div>
                                     </details>
         </div>
@@ -14555,7 +14587,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"uuids\": [
         \"architecto\"
     ],
-    \"action\": \"convert\"
+    \"action\": \"contact\"
 }"
 </code></pre></div>
 
@@ -14575,7 +14607,7 @@ let body = {
     "uuids": [
         "architecto"
     ],
-    "action": "convert"
+    "action": "contact"
 };
 
 fetch(url, {
@@ -14688,10 +14720,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="action"                data-endpoint="PATCHapi-v1-waitlist-status"
-               value="convert"
+               value="contact"
                data-component="body">
     <br>
-<p>Example: <code>convert</code></p>
+<p>Example: <code>contact</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>contact</code></li> <li><code>convert</code></li></ul>
         </div>
@@ -15069,7 +15101,7 @@ fetch(url, {
 content-type: application/json
 x-ratelimit-limit: 20
 x-ratelimit-remaining: 19
-x-ratelimit-reset: 1760963241
+x-ratelimit-reset: 1761575253
 x-api-version: v1
 x-content-type-options: nosniff
 x-frame-options: DENY
@@ -15229,7 +15261,7 @@ fetch(url, {
 content-type: application/json
 x-ratelimit-limit: 20
 x-ratelimit-remaining: 18
-x-ratelimit-reset: 1760963241
+x-ratelimit-reset: 1761575253
 x-api-version: v1
 x-content-type-options: nosniff
 x-frame-options: DENY
@@ -15500,7 +15532,7 @@ with optional workspace assignments.</p>
     --header "Accept: application/json" \
     --data "{
     \"email\": \"gbailey@example.net\",
-    \"role\": \"member\",
+    \"role\": \"admin\",
     \"message\": \"m\"
 }"
 </code></pre></div>
@@ -15519,7 +15551,7 @@ const headers = {
 
 let body = {
     "email": "gbailey@example.net",
-    "role": "member",
+    "role": "admin",
     "message": "m"
 };
 
@@ -15631,10 +15663,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="role"                data-endpoint="POSTapi-v1-invitations"
-               value="member"
+               value="admin"
                data-component="body">
     <br>
-<p>Example: <code>member</code></p>
+<p>Example: <code>admin</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>admin</code></li> <li><code>member</code></li></ul>
         </div>
@@ -19530,7 +19562,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
         </form>
 
-                    <h2 id="payments-GETapi-v1-payments--payment_uuid--verify">Verify payment and attach plan (supports guest verification)</h2>
+                    <h2 id="payments-GETapi-v1-payments--payment_uuid--verify">Verify payment and attach plan (supports guest verification and collaboration payments)</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -19609,7 +19641,7 @@ fetch(url, {
 content-type: application/json
 x-ratelimit-limit: 500
 x-ratelimit-remaining: 494
-x-ratelimit-reset: 1760963241
+x-ratelimit-reset: 1761575253
 x-api-version: v1
 x-content-type-options: nosniff
 x-frame-options: DENY
@@ -23788,7 +23820,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --data "{
     \"name\": \"b\",
-    \"copy_members\": true
+    \"copy_members\": false
 }"
 </code></pre></div>
 
@@ -23806,7 +23838,7 @@ const headers = {
 
 let body = {
     "name": "b",
-    "copy_members": true
+    "copy_members": false
 };
 
 fetch(url, {
@@ -23930,7 +23962,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
         </form>
 
@@ -24237,7 +24269,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --data "{
     \"user_id\": \"architecto\",
-    \"role\": \"manager\"
+    \"role\": \"editor\"
 }"
 </code></pre></div>
 
@@ -24255,7 +24287,7 @@ const headers = {
 
 let body = {
     "user_id": "architecto",
-    "role": "manager"
+    "role": "editor"
 };
 
 fetch(url, {
@@ -24366,10 +24398,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="role"                data-endpoint="POSTapi-v1-workspace-members"
-               value="manager"
+               value="editor"
                data-component="body">
     <br>
-<p>Example: <code>manager</code></p>
+<p>Example: <code>editor</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>manager</code></li> <li><code>editor</code></li> <li><code>viewer</code></li></ul>
         </div>
@@ -24528,7 +24560,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"role\": \"viewer\"
+    \"role\": \"editor\"
 }"
 </code></pre></div>
 
@@ -24545,7 +24577,7 @@ const headers = {
 };
 
 let body = {
-    "role": "viewer"
+    "role": "editor"
 };
 
 fetch(url, {
@@ -24657,10 +24689,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="role"                data-endpoint="PATCHapi-v1-workspace-members--user_uuid--role"
-               value="viewer"
+               value="editor"
                data-component="body">
     <br>
-<p>Example: <code>viewer</code></p>
+<p>Example: <code>editor</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>manager</code></li> <li><code>editor</code></li> <li><code>viewer</code></li></ul>
         </div>

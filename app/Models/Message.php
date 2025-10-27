@@ -12,8 +12,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $id
  * @property string $uuid
  * @property int $collaboration_id
- * @property int $sender_id
- * @property int $receiver_id
+ * @property int|null $sender_id
+ * @property int|null $receiver_id
+ * @property bool $is_system
  * @property string $message
  * @property array|null $attachments
  * @property \Carbon\Carbon|null $read_at
@@ -31,12 +32,14 @@ class Message extends Model
         'collaboration_id',
         'sender_id',
         'receiver_id',
+        'is_system',
         'message',
         'attachments',
         'read_at',
     ];
 
     protected $casts = [
+        'is_system' => 'boolean',
         'attachments' => 'array',
         'read_at' => 'datetime',
     ];
@@ -89,6 +92,22 @@ class Message extends Model
     }
 
     /**
+     * Scope to filter system messages.
+     */
+    public function scopeSystemMessages($query)
+    {
+        return $query->where('is_system', true);
+    }
+
+    /**
+     * Scope to filter user messages (non-system).
+     */
+    public function scopeUserMessages($query)
+    {
+        return $query->where('is_system', false);
+    }
+
+    /**
      * Mark message as read.
      */
     public function markAsRead(): void
@@ -104,5 +123,13 @@ class Message extends Model
     public function isRead(): bool
     {
         return ! is_null($this->read_at);
+    }
+
+    /**
+     * Check if message is a system message.
+     */
+    public function isSystemMessage(): bool
+    {
+        return $this->is_system === true;
     }
 }
