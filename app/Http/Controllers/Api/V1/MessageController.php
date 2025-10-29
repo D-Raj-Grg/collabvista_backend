@@ -174,6 +174,19 @@ class MessageController extends BaseApiController
 
             $message->load(['sender', 'receiver', 'collaboration']);
 
+            // Calculate channel name for debugging
+            $ids = [$message->sender_id, $message->receiver_id];
+            sort($ids);
+            $channelName = 'conversation.'.implode('-', $ids);
+
+            \Log::info('[MessageController] Broadcasting message', [
+                'message_id' => $message->id,
+                'sender_id' => $message->sender_id,
+                'receiver_id' => $message->receiver_id,
+                'channel' => $channelName,
+                'event' => 'MessageSent',
+            ]);
+
             // Broadcast real-time message event via Reverb
             broadcast(new MessageSent($message))->toOthers();
 
@@ -311,6 +324,7 @@ class MessageController extends BaseApiController
             return [
                 'uuid' => $conversationUuid,
                 'partner' => [
+                    'id' => $partner->id,
                     'uuid' => $partner->uuid,
                     'name' => $partner->name,
                     'avatar' => $partner->profile_image ?? $partner->logo ?? null,

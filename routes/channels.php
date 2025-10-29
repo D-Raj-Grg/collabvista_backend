@@ -57,3 +57,21 @@ Broadcast::channel('collaboration.{collaborationId}', function ($user, $collabor
 
     return false;
 });
+
+// Private channel for conversation messages (partner-based, works across all collaborations)
+// Channel format: conversation.{userId1}-{userId2} where IDs are sorted numerically
+Broadcast::channel('conversation.{ids}', function ($user, $ids) {
+    // Parse the IDs from format "123-456"
+    $userIds = explode('-', $ids);
+
+    if (count($userIds) !== 2) {
+        return false;
+    }
+
+    // Check if current user is one of the participants
+    if (in_array($user->id, array_map('intval', $userIds))) {
+        return ['id' => $user->id, 'name' => $user->first_name.' '.$user->last_name];
+    }
+
+    return false;
+});
