@@ -134,7 +134,7 @@ class CollabVistaPlansSeeder extends Seeder
         $plans = [
             // ===== CREATOR PLANS =====
             [
-                'name' => 'Free Creator',
+                'name' => 'Free',
                 'slug' => 'free-creator',
                 'user_type' => 'CREATOR',
                 'description' => 'Perfect for creators starting their journey on CollabVista',
@@ -157,7 +157,7 @@ class CollabVistaPlansSeeder extends Seeder
                 ],
             ],
             [
-                'name' => 'Pro Creator',
+                'name' => 'Pro',
                 'slug' => 'pro-creator',
                 'user_type' => 'CREATOR',
                 'description' => 'For professional creators ready to scale their content business',
@@ -180,7 +180,7 @@ class CollabVistaPlansSeeder extends Seeder
                 ],
             ],
             [
-                'name' => 'Business Creator',
+                'name' => 'Business',
                 'slug' => 'business-creator',
                 'user_type' => 'CREATOR',
                 'description' => 'Unlimited power for creator agencies and content teams',
@@ -205,7 +205,7 @@ class CollabVistaPlansSeeder extends Seeder
 
             // ===== BRAND PLANS =====
             [
-                'name' => 'Free Brand',
+                'name' => 'Free',
                 'slug' => 'free-brand',
                 'user_type' => 'BRAND',
                 'description' => 'Get started with your first creator collaborations',
@@ -227,7 +227,7 @@ class CollabVistaPlansSeeder extends Seeder
                 ],
             ],
             [
-                'name' => 'Pro Brand',
+                'name' => 'Pro',
                 'slug' => 'pro-brand',
                 'user_type' => 'BRAND',
                 'description' => 'Run multiple campaigns and collaborate with more creators',
@@ -249,7 +249,7 @@ class CollabVistaPlansSeeder extends Seeder
                 ],
             ],
             [
-                'name' => 'Business Brand',
+                'name' => 'Business',
                 'slug' => 'business-brand',
                 'user_type' => 'BRAND',
                 'description' => 'Enterprise-grade features for large marketing teams',
@@ -289,7 +289,13 @@ class CollabVistaPlansSeeder extends Seeder
         $existingPlan = DB::table('plans')->where('slug', $planData['slug'])->first();
 
         if ($existingPlan) {
-            $this->command->comment("⊘ Plan already exists: {$planData['slug']}");
+            // Update existing plan
+            DB::table('plans')
+                ->where('slug', $planData['slug'])
+                ->update(array_merge($planData, [
+                    'updated_at' => now(),
+                ]));
+            $this->command->info("✓ Updated plan: {$planData['slug']} (NPR {$planData['price']}/year)");
             $planId = $existingPlan->id;
         } else {
             // Insert plan

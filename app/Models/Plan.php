@@ -52,12 +52,12 @@ class Plan extends Model
 
     /**
      * Check if this is a free plan.
-     * Only the 'free' plan is considered a true free plan.
+     * Free plans include: free, free-creator, free-brand
      * Early-bird and other zero-price plans are promotional, not free tier.
      */
     public function isFree(): bool
     {
-        return $this->slug === 'free';
+        return in_array($this->slug, ['free', 'free-creator', 'free-brand']);
     }
 
     /**

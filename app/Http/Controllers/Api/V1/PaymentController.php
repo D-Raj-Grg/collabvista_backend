@@ -75,6 +75,20 @@ class PaymentController extends Controller
                     ], 400);
                 }
 
+                // Fetch plan to auto-detect user_type
+                $planSlug = $request->input('plan_slug');
+                $plan = Plan::where('slug', $planSlug)->first();
+
+                if (! $plan) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Invalid plan selected',
+                    ], 400);
+                }
+
+                // Auto-detect user_type from plan (GLOBAL defaults to CREATOR)
+                $userType = $plan->user_type === 'GLOBAL' ? 'CREATOR' : $plan->user_type;
+
                 // Check if user already exists with this email
                 $existingUser = User::where('email', $request->input('guest_email'))->first();
 
@@ -104,11 +118,14 @@ class PaymentController extends Controller
                         'last_name' => $lastName,
                         'name' => $name,
                         'password' => Hash::make($request->input('guest_password')),
+                        'user_type' => $userType, // Auto-detected from plan
                     ]);
 
                     Log::info('Reusing existing guest user for retry checkout', [
                         'user_id' => $user->id,
                         'email' => $user->email,
+                        'user_type' => $user->user_type,
+                        'plan_slug' => $planSlug,
                     ]);
                 } else {
                     // Create new guest user account with provided details
@@ -116,7 +133,8 @@ class PaymentController extends Controller
                         $request->input('guest_first_name'),
                         $request->input('guest_last_name'),
                         $request->input('guest_email'),
-                        $request->input('guest_password')
+                        $request->input('guest_password'),
+                        $userType
                     );
                 }
 
@@ -151,7 +169,9 @@ class PaymentController extends Controller
                 Log::info('Guest user created for checkout', [
                     'user_id' => $user->id,
                     'email' => $user->email,
+                    'user_type' => $user->user_type,
                     'organization_id' => $organization->id,
+                    'plan_slug' => $planSlug,
                 ]);
             } else {
                 $isGuestCheckout = false;
@@ -520,7 +540,7 @@ class PaymentController extends Controller
     /**
      * Create a guest user account with provided password
      */
-    private function createGuestUser(string $firstName, string $lastName, string $email, string $password): User
+    private function createGuestUser(string $firstName, string $lastName, string $email, string $password, string $userType = 'CREATOR'): User
     {
         $name = trim($firstName.' '.$lastName);
 
@@ -531,6 +551,7 @@ class PaymentController extends Controller
             'email' => $email,
             'password' => Hash::make($password), // Use password provided by user
             'email_verified_at' => now(), // Auto-verify for guest users who complete payment
+            'user_type' => $userType, // Auto-detected from the plan they're purchasing
         ]);
     }
 

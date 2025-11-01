@@ -95,7 +95,7 @@ class PlanController extends Controller
                     'group' => $plan->group,
                     'name' => $plan->name,
                     'slug' => $plan->slug,
-                    'user_type' => $plan->user_type ?? 'CREATOR',
+                    'user_type' => $plan->user_type ?? 'GLOBAL',
                     'description' => $plan->description,
                     'price' => (float) $plan->price,
                     'currency' => $plan->currency,
