@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BookmarkController;
 use App\Http\Controllers\Api\V1\BrandController;
+use App\Http\Controllers\Api\V1\UsernameController;
 use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\CollaborationController;
 use App\Http\Controllers\Api\V1\CreatorController;
@@ -40,6 +41,9 @@ Route::middleware(['App\Http\Middleware\RateLimitHeaders'])->group(function (): 
     Route::middleware('throttle:auth')->group(function (): void {
         Route::post('/register', [AuthController::class, 'register']);
         Route::post('/login', [AuthController::class, 'login'])->name('login');
+
+        // Username availability check (public, rate limited)
+        Route::post('/username/check-availability', [UsernameController::class, 'checkAvailability']);
 
         // Google OAuth routes
         Route::get('/google/redirect', [GoogleAuthController::class, 'redirect']);
@@ -126,6 +130,11 @@ Route::middleware(['App\Http\Middleware\RateLimitHeaders'])->group(function (): 
             Route::middleware('uuid.validate:organization')->post('/user/current-organization/{organization:uuid}', [UserSessionController::class, 'setCurrentOrganization']);
             Route::middleware('uuid.validate:workspace')->post('/user/current-workspace/{workspace:uuid}', [UserSessionController::class, 'setCurrentWorkspace']);
             Route::post('/user/clear-session', [UserSessionController::class, 'clearSession']);
+
+            // Username management (authenticated)
+            Route::get('/user/username/change-info', [UsernameController::class, 'getChangeInfo']);
+            Route::get('/user/username/history', [UsernameController::class, 'getHistory']);
+            Route::put('/user/username', [UsernameController::class, 'update']);
 
             // WebSocket listener management (authenticated)
             Route::post('/websocket/connect', [WebSocketController::class, 'connect']);

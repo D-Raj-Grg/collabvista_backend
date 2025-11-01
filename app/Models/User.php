@@ -52,6 +52,7 @@ class User extends Authenticatable
         'first_name',
         'last_name',
         'email',
+        'username',
         'password',
         'google_id',
         'avatar',
@@ -65,6 +66,7 @@ class User extends Authenticatable
         'user_type',
         'phone',
         'profile_image',
+        'username_last_changed_at',
     ];
 
     /**
@@ -96,10 +98,67 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'username_last_changed_at' => 'datetime',
             'password' => 'hashed',
             'metadata' => 'array',
         ];
     }
+
+    // =====================================================
+    // Username Methods
+    // =====================================================
+
+    /**
+     * Username history relationship
+     */
+    public function usernameHistory()
+    {
+        return $this->hasMany(UsernameHistory::class)->orderBy('changed_at', 'desc');
+    }
+
+    /**
+     * Check if user can change username
+     */
+    public function canChangeUsername(): bool
+    {
+        return app(\App\Services\UsernameService::class)->canChangeUsername($this);
+    }
+
+    /**
+     * Get next username change available date
+     */
+    public function getNextUsernameChangeDate(): ?\Carbon\Carbon
+    {
+        return app(\App\Services\UsernameService::class)->getNextChangeAvailableAt($this);
+    }
+
+    /**
+     * Get formatted username with @ symbol for display
+     */
+    public function getDisplayUsernameAttribute(): string
+    {
+        return $this->username ? '@' . $this->username : '';
+    }
+
+    /**
+     * Set username mutator - ensures lowercase and no @ symbol.
+     *
+     * @param string|null $value
+     */
+    public function setUsernameAttribute(?string $value): void
+    {
+        if ($value === null) {
+            $this->attributes['username'] = null;
+            return;
+        }
+
+        // Remove @ symbol and convert to lowercase
+        $this->attributes['username'] = strtolower(ltrim($value, '@'));
+    }
+
+    // =====================================================
+    // Relationships
+    // =====================================================
 
     /**
      * Get the verifications for the user.

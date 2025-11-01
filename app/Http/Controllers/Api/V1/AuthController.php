@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Models\Workspace;
 use App\Services\InvitationService;
 use App\Services\OrganizationService;
+use App\Services\UsernameService;
 use App\Services\VerificationService;
 use App\Services\WorkspaceService;
 use Illuminate\Http\JsonResponse;
@@ -39,16 +40,20 @@ class AuthController extends BaseApiController
 
     private VerificationService $verificationService;
 
+    private UsernameService $usernameService;
+
     public function __construct(
         OrganizationService $organizationService,
         InvitationService $invitationService,
         WorkspaceService $workspaceService,
-        VerificationService $verificationService
+        VerificationService $verificationService,
+        UsernameService $usernameService
     ) {
         $this->organizationService = $organizationService;
         $this->invitationService = $invitationService;
         $this->workspaceService = $workspaceService;
         $this->verificationService = $verificationService;
+        $this->usernameService = $usernameService;
     }
 
     /**
@@ -86,14 +91,28 @@ class AuthController extends BaseApiController
             // Create full name from first_name and last_name if name is not provided
             $name = $request->name ?? trim($request->first_name.' '.$request->last_name);
 
+            // Generate username if not provided
+            $username = $request->username
+                ? $this->usernameService->normalizeInput($request->username)
+                : $this->usernameService->generateUsername($name);
+
             $user = User::create([
                 'name' => $name,
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
+                'username' => $username,
                 'user_type' => $request->user_type, // CREATOR or BRAND
             ]);
+
+            // Record initial username in history
+            $this->usernameService->updateUsername(
+                $user,
+                $username,
+                'system',
+                $request->ip()
+            );
 
             // $user->email_verified_at = now();
             // $user->save();
@@ -212,16 +231,25 @@ class AuthController extends BaseApiController
      */
     public function login(LoginRequest $request): JsonResponse
     {
-        if (! auth()->attempt($request->only('email', 'password'))) {
+        // Determine if login is email or username
+        $loginField = filter_var($request->login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+        // Normalize username input (remove @ if present)
+        $loginValue = $loginField === 'username'
+            ? $this->usernameService->normalizeInput($request->login)
+            : $request->login;
+
+        // Attempt authentication
+        if (! auth()->attempt([$loginField => $loginValue, 'password' => $request->password])) {
             throw ValidationException::withMessages([
-                'email' => ['The provided credentials are incorrect.'],
+                'login' => ['The provided credentials are incorrect.'],
             ]);
         }
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::where($loginField, $loginValue)->first();
         if (! $user) {
             throw ValidationException::withMessages([
-                'email' => ['User not found.'],
+                'login' => ['User not found.'],
             ]);
         }
         $token = $user->createToken('auth_token')->plainTextToken;
