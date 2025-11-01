@@ -8,6 +8,7 @@ use App\Http\Requests\Payment\InitiatePaymentRequest;
 use App\Http\Requests\Payment\VerifyPaymentRequest;
 use App\Models\Organization;
 use App\Models\Payment;
+use App\Models\Plan;
 use App\Models\User;
 use App\Services\BillingService;
 use App\Services\WorkspaceService;
