@@ -25,6 +25,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $status
  * @property string $payment_status
  * @property int|null $payment_id
+ * @property string $conversation_status
+ * @property \Carbon\Carbon|null $conversation_status_changed_at
+ * @property int|null $conversation_status_changed_by
  * @property int|null $creator_rating
  * @property string|null $creator_review
  * @property int|null $brand_rating
@@ -56,6 +59,9 @@ class Collaboration extends Model
         'status',
         'payment_status',
         'payment_id',
+        'conversation_status',
+        'conversation_status_changed_at',
+        'conversation_status_changed_by',
         'creator_rating',
         'creator_review',
         'brand_rating',
@@ -74,6 +80,7 @@ class Collaboration extends Model
         'creator_rating' => 'integer',
         'brand_rating' => 'integer',
         'disputed_at' => 'datetime',
+        'conversation_status_changed_at' => 'datetime',
     ];
 
     protected $hidden = [
@@ -195,5 +202,92 @@ class Collaboration extends Model
     public function canRequestRevision(): bool
     {
         return $this->revision_count < $this->allowed_revisions;
+    }
+
+    /**
+     * Get the user who last changed conversation status.
+     */
+    public function conversationStatusChanger(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'conversation_status_changed_by');
+    }
+
+    /**
+     * Scope to filter by conversation status.
+     */
+    public function scopeConversationStatus($query, string $status)
+    {
+        return $query->where('conversation_status', $status);
+    }
+
+    /**
+     * Scope for active conversations (not archived).
+     */
+    public function scopeActiveConversations($query)
+    {
+        return $query->whereIn('conversation_status', ['ACTIVE', 'COMPLETED']);
+    }
+
+    /**
+     * Scope for archived conversations.
+     */
+    public function scopeArchivedConversations($query)
+    {
+        return $query->where('conversation_status', 'ARCHIVED');
+    }
+
+    /**
+     * Check if conversation allows new messages.
+     */
+    public function canSendMessages(): bool
+    {
+        return $this->conversation_status === 'ACTIVE';
+    }
+
+    /**
+     * Check if conversation is completed.
+     */
+    public function isConversationCompleted(): bool
+    {
+        return $this->conversation_status === 'COMPLETED';
+    }
+
+    /**
+     * Check if conversation is archived.
+     */
+    public function isConversationArchived(): bool
+    {
+        return $this->conversation_status === 'ARCHIVED';
+    }
+
+    /**
+     * Update conversation status with tracking.
+     */
+    public function updateConversationStatus(string $status, User $user): bool
+    {
+        $validStatuses = ['ACTIVE', 'COMPLETED', 'ARCHIVED'];
+
+        if (! in_array($status, $validStatuses)) {
+            return false;
+        }
+
+        $this->update([
+            'conversation_status' => $status,
+            'conversation_status_changed_at' => now(),
+            'conversation_status_changed_by' => $user->id,
+        ]);
+
+        // Log system message
+        Message::create([
+            'collaboration_id' => $this->id,
+            'sender_id' => $user->id,
+            'receiver_id' => $user->user_type === 'CREATOR'
+                ? $this->brand->owner_id
+                : $this->creator_id,
+            'is_system' => true,
+            'message' => "Conversation marked as ".strtolower($status)." by {$user->name}",
+        ]);
+
+        return true;
     }
 }

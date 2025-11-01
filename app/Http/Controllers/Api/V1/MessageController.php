@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Events\ConversationStatusChanged;
 use App\Events\MessageSent;
 use App\Http\Controllers\Api\BaseApiController;
 use App\Models\Collaboration;
@@ -48,7 +49,7 @@ class MessageController extends BaseApiController
 
         // Get collaboration and verify access
         $collaboration = Collaboration::where('uuid', $uuid)
-            ->with(['creator', 'brand'])
+            ->with(['creator', 'brand.owner'])
             ->firstOrFail();
 
         // Authorization check & identify partner
@@ -163,6 +164,15 @@ class MessageController extends BaseApiController
             return $this->forbiddenResponse('You do not have access to this conversation');
         }
 
+        // Check if conversation allows new messages
+        if (! $collaboration->canSendMessages()) {
+            return $this->forbiddenResponse(
+                'Cannot send messages. Conversation is '.
+                strtolower($collaboration->conversation_status).
+                '. Please reopen the conversation first.'
+            );
+        }
+
         return DB::transaction(function () use ($collaboration, $user, $receiverId, $validated) {
             $message = Message::create([
                 'collaboration_id' => $collaboration->id,
@@ -182,9 +192,11 @@ class MessageController extends BaseApiController
             \Log::info('[MessageController] Broadcasting message', [
                 'message_id' => $message->id,
                 'sender_id' => $message->sender_id,
+                'sender_type' => $user->user_type,
                 'receiver_id' => $message->receiver_id,
                 'channel' => $channelName,
                 'event' => 'MessageSent',
+                'collaboration_uuid' => $collaboration->uuid,
             ]);
 
             // Broadcast real-time message event via Reverb
@@ -266,7 +278,7 @@ class MessageController extends BaseApiController
             $query->whereIn('brand_id', $organizationIds);
         }
 
-        $collaborations = $query->with(['creator', 'brand', 'campaign'])
+        $collaborations = $query->with(['creator', 'brand.owner', 'campaign'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -275,8 +287,9 @@ class MessageController extends BaseApiController
 
         foreach ($collaborations as $collaboration) {
             // Determine the partner (the other person in the conversation)
+            // IMPORTANT: For brands, we need the OWNER user, not the organization
             $partner = $user->user_type === 'CREATOR'
-                ? $collaboration->brand
+                ? $collaboration->brand->owner  // Get brand owner user
                 : $collaboration->creator;
 
             $partnerId = $partner->id;
@@ -333,6 +346,8 @@ class MessageController extends BaseApiController
                     'uuid' => $latestCollaboration->uuid,
                     'brief' => $latestCollaboration->brief,
                     'status' => $latestCollaboration->status,
+                    'conversation_status' => $latestCollaboration->conversation_status ?? 'ACTIVE',
+                    'can_send_messages' => $latestCollaboration->canSendMessages(),
                     'campaign' => $latestCollaboration->campaign ? [
                         'title' => $latestCollaboration->campaign->title,
                     ] : null,
@@ -366,86 +381,76 @@ class MessageController extends BaseApiController
     }
 
     /**
-     * Delete conversation
+     * Update conversation status
      *
-     * Soft delete all messages between the current user and their partner.
-     * Partner is identified via any collaboration UUID.
+     * Change the status of a conversation (ACTIVE, COMPLETED, ARCHIVED).
+     * Either creator or brand can change status.
      *
-     * @urlParam uuid string required Collaboration UUID (used to identify partner). Example: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam uuid string required Collaboration UUID. Example: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @bodyParam status string required New conversation status (ACTIVE, COMPLETED, ARCHIVED). Example: COMPLETED
      *
      * @response 200 {
      *   "success": true,
-     *   "message": "Conversation deleted successfully"
+     *   "message": "Conversation status updated",
+     *   "data": {
+     *     "conversation_status": "COMPLETED",
+     *     "conversation_status_changed_at": "2025-11-01T10:30:00.000000Z",
+     *     "conversation_status_changed_by": {
+     *       "uuid": "user-123",
+     *       "name": "John Doe"
+     *     }
+     *   }
      * }
      */
-    public function deleteConversation(string $uuid, Request $request): JsonResponse
+    public function updateConversationStatus(string $uuid, Request $request): JsonResponse
     {
-        try {
-            $user = $request->user();
+        $user = $request->user();
 
-            // Get collaboration to identify partner
-            $collaboration = Collaboration::where('uuid', $uuid)
-                ->with(['creator', 'brand'])
-                ->first();
+        $validated = $request->validate([
+            'status' => 'required|string|in:ACTIVE,COMPLETED,ARCHIVED',
+        ]);
 
-            if (! $collaboration) {
-                return $this->errorResponse('Conversation not found', 404);
-            }
+        // Get collaboration and verify access
+        $collaboration = Collaboration::where('uuid', $uuid)
+            ->with(['creator', 'brand.owner'])
+            ->firstOrFail();
 
-            // Authorization check & identify partner
-            $authorized = false;
-            $partnerId = null;
+        // Authorization check
+        $authorized = false;
 
-            if ($user->user_type === 'CREATOR' && $collaboration->creator_id === $user->id) {
+        if ($user->user_type === 'CREATOR' && $collaboration->creator_id === $user->id) {
+            $authorized = true;
+        } elseif ($user->user_type === 'BRAND') {
+            $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
+            if ($organizationIds->contains($collaboration->brand_id)) {
                 $authorized = true;
-                $partnerId = $collaboration->brand_id;
-            } elseif ($user->user_type === 'BRAND') {
-                $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
-                if ($organizationIds->contains($collaboration->brand_id)) {
-                    $authorized = true;
-                    $partnerId = $collaboration->creator_id;
-                }
+            }
+        }
+
+        if (! $authorized) {
+            return $this->forbiddenResponse('You do not have access to this collaboration');
+        }
+
+        return DB::transaction(function () use ($collaboration, $user, $validated) {
+            $success = $collaboration->updateConversationStatus($validated['status'], $user);
+
+            if (! $success) {
+                return $this->errorResponse('Invalid conversation status', 400);
             }
 
-            if (! $authorized) {
-                return $this->forbiddenResponse('You do not have access to this conversation');
-            }
-
-            // Get ALL collaborations with this partner
-            $collaborationQuery = Collaboration::query();
-
-            if ($user->user_type === 'CREATOR') {
-                $collaborationQuery->where('creator_id', $user->id)
-                    ->where('brand_id', $partnerId);
-            } else {
-                $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
-                $collaborationQuery->whereIn('brand_id', $organizationIds)
-                    ->where('creator_id', $partnerId);
-            }
-
-            $allCollaborationIds = $collaborationQuery->pluck('id')->toArray();
-
-            if (empty($allCollaborationIds)) {
-                return $this->errorResponse('No messages found to delete', 404);
-            }
-
-            // Soft delete all messages in these collaborations
-            $deletedCount = Message::whereIn('collaboration_id', $allCollaborationIds)
-                ->delete();
+            // Broadcast status change event for real-time update
+            broadcast(new ConversationStatusChanged($collaboration))->toOthers();
 
             return $this->successResponse([
-                'deleted_count' => $deletedCount,
-                'collaboration_ids' => $allCollaborationIds,
-            ], 'Conversation deleted successfully');
-        } catch (\Exception $e) {
-            \Log::error('Delete conversation failed: ' . $e->getMessage(), [
-                'uuid' => $uuid,
-                'user_id' => $request->user()->id,
-                'trace' => $e->getTraceAsString(),
-            ]);
-
-            return $this->errorResponse('Failed to delete conversation: ' . $e->getMessage(), 500);
-        }
+                'conversation_status' => $collaboration->conversation_status,
+                'conversation_status_changed_at' => $collaboration->conversation_status_changed_at,
+                'conversation_status_changed_by' => [
+                    'uuid' => $user->uuid,
+                    'name' => $user->name,
+                ],
+            ], 'Conversation status updated');
+        });
     }
 
     /**
