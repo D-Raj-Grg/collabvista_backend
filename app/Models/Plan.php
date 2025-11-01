@@ -15,6 +15,7 @@ class Plan extends Model
     protected $fillable = [
         'name',
         'slug',
+        'user_type',
         'description',
         'price',
         'currency',
@@ -235,5 +236,16 @@ class Plan extends Model
     public function scopeCurrency($query, string $currency)
     {
         return $query->where('currency', $currency);
+    }
+
+    /**
+     * Scope to filter plans by user type
+     */
+    public function scopeUserType($query, string $userType)
+    {
+        return $query->where(function ($q) use ($userType) {
+            $q->where('user_type', $userType)
+              ->orWhere('user_type', 'GLOBAL');
+        });
     }
 }

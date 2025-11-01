@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\AdminCollaborationController;
+use App\Http\Controllers\Api\V1\Admin\AdminFeatureController;
 use App\Http\Controllers\Api\V1\Admin\AdminMetricsController;
 use App\Http\Controllers\Api\V1\Admin\AdminPaymentController;
+use App\Http\Controllers\Api\V1\Admin\AdminPlanController;
+use App\Http\Controllers\Api\V1\Admin\AdminPlanLimitController;
 use App\Http\Controllers\Api\V1\Admin\AdminUserController;
 use Illuminate\Support\Facades\Route;
 
@@ -58,5 +61,39 @@ Route::middleware(['auth:sanctum', 'admin', 'App\Http\Middleware\RateLimitHeader
         Route::get('/metrics/revenue', [AdminMetricsController::class, 'revenue']);
         Route::get('/metrics/collaborations', [AdminMetricsController::class, 'collaborations']);
         Route::get('/metrics/platform-health', [AdminMetricsController::class, 'platformHealth']);
+    });
+
+    // Plan Management
+    Route::middleware('throttle:api')->group(function (): void {
+        Route::get('/plans', [AdminPlanController::class, 'index']);
+        Route::get('/plans/{uuid}', [AdminPlanController::class, 'show']);
+        Route::post('/plans', [AdminPlanController::class, 'store']);
+        Route::patch('/plans/{uuid}', [AdminPlanController::class, 'update']);
+        Route::delete('/plans/{uuid}', [AdminPlanController::class, 'destroy']);
+        Route::post('/plans/{uuid}/activate', [AdminPlanController::class, 'activate']);
+        Route::post('/plans/{uuid}/deactivate', [AdminPlanController::class, 'deactivate']);
+        Route::post('/plans/{uuid}/duplicate', [AdminPlanController::class, 'duplicate']);
+    });
+
+    // Feature Management
+    Route::middleware('throttle:api')->group(function (): void {
+        Route::get('/features', [AdminFeatureController::class, 'index']);
+        Route::get('/features/{id}', [AdminFeatureController::class, 'show']);
+        Route::post('/features', [AdminFeatureController::class, 'store']);
+        Route::patch('/features/{id}', [AdminFeatureController::class, 'update']);
+        Route::delete('/features/{id}', [AdminFeatureController::class, 'destroy']);
+        Route::post('/features/{id}/activate', [AdminFeatureController::class, 'activate']);
+        Route::post('/features/{id}/deactivate', [AdminFeatureController::class, 'deactivate']);
+        Route::post('/features/reorder', [AdminFeatureController::class, 'reorder']);
+    });
+
+    // Plan Limit Management
+    Route::middleware('throttle:api')->group(function (): void {
+        Route::get('/plans/{uuid}/limits', [AdminPlanLimitController::class, 'index']);
+        Route::post('/plans/{uuid}/limits', [AdminPlanLimitController::class, 'store']);
+        Route::patch('/plans/{uuid}/limits', [AdminPlanLimitController::class, 'bulkUpdate']);
+        Route::delete('/plans/{uuid}/limits/{feature}', [AdminPlanLimitController::class, 'destroy']);
+        Route::post('/plans/{uuid}/limits/copy', [AdminPlanLimitController::class, 'copy']);
+        Route::get('/plans/limits/compare', [AdminPlanLimitController::class, 'compare']);
     });
 });
