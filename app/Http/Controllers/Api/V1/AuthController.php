@@ -92,9 +92,35 @@ class AuthController extends BaseApiController
             $name = $request->name ?? trim($request->first_name.' '.$request->last_name);
 
             // Generate username if not provided
-            $username = $request->username
-                ? $this->usernameService->normalizeInput($request->username)
-                : $this->usernameService->generateUsername($name);
+            if ($request->username) {
+                // Frontend provided username - normalize it
+                $username = $this->usernameService->normalizeInput($request->username);
+                \Log::info('User signup with frontend-provided username', [
+                    'email' => $request->email,
+                    'username' => $username,
+                    'source' => 'frontend',
+                ]);
+            } else {
+                // Auto-generate username from name
+                try {
+                    $username = $this->usernameService->generateUsername($name);
+                    \Log::info('Auto-generated username during signup', [
+                        'email' => $request->email,
+                        'name' => $name,
+                        'generated_username' => $username,
+                        'source' => 'backend_auto',
+                    ]);
+                } catch (\Exception $e) {
+                    // Fallback to random username if generation fails
+                    $username = $this->usernameService->generateUsername('user');
+                    \Log::warning('Username generation failed, using fallback', [
+                        'email' => $request->email,
+                        'name' => $name,
+                        'fallback_username' => $username,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
 
             $user = User::create([
                 'name' => $name,
