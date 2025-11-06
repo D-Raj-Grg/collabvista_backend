@@ -14,9 +14,9 @@ describe('Registration', function (): void {
     test('user can register with valid data', function (): void {
         $userData = [
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'email' => 'john@bsf.io',
-            'password' => 'password123',
+            'last_name'  => 'Doe',
+            'email'      => 'john@bsf.io',
+            'password'   => 'password123',
         ];
 
         $response = $this->postJson("{$this->apiPrefix}/register", $userData);
@@ -36,10 +36,10 @@ describe('Registration', function (): void {
             ]);
 
         $this->assertDatabaseHas('users', [
-            'email' => 'john@bsf.io',
+            'email'      => 'john@bsf.io',
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'name' => 'John Doe',
+            'last_name'  => 'Doe',
+            'name'       => 'John Doe',
         ]);
     });
 
@@ -53,9 +53,9 @@ describe('Registration', function (): void {
     test('registration fails with invalid email', function (): void {
         $userData = [
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'email' => 'invalid-email',
-            'password' => 'password123',
+            'last_name'  => 'Doe',
+            'email'      => 'invalid-email',
+            'password'   => 'password123',
         ];
 
         $response = $this->postJson("{$this->apiPrefix}/register", $userData);
@@ -69,9 +69,9 @@ describe('Registration', function (): void {
 
         $userData = [
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'email' => 'john@bsf.io',
-            'password' => 'password123',
+            'last_name'  => 'Doe',
+            'email'      => 'john@bsf.io',
+            'password'   => 'password123',
         ];
 
         $response = $this->postJson("{$this->apiPrefix}/register", $userData);
@@ -83,9 +83,9 @@ describe('Registration', function (): void {
     test('registration fails with disposable email', function (): void {
         $userData = [
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'email' => 'test@mailinator.com', // Known disposable email service
-            'password' => 'password123',
+            'last_name'  => 'Doe',
+            'email'      => 'test@mailinator.com', // Known disposable email service
+            'password'   => 'password123',
         ];
 
         $response = $this->postJson("{$this->apiPrefix}/register", $userData);
@@ -102,9 +102,9 @@ describe('Registration', function (): void {
     test('registration fails with short password', function (): void {
         $userData = [
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'email' => 'john@bsf.io',
-            'password' => 'short',
+            'last_name'  => 'Doe',
+            'email'      => 'john@bsf.io',
+            'password'   => 'short',
         ];
 
         $response = $this->postJson("{$this->apiPrefix}/register", $userData);
@@ -116,9 +116,9 @@ describe('Registration', function (): void {
     test('registration succeeds with non-bsf.io email', function (): void {
         $userData = [
             'first_name' => 'Jane',
-            'last_name' => 'Smith',
-            'email' => 'jane@example.com',
-            'password' => 'password123',
+            'last_name'  => 'Smith',
+            'email'      => 'jane@example.com',
+            'password'   => 'password123',
         ];
 
         $response = $this->postJson("{$this->apiPrefix}/register", $userData);
@@ -134,10 +134,10 @@ describe('Registration', function (): void {
             ]);
 
         $this->assertDatabaseHas('users', [
-            'email' => 'jane@example.com',
+            'email'      => 'jane@example.com',
             'first_name' => 'Jane',
-            'last_name' => 'Smith',
-            'name' => 'Jane Smith',
+            'last_name'  => 'Smith',
+            'name'       => 'Jane Smith',
         ]);
     });
 });
@@ -145,12 +145,12 @@ describe('Registration', function (): void {
 describe('Login', function (): void {
     test('user can login with valid credentials', function (): void {
         $user = User::factory()->create([
-            'email' => 'john@bsf.io',
+            'email'    => 'john@bsf.io',
             'password' => bcrypt('password123'),
         ]);
 
         $response = $this->postJson("{$this->apiPrefix}/login", [
-            'email' => 'john@bsf.io',
+            'email'    => 'john@bsf.io',
             'password' => 'password123',
         ]);
 
@@ -171,12 +171,12 @@ describe('Login', function (): void {
 
     test('login fails with invalid credentials', function (): void {
         User::factory()->create([
-            'email' => 'john@bsf.io',
+            'email'    => 'john@bsf.io',
             'password' => bcrypt('password123'),
         ]);
 
         $response = $this->postJson("{$this->apiPrefix}/login", [
-            'email' => 'john@bsf.io',
+            'email'    => 'john@bsf.io',
             'password' => 'wrong-password',
         ]);
 
@@ -186,7 +186,7 @@ describe('Login', function (): void {
 
     test('login fails with non-existent email', function (): void {
         $response = $this->postJson("{$this->apiPrefix}/login", [
-            'email' => 'nonexistent@bsf.io',
+            'email'    => 'nonexistent@bsf.io',
             'password' => 'password123',
         ]);
 
@@ -217,7 +217,7 @@ describe('Logout', function (): void {
 
         // Verify token is revoked
         $this->assertDatabaseMissing('personal_access_tokens', [
-            'tokenable_id' => $user->id,
+            'tokenable_id'   => $user->id,
             'tokenable_type' => get_class($user),
         ]);
     });
@@ -239,9 +239,9 @@ describe('Get User', function (): void {
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
-                    'id' => $user->id,
-                    'name' => $user->name,
+                'data'    => [
+                    'id'    => $user->id,
+                    'name'  => $user->name,
                     'email' => $user->email,
                 ],
             ]);
@@ -257,13 +257,13 @@ describe('Get User', function (): void {
 describe('Token functionality', function (): void {
     test('token allows access to protected routes', function (): void {
         $user = User::factory()->create([
-            'email' => 'john@bsf.io',
+            'email'    => 'john@bsf.io',
             'password' => bcrypt('password123'),
         ]);
 
         // Login to get token
         $loginResponse = $this->postJson("{$this->apiPrefix}/login", [
-            'email' => 'john@bsf.io',
+            'email'    => 'john@bsf.io',
             'password' => 'password123',
         ]);
 
@@ -271,7 +271,7 @@ describe('Token functionality', function (): void {
 
         // Use token to access protected route
         $response = $this->withHeaders([
-            'Authorization' => 'Bearer '.$token,
+            'Authorization' => 'Bearer ' . $token,
         ])->getJson("{$this->apiPrefix}/user");
 
         $response->assertStatus(200)
@@ -292,13 +292,13 @@ describe('Token functionality', function (): void {
 
     test('multiple tokens can be created for same user', function (): void {
         $user = User::factory()->create([
-            'email' => 'john@bsf.io',
+            'email'    => 'john@bsf.io',
             'password' => bcrypt('password123'),
         ]);
 
         // Create first token
         $response1 = $this->postJson("{$this->apiPrefix}/login", [
-            'email' => 'john@bsf.io',
+            'email'    => 'john@bsf.io',
             'password' => 'password123',
         ]);
 
@@ -306,7 +306,7 @@ describe('Token functionality', function (): void {
 
         // Create second token
         $response2 = $this->postJson("{$this->apiPrefix}/login", [
-            'email' => 'john@bsf.io',
+            'email'    => 'john@bsf.io',
             'password' => 'password123',
         ]);
 
@@ -315,11 +315,11 @@ describe('Token functionality', function (): void {
         expect($token1)->not->toBe($token2);
 
         // Both tokens should work
-        $this->withHeaders(['Authorization' => 'Bearer '.$token1])
+        $this->withHeaders(['Authorization' => 'Bearer ' . $token1])
             ->getJson("{$this->apiPrefix}/user")
             ->assertStatus(200);
 
-        $this->withHeaders(['Authorization' => 'Bearer '.$token2])
+        $this->withHeaders(['Authorization' => 'Bearer ' . $token2])
             ->getJson("{$this->apiPrefix}/user")
             ->assertStatus(200);
     });

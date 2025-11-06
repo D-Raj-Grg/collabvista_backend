@@ -21,7 +21,7 @@ use Illuminate\Support\Str;
 class PlanService
 {
     /**
-     * @param  array<string, mixed>  $purchaseData
+     * @param array<string, mixed> $purchaseData
      */
     public function purchaseCreated(array $purchaseData, string $webhookId): void
     {
@@ -29,7 +29,7 @@ class PlanService
             $purchaseId = $purchaseData['id'];
             $expandedData = $this->expandPurchaseData($purchaseId);
 
-            if (! $expandedData) {
+            if (!$expandedData) {
                 Log::error('Failed to expand purchase data', ['purchase_id' => $purchaseId]);
 
                 return;
@@ -38,7 +38,7 @@ class PlanService
             // \Log::info(print_r($expandedData, true));
 
             $organization = $this->getOrganizationFromPurchase($expandedData);
-            if (! $organization) {
+            if (!$organization) {
                 Log::error('Organization not found for purchase', ['purchase_id' => $purchaseId]);
 
                 return;
@@ -47,7 +47,7 @@ class PlanService
             $priceId = strval($expandedData['price']['id'] ?? '');
             $plan = $this->getPlanFromPriceId($priceId);
 
-            if (! $plan) {
+            if (!$plan) {
                 Log::error('Plan not found for price ID', ['price_id' => $priceId]);
 
                 return;
@@ -68,37 +68,37 @@ class PlanService
                 ? Carbon::createFromTimestamp($subscription['trial_end_at'])
                 : null;
 
-            DB::transaction(function () use ($organization, $plan, $expandedData, $subscription, $checkoutIds, $startDate, $trialStartDate, $trialEndDate, $purchaseId, $webhookId, $priceId) {
+            DB::transaction(function () use ($organization, $plan, $expandedData, $subscription, $checkoutIds, $startDate, $trialStartDate, $trialEndDate, $purchaseId, $webhookId, $priceId): void {
                 // Use the single source of truth method
                 $organization->attachPlan($plan, [
                     'purchase_uuid' => $purchaseId,
                     'checkout_uuid' => json_encode($checkoutIds),
                     'sc_price_uuid' => $priceId,
-                    'trial_start' => $trialStartDate,
-                    'trial_end' => $trialEndDate,
-                    'started_at' => $startDate,
-                    'ends_at' => null,
-                    'status' => $subscription['status'] ?? 'active',
-                    'is_revoked' => $expandedData['revoked'] ?? false,
-                    'revoked_at' => isset($expandedData['revoked_at'])
+                    'trial_start'   => $trialStartDate,
+                    'trial_end'     => $trialEndDate,
+                    'started_at'    => $startDate,
+                    'ends_at'       => null,
+                    'status'        => $subscription['status'] ?? 'active',
+                    'is_revoked'    => $expandedData['revoked'] ?? false,
+                    'revoked_at'    => isset($expandedData['revoked_at'])
                         ? Carbon::createFromTimestamp($expandedData['revoked_at'])
                         : null,
-                    'billing_cycle' => $this->detectBillingCycle($subscription),
-                    'charging_price' => $expandedData['price']['amount'] ?? 0,
+                    'billing_cycle'     => $this->detectBillingCycle($subscription),
+                    'charging_price'    => $expandedData['price']['amount'] ?? 0,
                     'charging_currency' => $expandedData['price']['currency'] ?? 'usd',
-                    'metadata' => [
-                        'webhook_ids' => [$webhookId],
-                        'customer_id' => strval($expandedData['customer']['id'] ?? ''),
+                    'metadata'          => [
+                        'webhook_ids'     => [$webhookId],
+                        'customer_id'     => strval($expandedData['customer']['id'] ?? ''),
                         'subscription_id' => $subscription['id'] ?? '',
-                        'customer_email' => strval($expandedData['customer']['email'] ?? ''),
-                        'is_paid' => true,
+                        'customer_email'  => strval($expandedData['customer']['email'] ?? ''),
+                        'is_paid'         => true,
                     ],
                 ]);
             });
 
             $freePlan = Plan::where('slug', 'free')->first();
 
-            if ($freePlan && ! $this->isTopUpPlan($plan)) {
+            if ($freePlan && !$this->isTopUpPlan($plan)) {
                 $existingFreePlan = $organization->organizationPlans()
                     ->where('plan_id', $freePlan->id)
                     ->where('is_revoked', false)
@@ -106,9 +106,9 @@ class PlanService
 
                 if ($existingFreePlan) {
                     $existingFreePlan->update([
-                        'status' => 'cancelled',
+                        'status'  => 'cancelled',
                         'ends_at' => now(),
-                        'notes' => 'Replaced by new purchase',
+                        'notes'   => 'Replaced by new purchase',
                     ]);
                 }
             }
@@ -117,11 +117,10 @@ class PlanService
                 strval($expandedData['customer']['id'] ?? ''),
                 strval($expandedData['customer']['email'] ?? '')
             );
-
         } catch (Exception $e) {
             Log::error('Error in purchaseCreated', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'error'      => $e->getMessage(),
+                'trace'      => $e->getTraceAsString(),
                 'webhook_id' => $webhookId,
             ]);
             throw $e;
@@ -129,7 +128,7 @@ class PlanService
     }
 
     /**
-     * @param  array<string, mixed>  $purchaseData
+     * @param array<string, mixed> $purchaseData
      */
     public function purchaseRevoked(array $purchaseData, string $webhookId): void
     {
@@ -137,7 +136,7 @@ class PlanService
             $purchaseId = $purchaseData['id'];
             $expandedData = $this->expandPurchaseData($purchaseId);
 
-            if (! $expandedData) {
+            if (!$expandedData) {
                 Log::error('Failed to expand purchase data', ['purchase_id' => $purchaseId]);
 
                 return;
@@ -145,35 +144,35 @@ class PlanService
 
             $organizationPlan = OrganizationPlan::where('purchase_uuid', $purchaseId)->first();
 
-            if (! $organizationPlan) {
+            if (!$organizationPlan) {
                 Log::error('Organization plan not found for purchase', ['purchase_id' => $purchaseId]);
 
                 return;
             }
 
-            DB::transaction(function () use ($organizationPlan, $expandedData, $webhookId) {
+            DB::transaction(function () use ($organizationPlan, $expandedData, $webhookId): void {
                 $revokedReason = $expandedData['revoked_reason'] ?? 'User cancelled';
                 $metadata = $organizationPlan->metadata ?? [];
                 $webhookIds = $metadata['webhook_ids'] ?? [];
                 $webhookIds[] = $webhookId;
 
                 $organizationPlan->update([
-                    'status' => 'cancelled',
-                    'ends_at' => now(),
-                    'notes' => $revokedReason,
+                    'status'     => 'cancelled',
+                    'ends_at'    => now(),
+                    'notes'      => $revokedReason,
                     'is_revoked' => true,
                     'revoked_at' => isset($expandedData['revoked_at'])
                         ? Carbon::createFromTimestamp($expandedData['revoked_at'])
                         : now(),
                     'metadata' => array_merge($metadata, [
-                        'webhook_ids' => $webhookIds,
+                        'webhook_ids'    => $webhookIds,
                         'revoked_reason' => $revokedReason,
                     ]),
                 ]);
 
                 $organization = $organizationPlan->organization;
 
-                if (! $organization) {
+                if (!$organization) {
                     Log::error('Organization not found for plan', ['organization_plan_id' => $organizationPlan->id]);
 
                     return;
@@ -185,9 +184,9 @@ class PlanService
                     ->where('is_revoked', false)
                     ->exists();
 
-                if (! $hasActivePlan) {
+                if (!$hasActivePlan) {
                     Log::info('Organization has no active plans after cancellation', [
-                        'organization_id' => $organization->id,
+                        'organization_id'   => $organization->id,
                         'organization_name' => $organization->name,
                     ]);
 
@@ -201,11 +200,10 @@ class PlanService
                     // ]);
                 }
             });
-
         } catch (Exception $e) {
             Log::error('Error in purchaseRevoked', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'error'      => $e->getMessage(),
+                'trace'      => $e->getTraceAsString(),
                 'webhook_id' => $webhookId,
             ]);
             throw $e;
@@ -213,7 +211,7 @@ class PlanService
     }
 
     /**
-     * @param  array<string, mixed>  $purchaseData
+     * @param array<string, mixed> $purchaseData
      */
     public function purchaseInvoked(array $purchaseData, string $webhookId): void
     {
@@ -221,7 +219,7 @@ class PlanService
             $purchaseId = $purchaseData['id'];
             $expandedData = $this->expandPurchaseData($purchaseId);
 
-            if (! $expandedData) {
+            if (!$expandedData) {
                 Log::error('Failed to expand purchase data', ['purchase_id' => $purchaseId]);
 
                 return;
@@ -229,13 +227,13 @@ class PlanService
 
             $organizationPlan = OrganizationPlan::where('purchase_uuid', $purchaseId)->first();
 
-            if (! $organizationPlan) {
+            if (!$organizationPlan) {
                 Log::error('Organization plan not found for purchase', ['purchase_id' => $purchaseId]);
 
                 return;
             }
 
-            DB::transaction(function () use ($organizationPlan, $expandedData, $webhookId) {
+            DB::transaction(function () use ($organizationPlan, $expandedData, $webhookId): void {
                 $subscription = $expandedData['subscription'] ?? null;
                 $metadata = $organizationPlan->metadata ?? [];
                 $webhookIds = $metadata['webhook_ids'] ?? [];
@@ -245,18 +243,18 @@ class PlanService
                     'is_revoked' => false,
                     'revoked_at' => null,
                     'revoked_by' => null,
-                    'status' => $subscription['status'] ?? 'active',
-                    'ends_at' => null,
-                    'metadata' => array_merge($metadata, [
+                    'status'     => $subscription['status'] ?? 'active',
+                    'ends_at'    => null,
+                    'metadata'   => array_merge($metadata, [
                         'webhook_ids' => $webhookIds,
-                        'invoked_at' => now()->toIso8601String(),
+                        'invoked_at'  => now()->toIso8601String(),
                     ]),
                 ]);
 
                 $organization = $organizationPlan->organization;
                 $plan = $organizationPlan->plan;
 
-                if (! $organization) {
+                if (!$organization) {
                     Log::error('Organization not found for plan', ['organization_plan_id' => $organizationPlan->id]);
 
                     return;
@@ -264,7 +262,7 @@ class PlanService
 
                 $freePlan = Plan::where('slug', 'free')->first();
 
-                if ($freePlan && $plan && ! $this->isTopUpPlan($plan)) {
+                if ($freePlan && $plan && !$this->isTopUpPlan($plan)) {
                     $existingFreePlan = $organization->organizationPlans()
                         ->where('plan_id', $freePlan->id)
                         ->where('is_revoked', false)
@@ -272,18 +270,17 @@ class PlanService
 
                     if ($existingFreePlan) {
                         $existingFreePlan->update([
-                            'status' => 'cancelled',
+                            'status'  => 'cancelled',
                             'ends_at' => now(),
-                            'notes' => 'Replaced by invoked purchase',
+                            'notes'   => 'Replaced by invoked purchase',
                         ]);
                     }
                 }
             });
-
         } catch (Exception $e) {
             Log::error('Error in purchaseInvoked', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'error'      => $e->getMessage(),
+                'trace'      => $e->getTraceAsString(),
                 'webhook_id' => $webhookId,
             ]);
             throw $e;
@@ -291,7 +288,7 @@ class PlanService
     }
 
     /**
-     * @param  array<string, mixed>  $purchaseData
+     * @param array<string, mixed> $purchaseData
      */
     public function purchaseUpdated(array $purchaseData, string $webhookId): void
     {
@@ -299,7 +296,7 @@ class PlanService
             $purchaseId = $purchaseData['id'];
             $expandedData = $this->expandPurchaseData($purchaseId);
 
-            if (! $expandedData) {
+            if (!$expandedData) {
                 Log::error('Failed to expand purchase data', ['purchase_id' => $purchaseId]);
 
                 return;
@@ -307,7 +304,7 @@ class PlanService
 
             $organizationPlan = OrganizationPlan::where('purchase_uuid', $purchaseId)->first();
 
-            if (! $organizationPlan) {
+            if (!$organizationPlan) {
                 $this->purchaseCreated($purchaseData, $webhookId);
 
                 return;
@@ -316,13 +313,13 @@ class PlanService
             $priceId = strval($expandedData['price']['id'] ?? '');
             $newPlan = $this->getPlanFromPriceId($priceId);
 
-            if (! $newPlan) {
+            if (!$newPlan) {
                 Log::error('Plan not found for price ID', ['price_id' => $priceId]);
 
                 return;
             }
 
-            DB::transaction(function () use ($organizationPlan, $expandedData, $newPlan, $webhookId, $priceId) {
+            DB::transaction(function () use ($organizationPlan, $expandedData, $newPlan, $webhookId, $priceId): void {
                 $subscription = $expandedData['subscription'] ?? null;
                 $checkoutIds = $this->extractCheckoutIds($expandedData);
 
@@ -339,29 +336,28 @@ class PlanService
                 $webhookIds[] = $webhookId;
 
                 $organizationPlan->update([
-                    'plan_id' => $newPlan->id,
-                    'sc_price_uuid' => $priceId,
-                    'checkout_uuid' => json_encode($checkoutIds),
-                    'trial_start' => $trialStartDate,
-                    'trial_end' => $trialEndDate,
-                    'status' => $subscription['status'] ?? 'active',
-                    'is_revoked' => $expandedData['revoked'] ?? false,
-                    'billing_cycle' => $this->detectBillingCycle($subscription),
-                    'charging_price' => $expandedData['price']['amount'] ?? 0,
+                    'plan_id'           => $newPlan->id,
+                    'sc_price_uuid'     => $priceId,
+                    'checkout_uuid'     => json_encode($checkoutIds),
+                    'trial_start'       => $trialStartDate,
+                    'trial_end'         => $trialEndDate,
+                    'status'            => $subscription['status'] ?? 'active',
+                    'is_revoked'        => $expandedData['revoked'] ?? false,
+                    'billing_cycle'     => $this->detectBillingCycle($subscription),
+                    'charging_price'    => $expandedData['price']['amount'] ?? 0,
                     'charging_currency' => $expandedData['price']['currency'] ?? 'usd',
-                    'metadata' => array_merge($metadata, [
-                        'webhook_ids' => $webhookIds,
-                        'updated_at' => now()->toIso8601String(),
-                        'customer_id' => strval($expandedData['customer']['id'] ?? ''),
+                    'metadata'          => array_merge($metadata, [
+                        'webhook_ids'     => $webhookIds,
+                        'updated_at'      => now()->toIso8601String(),
+                        'customer_id'     => strval($expandedData['customer']['id'] ?? ''),
                         'subscription_id' => $subscription['id'] ?? '',
                     ]),
                 ]);
             });
-
         } catch (Exception $e) {
             Log::error('Error in purchaseUpdated', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'error'      => $e->getMessage(),
+                'trace'      => $e->getTraceAsString(),
                 'webhook_id' => $webhookId,
             ]);
             throw $e;
@@ -369,7 +365,7 @@ class PlanService
     }
 
     /**
-     * @param  array<string, mixed>  $subscriptionData
+     * @param array<string, mixed> $subscriptionData
      */
     public function subscriptionRenewed(array $subscriptionData, string $webhookId): void
     {
@@ -377,7 +373,7 @@ class PlanService
             $purchaseId = $subscriptionData['purchase'];
             $expandedData = $this->expandPurchaseData($purchaseId);
 
-            if (! $expandedData) {
+            if (!$expandedData) {
                 Log::error('Failed to expand purchase data', ['purchase_id' => $purchaseId]);
 
                 return;
@@ -385,13 +381,13 @@ class PlanService
 
             $organizationPlan = OrganizationPlan::where('purchase_uuid', $purchaseId)->first();
 
-            if (! $organizationPlan) {
+            if (!$organizationPlan) {
                 Log::error('Organization plan not found for purchase', ['purchase_id' => $purchaseId]);
 
                 return;
             }
 
-            DB::transaction(function () use ($organizationPlan, $expandedData, $webhookId) {
+            DB::transaction(function () use ($organizationPlan, $expandedData, $webhookId): void {
                 $subscription = $expandedData['subscription'] ?? null;
                 $checkoutIds = $this->extractCheckoutIds($expandedData);
 
@@ -408,23 +404,22 @@ class PlanService
                 $webhookIds[] = $webhookId;
 
                 $organizationPlan->update([
-                    'started_at' => $startDate,
-                    'ends_at' => $endDate,
+                    'started_at'    => $startDate,
+                    'ends_at'       => $endDate,
                     'checkout_uuid' => json_encode($checkoutIds),
-                    'status' => $subscription['status'] ?? 'active',
-                    'metadata' => array_merge($metadata, [
-                        'webhook_ids' => $webhookIds,
-                        'renewed_at' => now()->toIso8601String(),
+                    'status'        => $subscription['status'] ?? 'active',
+                    'metadata'      => array_merge($metadata, [
+                        'webhook_ids'  => $webhookIds,
+                        'renewed_at'   => now()->toIso8601String(),
                         'period_start' => $startDate->toIso8601String(),
-                        'period_end' => $endDate ? $endDate->toIso8601String() : null,
+                        'period_end'   => $endDate ? $endDate->toIso8601String() : null,
                     ]),
                 ]);
             });
-
         } catch (Exception $e) {
             Log::error('Error in subscriptionRenewed', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'error'      => $e->getMessage(),
+                'trace'      => $e->getTraceAsString(),
                 'webhook_id' => $webhookId,
             ]);
             throw $e;
@@ -438,8 +433,8 @@ class PlanService
     {
         try {
             $response = Http::withHeaders([
-                'Accept' => 'application/json',
-                'Authorization' => 'Bearer '.config('services.surecart.api_key'),
+                'Accept'        => 'application/json',
+                'Authorization' => 'Bearer ' . config('services.surecart.api_key'),
             ])->get(
                 "https://api.surecart.com/v1/purchases/{$purchaseId}?expand[]=subscription&expand[]=subscription.period&expand[]=customer&expand[]=initial_order&expand[]=order.checkout&expand[]=product&expand[]=price"
             );
@@ -450,15 +445,15 @@ class PlanService
 
             Log::error('Failed to expand purchase data', [
                 'purchase_id' => $purchaseId,
-                'status' => $response->status(),
-                'response' => $response->body(),
+                'status'      => $response->status(),
+                'response'    => $response->body(),
             ]);
 
             return null;
         } catch (Exception $e) {
             Log::error('Exception expanding purchase data', [
                 'purchase_id' => $purchaseId,
-                'error' => $e->getMessage(),
+                'error'       => $e->getMessage(),
             ]);
 
             return null;
@@ -466,7 +461,7 @@ class PlanService
     }
 
     /**
-     * @param  array<string, mixed>  $purchaseData
+     * @param array<string, mixed> $purchaseData
      */
     protected function getOrganizationFromPurchase(array $purchaseData): ?Organization
     {
@@ -487,10 +482,10 @@ class PlanService
         if ($customerEmail) {
             // Use firstOrCreate to prevent race conditions
             $userData = [
-                'first_name' => $purchaseData['customer']['first_name'] ?? '',
-                'last_name' => $purchaseData['customer']['last_name'] ?? '',
-                'name' => trim(($purchaseData['customer']['first_name'] ?? '').' '.($purchaseData['customer']['last_name'] ?? '')),
-                'password' => bcrypt(Str::random(32)),
+                'first_name'        => $purchaseData['customer']['first_name'] ?? '',
+                'last_name'         => $purchaseData['customer']['last_name'] ?? '',
+                'name'              => trim(($purchaseData['customer']['first_name'] ?? '') . ' ' . ($purchaseData['customer']['last_name'] ?? '')),
+                'password'          => bcrypt(Str::random(32)),
                 'email_verified_at' => now(),
             ];
 
@@ -503,7 +498,7 @@ class PlanService
 
             // First, try to find a free organization to upgrade
             $organization = $user->ownedOrganizations()
-                ->whereHas('plans', function ($query) {
+                ->whereHas('plans', function ($query): void {
                     $query->where('slug', 'free')
                         ->where('status', 'active')
                         ->where('is_revoked', false);
@@ -511,36 +506,36 @@ class PlanService
                 ->first();
 
             // If no free org exists, create a new organization for this paid plan
-            if (! $organization) {
+            if (!$organization) {
                 // Use DB transaction to prevent race conditions
                 $organization = DB::transaction(function () use ($user) {
                     $organization = Organization::create([
-                        'name' => $user->name."'s Organization",
+                        'name'     => $user->name . "'s Organization",
                         'owner_id' => $user->id,
                     ]);
 
                     // Create default workspace for the organization
                     $workspace = Workspace::create([
                         'organization_id' => $organization->id,
-                        'name' => 'Default Workspace',
+                        'name'            => 'Default Workspace',
                     ]);
 
                     $user->organizations()->attach($organization, [
-                        'role' => OrganizationRole::OWNER->value,
+                        'role'      => OrganizationRole::OWNER->value,
                         'joined_at' => now(),
                     ]);
 
                     // Attach user to workspace
                     $workspace->users()->attach($user->id, [
-                        'role' => WorkspaceRole::MANAGER->value,
+                        'role'      => WorkspaceRole::MANAGER->value,
                         'joined_at' => now(),
                     ]);
 
                     // Set user's current organization and workspace if not already set
-                    if (! $user->current_organization_id) {
+                    if (!$user->current_organization_id) {
                         $user->update([
                             'current_organization_id' => $organization->id,
-                            'current_workspace_id' => $workspace->id,
+                            'current_workspace_id'    => $workspace->id,
                         ]);
                     }
 
@@ -560,21 +555,19 @@ class PlanService
 
     protected function getPlanFromPriceId(string $priceId): ?Plan
     {
-
         $priceMapping = array_flip(config('services.surecart.price_mapping', []));
         $planSlug = $priceMapping[$priceId] ?? null;
 
         if ($planSlug) {
-            $plan = Plan::where('slug', $planSlug)->first();
-
-            return $plan;
+            return Plan::where('slug', $planSlug)->first();
         }
 
         return null;
     }
 
     /**
-     * @param  array<string, mixed>  $expandedData
+     * @param array<string, mixed> $expandedData
+     *
      * @return array<int, string>
      */
     protected function extractCheckoutIds(array $expandedData): array
@@ -594,7 +587,7 @@ class PlanService
     }
 
     /**
-     * @param  array<string, mixed>|null  $subscription
+     * @param array<string, mixed>|null $subscription
      */
     protected function detectBillingCycle(?array $subscription): ?string
     {
@@ -603,12 +596,12 @@ class PlanService
 
     protected function linkCustomerToUser(string $customerId, string $customerEmail): void
     {
-        if (! $customerId || ! $customerEmail) {
+        if (!$customerId || !$customerEmail) {
             return;
         }
 
         $user = User::where('email', $customerEmail)->first();
-        if (! $user) {
+        if (!$user) {
             return;
         }
 

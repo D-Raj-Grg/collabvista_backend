@@ -50,15 +50,15 @@ class WorkspaceEditorInvitationTest extends TestCase
         // Create users
         $this->admin = User::factory()->create([
             'current_organization_id' => $this->organization->id,
-            'current_workspace_id' => $this->workspace1->id,
+            'current_workspace_id'    => $this->workspace1->id,
         ]);
         $this->editor = User::factory()->create([
             'current_organization_id' => $this->organization->id,
-            'current_workspace_id' => $this->workspace1->id,
+            'current_workspace_id'    => $this->workspace1->id,
         ]);
         $this->viewer = User::factory()->create([
             'current_organization_id' => $this->organization->id,
-            'current_workspace_id' => $this->workspace1->id,
+            'current_workspace_id'    => $this->workspace1->id,
         ]);
 
         // Assign organization roles
@@ -77,12 +77,12 @@ class WorkspaceEditorInvitationTest extends TestCase
         Sanctum::actingAs($this->editor);
 
         $response = $this->postJson('/api/v1/invitations', [
-            'email' => 'newuser@example.com',
-            'role' => 'member',
+            'email'                 => 'newuser@example.com',
+            'role'                  => 'member',
             'workspace_assignments' => [
                 [
                     'workspace_id' => $this->workspace1->uuid,
-                    'role' => WorkspaceRole::VIEWER->value,
+                    'role'         => WorkspaceRole::VIEWER->value,
                 ],
             ],
         ]);
@@ -99,10 +99,10 @@ class WorkspaceEditorInvitationTest extends TestCase
             ]);
 
         $this->assertDatabaseHas('invitations', [
-            'email' => 'newuser@example.com',
+            'email'           => 'newuser@example.com',
             'organization_id' => $this->organization->id,
-            'role' => 'member',
-            'status' => 'pending',
+            'role'            => 'member',
+            'status'          => 'pending',
         ]);
     }
 
@@ -111,8 +111,8 @@ class WorkspaceEditorInvitationTest extends TestCase
         Sanctum::actingAs($this->editor);
 
         $response = $this->postJson('/api/v1/invitations', [
-            'email' => 'newuser@example.com',
-            'role' => 'admin',
+            'email'                 => 'newuser@example.com',
+            'role'                  => 'admin',
             'workspace_assignments' => [],
         ]);
 
@@ -125,12 +125,12 @@ class WorkspaceEditorInvitationTest extends TestCase
         Sanctum::actingAs($this->editor);
 
         $response = $this->postJson('/api/v1/invitations', [
-            'email' => 'newuser@example.com',
-            'role' => 'member',
+            'email'                 => 'newuser@example.com',
+            'role'                  => 'member',
             'workspace_assignments' => [
                 [
                     'workspace_id' => $this->workspace2->uuid,
-                    'role' => WorkspaceRole::VIEWER->value,
+                    'role'         => WorkspaceRole::VIEWER->value,
                 ],
             ],
         ]);
@@ -144,12 +144,12 @@ class WorkspaceEditorInvitationTest extends TestCase
         Sanctum::actingAs($this->editor);
 
         $response = $this->postJson('/api/v1/invitations', [
-            'email' => 'newuser@example.com',
-            'role' => 'member',
+            'email'                 => 'newuser@example.com',
+            'role'                  => 'member',
             'workspace_assignments' => [
                 [
                     'workspace_id' => $this->workspace1->uuid,
-                    'role' => WorkspaceRole::MANAGER->value,
+                    'role'         => WorkspaceRole::MANAGER->value,
                 ],
             ],
         ]);
@@ -163,12 +163,12 @@ class WorkspaceEditorInvitationTest extends TestCase
         Sanctum::actingAs($this->editor);
 
         $response = $this->postJson('/api/v1/invitations', [
-            'email' => 'newuser@example.com',
-            'role' => 'member',
+            'email'                 => 'newuser@example.com',
+            'role'                  => 'member',
             'workspace_assignments' => [
                 [
                     'workspace_id' => $this->workspace1->uuid,
-                    'role' => WorkspaceRole::EDITOR->value,
+                    'role'         => WorkspaceRole::EDITOR->value,
                 ],
             ],
         ]);
@@ -181,12 +181,12 @@ class WorkspaceEditorInvitationTest extends TestCase
         Sanctum::actingAs($this->viewer);
 
         $response = $this->postJson('/api/v1/invitations', [
-            'email' => 'newuser@example.com',
-            'role' => 'member',
+            'email'                 => 'newuser@example.com',
+            'role'                  => 'member',
             'workspace_assignments' => [
                 [
                     'workspace_id' => $this->workspace1->uuid,
-                    'role' => WorkspaceRole::VIEWER->value,
+                    'role'         => WorkspaceRole::VIEWER->value,
                 ],
             ],
         ]);
@@ -199,12 +199,12 @@ class WorkspaceEditorInvitationTest extends TestCase
         Sanctum::actingAs($this->admin);
 
         $response = $this->postJson('/api/v1/invitations', [
-            'email' => 'newuser@example.com',
-            'role' => 'member',
+            'email'                 => 'newuser@example.com',
+            'role'                  => 'member',
             'workspace_assignments' => [
                 [
                     'workspace_id' => $this->workspace2->uuid,
-                    'role' => WorkspaceRole::VIEWER->value,
+                    'role'         => WorkspaceRole::VIEWER->value,
                 ],
             ],
         ]);
@@ -218,7 +218,7 @@ class WorkspaceEditorInvitationTest extends TestCase
 
         $response = $this->postJson('/api/v1/invitations', [
             'email' => 'newuser@example.com',
-            'role' => 'admin',
+            'role'  => 'admin',
         ]);
 
         $response->assertStatus(201);
@@ -228,7 +228,7 @@ class WorkspaceEditorInvitationTest extends TestCase
     {
         $manager = User::factory()->create([
             'current_organization_id' => $this->organization->id,
-            'current_workspace_id' => $this->workspace1->id,
+            'current_workspace_id'    => $this->workspace1->id,
         ]);
         $this->organization->addUser($manager, OrganizationRole::MEMBER);
         $this->workspace1->addUser($manager, WorkspaceRole::MANAGER);
@@ -236,12 +236,12 @@ class WorkspaceEditorInvitationTest extends TestCase
         Sanctum::actingAs($manager);
 
         $response = $this->postJson('/api/v1/invitations', [
-            'email' => 'newuser@example.com',
-            'role' => 'member',
+            'email'                 => 'newuser@example.com',
+            'role'                  => 'member',
             'workspace_assignments' => [
                 [
                     'workspace_id' => $this->workspace1->uuid,
-                    'role' => WorkspaceRole::VIEWER->value,
+                    'role'         => WorkspaceRole::VIEWER->value,
                 ],
             ],
         ]);

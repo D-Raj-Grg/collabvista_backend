@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 class CampaignController extends BaseApiController
 {
     /**
-     * List own campaigns
+     * List own campaigns.
      *
      * Get all campaigns for the authenticated brand.
      *
@@ -74,7 +74,7 @@ class CampaignController extends BaseApiController
     }
 
     /**
-     * Create new campaign
+     * Create new campaign.
      *
      * Create a new campaign. Only brands can create campaigns.
      *
@@ -120,37 +120,37 @@ class CampaignController extends BaseApiController
 
         // Validate request
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'required|string|max:5000',
-            'category' => 'nullable|string|max:100',
-            'brief_document' => 'nullable|string|url|max:500',
-            'budget_min' => 'nullable|numeric|min:0',
-            'budget_max' => 'nullable|numeric|min:0|gte:budget_min',
-            'deadline' => 'nullable|date|after:today',
+            'title'           => 'required|string|max:255',
+            'description'     => 'required|string|max:5000',
+            'category'        => 'nullable|string|max:100',
+            'brief_document'  => 'nullable|string|url|max:500',
+            'budget_min'      => 'nullable|numeric|min:0',
+            'budget_max'      => 'nullable|numeric|min:0|gte:budget_min',
+            'deadline'        => 'nullable|date|after:today',
             'target_creators' => 'nullable|array',
-            'status' => 'nullable|string|in:DRAFT,OPEN',
+            'status'          => 'nullable|string|in:DRAFT,OPEN',
         ]);
 
         // Create campaign
         $campaign = Campaign::create([
-            'brand_id' => $organization->id,
-            'workspace_id' => $workspace->id,
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'category' => $validated['category'] ?? null,
-            'brief_document' => $validated['brief_document'] ?? null,
-            'budget_min' => $validated['budget_min'] ?? null,
-            'budget_max' => $validated['budget_max'] ?? null,
-            'deadline' => $validated['deadline'] ?? null,
+            'brand_id'        => $organization->id,
+            'workspace_id'    => $workspace->id,
+            'title'           => $validated['title'],
+            'description'     => $validated['description'],
+            'category'        => $validated['category'] ?? null,
+            'brief_document'  => $validated['brief_document'] ?? null,
+            'budget_min'      => $validated['budget_min'] ?? null,
+            'budget_max'      => $validated['budget_max'] ?? null,
+            'deadline'        => $validated['deadline'] ?? null,
             'target_creators' => $validated['target_creators'] ?? null,
-            'status' => $validated['status'] ?? 'DRAFT',
+            'status'          => $validated['status'] ?? 'DRAFT',
         ]);
 
         return $this->createdResponse($campaign, 'Campaign created successfully');
     }
 
     /**
-     * Get single campaign
+     * Get single campaign.
      *
      * Retrieve details of a specific campaign.
      *
@@ -175,7 +175,7 @@ class CampaignController extends BaseApiController
     {
         $campaign = Campaign::where('uuid', $uuid)->first();
 
-        if (! $campaign) {
+        if (!$campaign) {
             return $this->notFoundResponse('Campaign not found');
         }
 
@@ -190,7 +190,7 @@ class CampaignController extends BaseApiController
     }
 
     /**
-     * Update campaign
+     * Update campaign.
      *
      * Update an existing campaign. Only the brand who owns the campaign can update it.
      *
@@ -219,7 +219,7 @@ class CampaignController extends BaseApiController
     {
         $campaign = Campaign::where('uuid', $uuid)->first();
 
-        if (! $campaign) {
+        if (!$campaign) {
             return $this->notFoundResponse('Campaign not found');
         }
 
@@ -232,15 +232,15 @@ class CampaignController extends BaseApiController
 
         // Validate request
         $validated = $request->validate([
-            'title' => 'sometimes|required|string|max:255',
-            'description' => 'sometimes|required|string|max:5000',
-            'category' => 'nullable|string|max:100',
-            'brief_document' => 'nullable|string|url|max:500',
-            'budget_min' => 'nullable|numeric|min:0',
-            'budget_max' => 'nullable|numeric|min:0|gte:budget_min',
-            'deadline' => 'nullable|date|after:today',
+            'title'           => 'sometimes|required|string|max:255',
+            'description'     => 'sometimes|required|string|max:5000',
+            'category'        => 'nullable|string|max:100',
+            'brief_document'  => 'nullable|string|url|max:500',
+            'budget_min'      => 'nullable|numeric|min:0',
+            'budget_max'      => 'nullable|numeric|min:0|gte:budget_min',
+            'deadline'        => 'nullable|date|after:today',
             'target_creators' => 'nullable|array',
-            'status' => 'nullable|string|in:DRAFT,OPEN,IN_PROGRESS,COMPLETED,CANCELLED',
+            'status'          => 'nullable|string|in:DRAFT,OPEN,IN_PROGRESS,COMPLETED,CANCELLED',
         ]);
 
         $campaign->update($validated);
@@ -249,7 +249,7 @@ class CampaignController extends BaseApiController
     }
 
     /**
-     * Delete campaign
+     * Delete campaign.
      *
      * Soft delete a campaign. Only the brand who owns the campaign can delete it.
      *
@@ -265,7 +265,7 @@ class CampaignController extends BaseApiController
     {
         $campaign = Campaign::where('uuid', $uuid)->first();
 
-        if (! $campaign) {
+        if (!$campaign) {
             return $this->notFoundResponse('Campaign not found');
         }
 
@@ -282,7 +282,7 @@ class CampaignController extends BaseApiController
     }
 
     /**
-     * Update campaign status
+     * Update campaign status.
      *
      * Update the status of a campaign.
      *
@@ -303,7 +303,7 @@ class CampaignController extends BaseApiController
     {
         $campaign = Campaign::where('uuid', $uuid)->first();
 
-        if (! $campaign) {
+        if (!$campaign) {
             return $this->notFoundResponse('Campaign not found');
         }
 

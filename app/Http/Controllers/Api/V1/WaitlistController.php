@@ -15,7 +15,8 @@ class WaitlistController extends BaseApiController
 {
     public function __construct(
         private WaitlistService $waitListService
-    ) {}
+    ) {
+    }
 
     /**
      * Join the wait list (public endpoint).
@@ -25,9 +26,9 @@ class WaitlistController extends BaseApiController
         try {
             $validator = Validator::make($request->all(), [
                 'first_name' => ['nullable', 'string', 'max:100'],
-                'last_name' => ['nullable', 'string', 'max:100'],
-                'email' => ['required', 'email', 'max:255'],
-                'metadata' => ['nullable', 'array'],
+                'last_name'  => ['nullable', 'string', 'max:100'],
+                'email'      => ['required', 'email', 'max:255'],
+                'metadata'   => ['nullable', 'array'],
                 'metadata.*' => ['nullable', 'string', 'max:1000'],
             ]);
 
@@ -41,15 +42,15 @@ class WaitlistController extends BaseApiController
 
             $waitList = $this->waitListService->join($validator->validated());
 
-            if (! $waitList->getAttribute('is_existing')) {
+            if (!$waitList->getAttribute('is_existing')) {
                 if (app()->environment('production')) {
                     SendWebhookJob::dispatch(
                         url: config('webhooks.urls.waitlist_joined'),
                         payload: [
                             'first_name' => $waitList->first_name,
-                            'last_name' => $waitList->last_name,
-                            'email' => $waitList->email,
-                            'date' => $waitList->created_at?->format('d-m-Y H:i:s'),
+                            'last_name'  => $waitList->last_name,
+                            'email'      => $waitList->email,
+                            'date'       => $waitList->created_at?->format('d-m-Y H:i:s'),
                         ]
                     );
                 }
@@ -57,19 +58,18 @@ class WaitlistController extends BaseApiController
                 // Schedule automatic user account creation after 1 hour
                 // This creates a user with "Hello There" as name, random password,
                 // and sends email with login credentials (not in testing)
-                if (! app()->environment('testing')) {
+                if (!app()->environment('testing')) {
                     CreateWaitlistUserAccountJob::dispatch($waitList)->delay(now()->addHour());
                 }
             }
 
             return $this->createdResponse([
-                'uuid' => $waitList->uuid,
-                'email' => $waitList->email,
+                'uuid'      => $waitList->uuid,
+                'email'     => $waitList->email,
                 'full_name' => $waitList->full_name,
-                'status' => $waitList->status,
+                'status'    => $waitList->status,
                 'joined_at' => $waitList->created_at?->toISOString(),
             ], 'Successfully joined the wait list');
-
         } catch (\Exception $e) {
             return $this->errorResponse('Failed to join wait list. Please try again.');
         }
@@ -88,14 +88,14 @@ class WaitlistController extends BaseApiController
         return $this->successResponse([
             'entries' => $entries->map(function (Waitlist $entry) {
                 return [
-                    'uuid' => $entry->uuid,
-                    'first_name' => $entry->first_name,
-                    'last_name' => $entry->last_name,
-                    'full_name' => $entry->full_name,
-                    'email' => $entry->email,
-                    'status' => $entry->status,
-                    'metadata' => $entry->metadata,
-                    'joined_at' => $entry->created_at?->toISOString(),
+                    'uuid'         => $entry->uuid,
+                    'first_name'   => $entry->first_name,
+                    'last_name'    => $entry->last_name,
+                    'full_name'    => $entry->full_name,
+                    'email'        => $entry->email,
+                    'status'       => $entry->status,
+                    'metadata'     => $entry->metadata,
+                    'joined_at'    => $entry->created_at?->toISOString(),
                     'contacted_at' => $entry->contacted_at?->toISOString(),
                     'converted_at' => $entry->converted_at?->toISOString(),
                 ];
@@ -129,9 +129,9 @@ class WaitlistController extends BaseApiController
 
         return response()->json([
             'success' => true,
-            'data' => [
-                'csv' => $csv,
-                'filename' => 'waitlist_'.now()->format('Y-m-d_H-i-s').'.csv',
+            'data'    => [
+                'csv'      => $csv,
+                'filename' => 'waitlist_' . now()->format('Y-m-d_H-i-s') . '.csv',
             ],
             'message' => 'Wait list exported successfully',
         ]);
@@ -145,9 +145,9 @@ class WaitlistController extends BaseApiController
         $this->authorize('update', Waitlist::class);
 
         $validator = Validator::make($request->all(), [
-            'uuids' => ['required', 'array', 'min:1'],
+            'uuids'   => ['required', 'array', 'min:1'],
             'uuids.*' => ['required', 'string', 'exists:waitlists,uuid'],
-            'action' => ['required', 'string', 'in:contact,convert'],
+            'action'  => ['required', 'string', 'in:contact,convert'],
         ]);
 
         if ($validator->fails()) {
@@ -164,19 +164,18 @@ class WaitlistController extends BaseApiController
             $updated = match ($data['action']) {
                 'contact' => $this->waitListService->markAsContacted($data['uuids']),
                 'convert' => $this->waitListService->markAsConverted($data['uuids']),
-                default => throw new \InvalidArgumentException('Invalid action: '.$data['action']),
+                default   => throw new \InvalidArgumentException('Invalid action: ' . $data['action']),
             };
 
             $message = match ($data['action']) {
                 'contact' => "Marked {$updated} entries as contacted",
                 'convert' => "Marked {$updated} entries as converted",
-                default => '',
+                default   => '',
             };
 
             return $this->successResponse([
                 'updated_count' => $updated,
             ], $message);
-
         } catch (\Exception $e) {
             return $this->errorResponse('Failed to update entries. Please try again.');
         }
@@ -190,7 +189,7 @@ class WaitlistController extends BaseApiController
         $this->authorize('delete', Waitlist::class);
 
         $validator = Validator::make($request->all(), [
-            'uuids' => ['required', 'array', 'min:1'],
+            'uuids'   => ['required', 'array', 'min:1'],
             'uuids.*' => ['required', 'string', 'exists:waitlists,uuid'],
         ]);
 
@@ -208,7 +207,6 @@ class WaitlistController extends BaseApiController
             return $this->successResponse([
                 'deleted_count' => $deleted,
             ], "Deleted {$deleted} wait list entries");
-
         } catch (\Exception $e) {
             return $this->errorResponse('Failed to delete entries. Please try again.');
         }

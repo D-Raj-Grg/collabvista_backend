@@ -19,7 +19,7 @@ class WebHeaders
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN'); // Less restrictive for web
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-XSS-Protection', '1; mode=block');
-        $response->headers->set('X-Powered-By', config('app.name').' API v'.config('app.version', '1.0'));
+        $response->headers->set('X-Powered-By', config('app.name') . ' API v' . config('app.version', '1.0'));
 
         return $response;
     }

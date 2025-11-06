@@ -39,7 +39,7 @@ class WorkspaceController extends BaseApiController
     }
 
     /**
-     * List all workspaces
+     * List all workspaces.
      *
      * Returns all workspaces in the current organization accessible to the authenticated user.
      * Requires current organization context to be set via POST /api/v1/user/current-organization/{uuid}.
@@ -87,7 +87,7 @@ class WorkspaceController extends BaseApiController
         $user = $request->user();
         $organization = $user->currentOrganization;
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->errorResponse('No active organization selected. Please select an organization first.', 400);
         }
 
@@ -121,7 +121,7 @@ class WorkspaceController extends BaseApiController
         $user = $request->user();
         $workspace = $user->currentWorkspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             return $this->notFoundResponse('No workspace selected');
         }
 
@@ -139,7 +139,7 @@ class WorkspaceController extends BaseApiController
         $user = $request->user();
         $workspace = $user->currentWorkspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             return $this->notFoundResponse('No workspace selected');
         }
 
@@ -171,14 +171,14 @@ class WorkspaceController extends BaseApiController
         $user = $request->user();
         $workspace = $user->currentWorkspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             return $this->notFoundResponse('No workspace selected');
         }
 
         $this->authorize('delete', $workspace);
 
         // Check if workspace can be deleted
-        if (! $workspace->canBeDeleted()) {
+        if (!$workspace->canBeDeleted()) {
             return $this->errorResponse(
                 'Cannot delete the last workspace in an organization. Create another workspace first, or delete the entire organization instead.',
                 400
@@ -198,7 +198,7 @@ class WorkspaceController extends BaseApiController
                 $nextWorkspace = Workspace::find($user->current_workspace_id);
                 if ($nextWorkspace) {
                     $response['next_workspace'] = $nextWorkspace;
-                    $response['message'] = 'Workspace deleted successfully. Switched to '.$nextWorkspace->name;
+                    $response['message'] = 'Workspace deleted successfully. Switched to ' . $nextWorkspace->name;
                 } else {
                     $response['next_workspace'] = null;
                     $response['message'] = 'Workspace deleted successfully. Context reassignment failed.';
@@ -224,7 +224,7 @@ class WorkspaceController extends BaseApiController
         $user = $request->user();
         $workspace = $user->currentWorkspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             return $this->notFoundResponse('No workspace selected');
         }
 
@@ -233,11 +233,11 @@ class WorkspaceController extends BaseApiController
         $data = $this->workspaceService->getMembersWithInvitations($workspace);
 
         return $this->successResponse([
-            'current_members' => WorkspaceMemberResource::collection($data['current_members']),
+            'current_members'     => WorkspaceMemberResource::collection($data['current_members']),
             'pending_invitations' => PendingInvitationResource::collection($data['pending_invitations']),
-            'summary' => [
-                'total_current_members' => $data['current_members']->count(),
-                'total_pending_invitations' => $data['pending_invitations']->count(),
+            'summary'             => [
+                'total_current_members'           => $data['current_members']->count(),
+                'total_pending_invitations'       => $data['pending_invitations']->count(),
                 'total_members_including_pending' => $data['current_members']->count() + $data['pending_invitations']->count(),
             ],
         ]);
@@ -252,7 +252,7 @@ class WorkspaceController extends BaseApiController
         $currentUser = $request->user();
         $workspace = $currentUser->currentWorkspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             return $this->notFoundResponse('No workspace selected');
         }
 
@@ -279,14 +279,14 @@ class WorkspaceController extends BaseApiController
         $currentUser = $request->user();
         $workspace = $currentUser->currentWorkspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             return $this->notFoundResponse('No workspace selected');
         }
 
         $this->authorize('removeMembers', $workspace);
 
         // SECURITY: Verify the user belongs to the current workspace
-        if (! $workspace->users()->where('user_id', $user->id)->exists()) {
+        if (!$workspace->users()->where('user_id', $user->id)->exists()) {
             return $this->notFoundResponse('User is not a member of this workspace');
         }
 
@@ -316,14 +316,14 @@ class WorkspaceController extends BaseApiController
         $currentUser = $request->user();
         $workspace = $currentUser->currentWorkspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             return $this->notFoundResponse('No workspace selected');
         }
 
         $this->authorize('changeRoles', $workspace);
 
         // SECURITY: Verify the user belongs to the current workspace
-        if (! $workspace->users()->where('user_id', $user->id)->exists()) {
+        if (!$workspace->users()->where('user_id', $user->id)->exists()) {
             return $this->notFoundResponse('User is not a member of this workspace');
         }
 
@@ -347,7 +347,7 @@ class WorkspaceController extends BaseApiController
         $currentUser = $request->user();
         $workspace = $currentUser->currentWorkspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             return $this->notFoundResponse('No workspace selected');
         }
 
@@ -374,7 +374,7 @@ class WorkspaceController extends BaseApiController
         $user = $request->user();
         $workspace = $user->currentWorkspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             return $this->notFoundResponse('No workspace selected');
         }
 

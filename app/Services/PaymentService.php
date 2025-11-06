@@ -9,14 +9,15 @@ use App\Models\Wallet;
 class PaymentService
 {
     /**
-     * Platform commission rate (15%)
+     * Platform commission rate (15%).
      */
-    const COMMISSION_RATE = 0.15;
+    public const COMMISSION_RATE = 0.15;
 
     /**
      * Calculate commission amount from total.
      *
-     * @param  float  $amount  Total amount
+     * @param float $amount Total amount
+     *
      * @return float Commission amount
      */
     public function calculateCommission(float $amount): float
@@ -27,7 +28,8 @@ class PaymentService
     /**
      * Calculate net amount after commission.
      *
-     * @param  float  $amount  Total amount
+     * @param float $amount Total amount
+     *
      * @return float Net amount (amount - commission)
      */
     public function calculateNetAmount(float $amount): float
@@ -38,9 +40,10 @@ class PaymentService
     /**
      * Process collaboration payment and credit creator wallet.
      *
-     * @return array ['commission' => float, 'net_amount' => float, 'transaction' => WalletTransaction]
      *
      * @throws \Exception
+     *
+     * @return array ['commission' => float, 'net_amount' => float, 'transaction' => WalletTransaction]
      */
     public function processCollaborationPayment(Collaboration $collaboration, Payment $payment): array
     {
@@ -72,25 +75,25 @@ class PaymentService
             Collaboration::class,
             $collaboration->id,
             [
-                'total_amount' => $totalAmount,
-                'commission' => $commission,
-                'commission_rate' => self::COMMISSION_RATE,
-                'payment_id' => $payment->id,
-                'collaboration_uuid' => $collaboration->uuid,
+                'total_amount'        => $totalAmount,
+                'commission'          => $commission,
+                'commission_rate'     => self::COMMISSION_RATE,
+                'payment_id'          => $payment->id,
+                'collaboration_uuid'  => $collaboration->uuid,
                 'collaboration_brief' => $collaboration->brief,
             ]
         );
 
         // Update payment with commission details
         $payment->update([
-            'commission_rate' => self::COMMISSION_RATE,
+            'commission_rate'   => self::COMMISSION_RATE,
             'commission_amount' => $commission,
-            'net_amount' => $netAmount,
+            'net_amount'        => $netAmount,
         ]);
 
         return [
-            'commission' => $commission,
-            'net_amount' => $netAmount,
+            'commission'  => $commission,
+            'net_amount'  => $netAmount,
             'transaction' => $transaction,
         ];
     }
@@ -98,23 +101,24 @@ class PaymentService
     /**
      * Process payout request.
      *
-     * @param  int  $userId  User ID
-     * @param  float  $amount  Amount to payout
-     * @param  string  $paymentMethod  Payment method (esewa/khalti)
-     * @param  array  $paymentDetails  Payment details (account number, etc.)
-     * @return array ['wallet_transaction' => WalletTransaction, 'payout_request' => PayoutRequest]
+     * @param int    $userId         User ID
+     * @param float  $amount         Amount to payout
+     * @param string $paymentMethod  Payment method (esewa/khalti)
+     * @param array  $paymentDetails Payment details (account number, etc.)
      *
      * @throws \Exception
+     *
+     * @return array ['wallet_transaction' => WalletTransaction, 'payout_request' => PayoutRequest]
      */
     public function processPayout(int $userId, float $amount, string $paymentMethod, array $paymentDetails): array
     {
         $wallet = Wallet::where('user_id', $userId)->first();
 
-        if (! $wallet) {
+        if (!$wallet) {
             throw new \Exception('Wallet not found');
         }
 
-        if (! $wallet->hasSufficientBalance($amount)) {
+        if (!$wallet->hasSufficientBalance($amount)) {
             throw new \Exception('Insufficient wallet balance');
         }
 
@@ -125,7 +129,7 @@ class PaymentService
             null,
             null,
             [
-                'payment_method' => $paymentMethod,
+                'payment_method'  => $paymentMethod,
                 'payment_details' => $paymentDetails,
             ]
         );
@@ -134,15 +138,15 @@ class PaymentService
         // For now, return the transaction
         return [
             'wallet_transaction' => $transaction,
-            'amount' => $amount,
-            'payment_method' => $paymentMethod,
+            'amount'             => $amount,
+            'payment_method'     => $paymentMethod,
         ];
     }
 
     /**
      * Get payment breakdown (total, commission, net).
      *
-     * @param  float  $amount  Total amount
+     * @param float $amount Total amount
      */
     public function getPaymentBreakdown(float $amount): array
     {
@@ -150,11 +154,11 @@ class PaymentService
         $netAmount = $this->calculateNetAmount($amount);
 
         return [
-            'total_amount' => $amount,
-            'commission' => $commission,
-            'commission_rate' => self::COMMISSION_RATE,
+            'total_amount'          => $amount,
+            'commission'            => $commission,
+            'commission_rate'       => self::COMMISSION_RATE,
             'commission_percentage' => self::COMMISSION_RATE * 100,
-            'net_amount' => $netAmount,
+            'net_amount'            => $netAmount,
         ];
     }
 }

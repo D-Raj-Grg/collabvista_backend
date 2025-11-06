@@ -4,18 +4,18 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 
-test('user can update first name and last name', function () {
+test('user can update first name and last name', function (): void {
     $user = User::factory()->create([
         'first_name' => 'John',
-        'last_name' => 'Doe',
-        'name' => 'John Doe',
+        'last_name'  => 'Doe',
+        'name'       => 'John Doe',
     ]);
 
     Sanctum::actingAs($user);
 
     $response = $this->putJson('/api/v1/user', [
         'first_name' => 'Jane',
-        'last_name' => 'Smith',
+        'last_name'  => 'Smith',
     ]);
 
     $response->assertStatus(200)
@@ -41,11 +41,11 @@ test('user can update first name and last name', function () {
     expect($response->json('data.password_changed'))->toBeFalse();
 });
 
-test('user can update only first name', function () {
+test('user can update only first name', function (): void {
     $user = User::factory()->create([
         'first_name' => 'John',
-        'last_name' => 'Doe',
-        'name' => 'John Doe',
+        'last_name'  => 'Doe',
+        'name'       => 'John Doe',
     ]);
 
     Sanctum::actingAs($user);
@@ -62,11 +62,11 @@ test('user can update only first name', function () {
     expect($user->name)->toBe('Jane Doe');
 });
 
-test('user can update only last name', function () {
+test('user can update only last name', function (): void {
     $user = User::factory()->create([
         'first_name' => 'John',
-        'last_name' => 'Doe',
-        'name' => 'John Doe',
+        'last_name'  => 'Doe',
+        'name'       => 'John Doe',
     ]);
 
     Sanctum::actingAs($user);
@@ -83,7 +83,7 @@ test('user can update only last name', function () {
     expect($user->name)->toBe('John Smith');
 });
 
-test('user can change password with correct old password', function () {
+test('user can change password with correct old password', function (): void {
     $user = User::factory()->create([
         'password' => Hash::make('oldpassword123'),
     ]);
@@ -95,8 +95,8 @@ test('user can change password with correct old password', function () {
     Sanctum::actingAs($user);
 
     $response = $this->putJson('/api/v1/user', [
-        'old_password' => 'oldpassword123',
-        'new_password' => 'newpassword123',
+        'old_password'              => 'oldpassword123',
+        'new_password'              => 'newpassword123',
         'new_password_confirmation' => 'newpassword123',
     ]);
 
@@ -124,7 +124,7 @@ test('user can change password with correct old password', function () {
     expect($regularTokenExists)->toBeFalse();
 });
 
-test('user cannot change password with incorrect old password', function () {
+test('user cannot change password with incorrect old password', function (): void {
     $user = User::factory()->create([
         'password' => Hash::make('oldpassword123'),
     ]);
@@ -132,8 +132,8 @@ test('user cannot change password with incorrect old password', function () {
     Sanctum::actingAs($user);
 
     $response = $this->putJson('/api/v1/user', [
-        'old_password' => 'wrongpassword',
-        'new_password' => 'newpassword123',
+        'old_password'              => 'wrongpassword',
+        'new_password'              => 'newpassword123',
         'new_password_confirmation' => 'newpassword123',
     ]);
 
@@ -144,20 +144,20 @@ test('user cannot change password with incorrect old password', function () {
     expect(Hash::check('oldpassword123', $user->password))->toBeTrue();
 });
 
-test('user can update name and password together', function () {
+test('user can update name and password together', function (): void {
     $user = User::factory()->create([
         'first_name' => 'John',
-        'last_name' => 'Doe',
-        'password' => Hash::make('oldpassword123'),
+        'last_name'  => 'Doe',
+        'password'   => Hash::make('oldpassword123'),
     ]);
 
     Sanctum::actingAs($user);
 
     $response = $this->putJson('/api/v1/user', [
-        'first_name' => 'Jane',
-        'last_name' => 'Smith',
-        'old_password' => 'oldpassword123',
-        'new_password' => 'newpassword123',
+        'first_name'                => 'Jane',
+        'last_name'                 => 'Smith',
+        'old_password'              => 'oldpassword123',
+        'new_password'              => 'newpassword123',
         'new_password_confirmation' => 'newpassword123',
     ]);
 
@@ -171,7 +171,7 @@ test('user can update name and password together', function () {
     expect($response->json('data.password_changed'))->toBeTrue();
 });
 
-test('password change requires confirmation', function () {
+test('password change requires confirmation', function (): void {
     $user = User::factory()->create([
         'password' => Hash::make('oldpassword123'),
     ]);
@@ -188,7 +188,7 @@ test('password change requires confirmation', function () {
         ->assertJsonValidationErrors(['new_password']);
 });
 
-test('password must be at least 8 characters', function () {
+test('password must be at least 8 characters', function (): void {
     $user = User::factory()->create([
         'password' => Hash::make('oldpassword123'),
     ]);
@@ -196,8 +196,8 @@ test('password must be at least 8 characters', function () {
     Sanctum::actingAs($user);
 
     $response = $this->putJson('/api/v1/user', [
-        'old_password' => 'oldpassword123',
-        'new_password' => '1234567', // Only 7 characters
+        'old_password'              => 'oldpassword123',
+        'new_password'              => '1234567', // Only 7 characters
         'new_password_confirmation' => '1234567',
     ]);
 
@@ -205,7 +205,7 @@ test('password must be at least 8 characters', function () {
         ->assertJsonValidationErrors(['new_password']);
 });
 
-test('unauthenticated user cannot update profile', function () {
+test('unauthenticated user cannot update profile', function (): void {
     $response = $this->putJson('/api/v1/user', [
         'first_name' => 'Jane',
     ]);
@@ -213,10 +213,10 @@ test('unauthenticated user cannot update profile', function () {
     $response->assertStatus(401);
 });
 
-test('updating with empty data returns success without changes', function () {
+test('updating with empty data returns success without changes', function (): void {
     $user = User::factory()->create([
         'first_name' => 'John',
-        'last_name' => 'Doe',
+        'last_name'  => 'Doe',
     ]);
 
     Sanctum::actingAs($user);
@@ -230,7 +230,7 @@ test('updating with empty data returns success without changes', function () {
     expect($user->last_name)->toBe('Doe'); // Unchanged
 });
 
-test('wordpress connection tokens are preserved when password is changed', function () {
+test('wordpress connection tokens are preserved when password is changed', function (): void {
     $user = User::factory()->create([
         'password' => Hash::make('oldpassword123'),
     ]);
@@ -244,8 +244,8 @@ test('wordpress connection tokens are preserved when password is changed', funct
     Sanctum::actingAs($user);
 
     $response = $this->putJson('/api/v1/user', [
-        'old_password' => 'oldpassword123',
-        'new_password' => 'newpassword123',
+        'old_password'              => 'oldpassword123',
+        'new_password'              => 'newpassword123',
         'new_password_confirmation' => 'newpassword123',
     ]);
 

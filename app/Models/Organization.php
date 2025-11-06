@@ -14,11 +14,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * @property int $id
- * @property string $uuid
- * @property string $name
- * @property int $owner_id
- * @property int|null $plan_id
+ * @property int                 $id
+ * @property string              $uuid
+ * @property string              $name
+ * @property int                 $owner_id
+ * @property int|null            $plan_id
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  */
@@ -103,7 +103,7 @@ class Organization extends Model
         return $this->plans()
             ->wherePivot('is_revoked', false)
             ->wherePivot('status', 'active')
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->whereNull('organization_plans.ends_at')
                     ->orWhere('organization_plans.ends_at', '>', now());
             })
@@ -146,8 +146,9 @@ class Organization extends Model
      * This is the SINGLE SOURCE OF TRUTH for plan attachment.
      * Handles all scenarios: manual, webhook, free plan assignment.
      *
-     * @param  Plan|string  $plan  The plan to attach
-     * @param  array<string, mixed>  $attributes  Plan attributes (optional)
+     * @param Plan|string          $plan       The plan to attach
+     * @param array<string, mixed> $attributes Plan attributes (optional)
+     *
      * @return OrganizationPlan|null Returns the plan or null if skipped
      */
     public function attachPlan(Plan|string $plan, array $attributes = []): ?OrganizationPlan
@@ -156,7 +157,7 @@ class Organization extends Model
         if (is_string($plan)) {
             $planSlug = $plan;
             $plan = Plan::where('slug', $planSlug)->first();
-            if (! $plan) {
+            if (!$plan) {
                 \Log::error('Plan not found', ['slug' => $planSlug]);
 
                 return null;
@@ -178,7 +179,7 @@ class Organization extends Model
         }
 
         // Auto-cancel free plan when attaching paid plan
-        if (! $plan->isFree()) {
+        if (!$plan->isFree()) {
             $freePlan = $this->organizationPlans()
                 ->whereHas('plan', fn ($q) => $q->where('slug', 'free'))
                 ->where('is_revoked', false)
@@ -186,9 +187,9 @@ class Organization extends Model
 
             if ($freePlan) {
                 $freePlan->update([
-                    'status' => 'cancelled',
+                    'status'  => 'cancelled',
                     'ends_at' => now(),
-                    'notes' => 'Replaced by paid plan',
+                    'notes'   => 'Replaced by paid plan',
                 ]);
             }
 
@@ -196,28 +197,28 @@ class Organization extends Model
             if ($this->currency === 'NPR' && $this->market === 'nepal') {
                 $this->update([
                     'currency' => $plan->currency,
-                    'market' => $plan->market,
+                    'market'   => $plan->market,
                 ]);
             }
         }
 
         // Create the plan
         $organizationPlan = $this->organizationPlans()->create(array_merge([
-            'plan_id' => $plan->id,
-            'user_id' => $this->owner_id,
-            'status' => 'active',
-            'is_revoked' => false,
-            'started_at' => now(),
-            'quantity' => 1,
+            'plan_id'       => $plan->id,
+            'user_id'       => $this->owner_id,
+            'status'        => 'active',
+            'is_revoked'    => false,
+            'started_at'    => now(),
+            'quantity'      => 1,
             'billing_cycle' => 'monthly',
         ], $attributes));
 
         $this->clearPlanCache();
 
         \Log::info('Plan attached', [
-            'org_id' => $this->id,
+            'org_id'  => $this->id,
             'plan_id' => $plan->id,
-            'plan' => $plan->slug,
+            'plan'    => $plan->slug,
         ]);
 
         return $organizationPlan;
@@ -277,22 +278,22 @@ class Organization extends Model
         $currentPlan = $this->getCurrentPlan();
 
         // Default response when no plan or no pivot
-        if (! $currentPlan) {
+        if (!$currentPlan) {
             return [
-                'is_active' => false,
-                'is_expired' => false,
+                'is_active'      => false,
+                'is_expired'     => false,
                 'days_remaining' => null,
-                'ends_at' => null,
+                'ends_at'        => null,
             ];
         }
 
         /** @var Plan&object{pivot: OrganizationPlan|null} $currentPlan */
-        if (! $currentPlan->pivot) {
+        if (!$currentPlan->pivot) {
             return [
-                'is_active' => false,
-                'is_expired' => false,
+                'is_active'      => false,
+                'is_expired'     => false,
                 'days_remaining' => null,
-                'ends_at' => null,
+                'ends_at'        => null,
             ];
         }
 
@@ -300,12 +301,12 @@ class Organization extends Model
         $pivot = $currentPlan->pivot;
 
         // No trial dates set
-        if (! $pivot->trial_start || ! $pivot->trial_end) {
+        if (!$pivot->trial_start || !$pivot->trial_end) {
             return [
-                'is_active' => false,
-                'is_expired' => false,
+                'is_active'      => false,
+                'is_expired'     => false,
                 'days_remaining' => null,
-                'ends_at' => null,
+                'ends_at'        => null,
             ];
         }
 
@@ -314,10 +315,10 @@ class Organization extends Model
         $daysRemaining = (int) now()->diffInDays($pivot->trial_end, false);
 
         return [
-            'is_active' => $isActive,
-            'is_expired' => $isExpired,
+            'is_active'      => $isActive,
+            'is_expired'     => $isExpired,
             'days_remaining' => $daysRemaining,
-            'ends_at' => $pivot->trial_end,
+            'ends_at'        => $pivot->trial_end,
         ];
     }
 
@@ -455,10 +456,10 @@ class Organization extends Model
     public function addUser(User $user, OrganizationRole $role = OrganizationRole::MEMBER, ?User $invitedBy = null): OrganizationUser
     {
         return $this->organizationUsers()->create([
-            'user_id' => $user->id,
-            'role' => $role->value,
+            'user_id'    => $user->id,
+            'role'       => $role->value,
             'invited_by' => $invitedBy?->id,
-            'joined_at' => now(),
+            'joined_at'  => now(),
         ]);
     }
 
@@ -525,7 +526,7 @@ class Organization extends Model
     public function getRateLimit(string $limitType = 'api'): int
     {
         $currentPlan = $this->getCurrentPlan();
-        if (! $currentPlan) {
+        if (!$currentPlan) {
             return config("rate-limiting.limits.{$limitType}.attempts", 60);
         }
 
@@ -547,7 +548,7 @@ class Organization extends Model
     public function getRateLimitMultiplier(): float
     {
         $currentPlan = $this->getCurrentPlan();
-        if (! $currentPlan) {
+        if (!$currentPlan) {
             return 1; // Default multiplier if no plan
         }
 
@@ -587,7 +588,7 @@ class Organization extends Model
     /**
      * Boot method to automatically create free plan association for new organizations.
      */
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 

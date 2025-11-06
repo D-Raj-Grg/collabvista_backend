@@ -15,8 +15,8 @@ enum UserType: string
     {
         return match ($this) {
             self::CREATOR => 'Creator',
-            self::BRAND => 'Brand',
-            self::ADMIN => 'Administrator',
+            self::BRAND   => 'Brand',
+            self::ADMIN   => 'Administrator',
         };
     }
 
@@ -27,8 +27,8 @@ enum UserType: string
     {
         return match ($this) {
             self::CREATOR => 'Content creator offering services',
-            self::BRAND => 'Brand or company seeking creators',
-            self::ADMIN => 'Platform administrator',
+            self::BRAND   => 'Brand or company seeking creators',
+            self::ADMIN   => 'Platform administrator',
         };
     }
 
@@ -63,8 +63,8 @@ enum UserType: string
     {
         return match ($this) {
             self::CREATOR => 1, // Creators limited to 1 organization
-            self::BRAND => 999, // Brands can have multiple
-            self::ADMIN => 999, // Admins unlimited
+            self::BRAND   => 999, // Brands can have multiple
+            self::ADMIN   => 999, // Admins unlimited
         };
     }
 

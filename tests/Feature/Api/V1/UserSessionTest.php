@@ -43,7 +43,7 @@ class UserSessionTest extends TestCase
 
         $organization = Organization::factory()->create([
             'owner_id' => $user->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         $workspace = Workspace::factory()->create([
@@ -75,7 +75,7 @@ class UserSessionTest extends TestCase
         // Create two organizations
         $org1 = Organization::factory()->create([
             'owner_id' => $user->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         $workspace1 = Workspace::factory()->create([
@@ -85,7 +85,7 @@ class UserSessionTest extends TestCase
 
         $org2 = Organization::factory()->create([
             'owner_id' => $user->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         $workspace2 = Workspace::factory()->create([
@@ -106,7 +106,7 @@ class UserSessionTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'message' => 'Current organization updated successfully',
-                'data' => [
+                'data'    => [
                     'organization' => [
                         'uuid' => $org2->uuid,
                         'name' => $org2->name,
@@ -131,7 +131,7 @@ class UserSessionTest extends TestCase
 
         $organization = Organization::factory()->create([
             'owner_id' => $otherUser->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         Sanctum::actingAs($user);
@@ -152,7 +152,7 @@ class UserSessionTest extends TestCase
 
         $organization = Organization::factory()->create([
             'owner_id' => $user->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         // Update user role to MEMBER so workspace role is respected (not overridden by org admin status)
@@ -181,7 +181,7 @@ class UserSessionTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'message' => 'Current workspace updated successfully',
-                'data' => [
+                'data'    => [
                     'workspace' => [
                         'uuid' => $workspace2->uuid,
                         'name' => $workspace2->name,
@@ -203,7 +203,7 @@ class UserSessionTest extends TestCase
 
         $organization = Organization::factory()->create([
             'owner_id' => $otherUser->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         $workspace = Workspace::factory()->create([
@@ -229,7 +229,7 @@ class UserSessionTest extends TestCase
         // Create two organizations with workspaces
         $org1 = Organization::factory()->create([
             'owner_id' => $user->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         $workspace1 = Workspace::factory()->create([
@@ -239,7 +239,7 @@ class UserSessionTest extends TestCase
 
         $org2 = Organization::factory()->create([
             'owner_id' => $user->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         $workspace2 = Workspace::factory()->create([
@@ -272,7 +272,7 @@ class UserSessionTest extends TestCase
 
         $organization = Organization::factory()->create([
             'owner_id' => $user->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         $workspace = Workspace::factory()->create([
@@ -307,7 +307,7 @@ class UserSessionTest extends TestCase
 
         $organization = Organization::factory()->create([
             'owner_id' => $user->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         $workspace = Workspace::factory()->create([
@@ -364,7 +364,7 @@ class UserSessionTest extends TestCase
 
         $organization = Organization::factory()->create([
             'owner_id' => $orgOwner->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         // Add user as organization member so they have access to the organization
@@ -398,8 +398,8 @@ class UserSessionTest extends TestCase
         // Create organization owned by owner
         $organization = Organization::factory()->create([
             'owner_id' => $owner->id,
-            'name' => 'Test Organization',
-            'plan_id' => $plan->id,
+            'name'     => 'Test Organization',
+            'plan_id'  => $plan->id,
         ]);
 
         // Add admin to organization as admin
@@ -407,7 +407,7 @@ class UserSessionTest extends TestCase
 
         // Admin creates a workspace (not directly adding owner to workspace)
         $workspace = Workspace::factory()->create([
-            'name' => 'Admin Created Workspace',
+            'name'            => 'Admin Created Workspace',
             'organization_id' => $organization->id,
         ]);
 
@@ -425,7 +425,7 @@ class UserSessionTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'message' => 'Current workspace updated successfully',
-                'data' => [
+                'data'    => [
                     'workspace' => [
                         'uuid' => $workspace->uuid,
                         'name' => $workspace->name,
@@ -447,8 +447,8 @@ class UserSessionTest extends TestCase
         // Create organization owned by owner
         $organization = Organization::factory()->create([
             'owner_id' => $owner->id,
-            'name' => 'Test Organization',
-            'plan_id' => $plan->id,
+            'name'     => 'Test Organization',
+            'plan_id'  => $plan->id,
         ]);
 
         // Add admin to organization as admin
@@ -456,7 +456,7 @@ class UserSessionTest extends TestCase
 
         // Owner creates a workspace (not directly adding admin to workspace)
         $workspace = Workspace::factory()->create([
-            'name' => 'Owner Created Workspace',
+            'name'            => 'Owner Created Workspace',
             'organization_id' => $organization->id,
         ]);
 
@@ -474,7 +474,7 @@ class UserSessionTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'message' => 'Current workspace updated successfully',
-                'data' => [
+                'data'    => [
                     'workspace' => [
                         'uuid' => $workspace->uuid,
                         'name' => $workspace->name,

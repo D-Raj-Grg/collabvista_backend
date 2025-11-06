@@ -31,38 +31,79 @@ class AdminPaymentController extends BaseApiController
     }
 
     /**
-     * Get all payments
+     * Get all payments.
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Payment::with(['user', 'organization']);
+        $query = Payment::with(['user', 'organization', 'collaboration']);
 
-        if ($request->has('status')) {
-            $query->where('status', $request->status);
+        // Filter by type (escrow/payout/refund)
+        if ($request->has('type')) {
+            $query->where('payment_type', strtoupper($request->type));
         }
 
-        if ($request->has('payment_type')) {
-            $query->where('payment_type', strtoupper($request->payment_type));
+        // Filter by status
+        if ($request->has('status')) {
+            $query->where('status', strtoupper($request->status));
+        }
+
+        // Filter by gateway
+        if ($request->has('gateway')) {
+            $query->where('gateway', strtolower($request->gateway));
+        }
+
+        // Filter by date range
+        if ($request->has('date_from')) {
+            $query->whereDate('created_at', '>=', $request->date_from);
+        }
+        if ($request->has('date_to')) {
+            $query->whereDate('created_at', '<=', $request->date_to);
+        }
+
+        // Filter by amount range
+        if ($request->has('amount_min')) {
+            $query->where('amount', '>=', $request->amount_min);
+        }
+        if ($request->has('amount_max')) {
+            $query->where('amount', '<=', $request->amount_max);
         }
 
         $perPage = $request->input('per_page', 20);
         $payments = $query->orderBy('created_at', 'desc')->paginate($perPage);
 
-        return $this->successResponse($payments);
+        // Add statistics to meta
+        $statistics = [
+            'total_count'      => Payment::count(),
+            'total_amount'     => Payment::sum('amount'),
+            'completed_count'  => Payment::where('status', 'RELEASED')->count(),
+            'escrowed_count'   => Payment::where('status', 'ESCROWED')->count(),
+            'refunded_count'   => Payment::where('status', 'REFUNDED')->count(),
+            'pending_count'    => Payment::where('status', 'PENDING')->count(),
+        ];
+
+        return $this->successResponse($payments->toArray() + ['statistics' => $statistics]);
     }
 
     /**
-     * Get payment details
+     * Get payment details.
      */
     public function show(string $uuid): JsonResponse
     {
-        $payment = Payment::where('uuid', $uuid)->with(['user', 'organization'])->firstOrFail();
+        $payment = Payment::where('uuid', $uuid)
+            ->with(['user', 'organization', 'collaboration'])
+            ->firstOrFail();
 
-        return $this->successResponse($payment);
+        // Get status change timeline from metadata if available
+        $timeline = $payment->metadata['status_changes'] ?? [];
+
+        return $this->successResponse([
+            'payment'  => $payment,
+            'timeline' => $timeline,
+        ]);
     }
 
     /**
-     * Get all payout requests
+     * Get all payout requests.
      */
     public function payouts(Request $request): JsonResponse
     {
@@ -79,7 +120,7 @@ class AdminPaymentController extends BaseApiController
     }
 
     /**
-     * Get payout request details
+     * Get payout request details.
      */
     public function showPayout(string $uuid): JsonResponse
     {
@@ -89,7 +130,7 @@ class AdminPaymentController extends BaseApiController
     }
 
     /**
-     * Approve payout request
+     * Approve payout request.
      */
     public function approvePayout(string $uuid, Request $request): JsonResponse
     {
@@ -103,14 +144,14 @@ class AdminPaymentController extends BaseApiController
 
         $payout = PayoutRequest::where('uuid', $uuid)->firstOrFail();
 
-        if (! $payout->canBeApproved()) {
+        if (!$payout->canBeApproved()) {
             return $this->errorResponse('Payout request cannot be approved in current status', 400);
         }
 
         $payout->update([
-            'status' => 'APPROVED',
-            'admin_note' => $request->admin_note,
-            'approved_by' => $request->user()->id,
+            'status'       => 'APPROVED',
+            'admin_note'   => $request->admin_note,
+            'approved_by'  => $request->user()->id,
             'processed_at' => now(),
         ]);
 
@@ -118,8 +159,8 @@ class AdminPaymentController extends BaseApiController
         $this->notificationService->notifyPayoutApproved(
             $payout->user,
             [
-                'amount' => $payout->amount,
-                'method' => $payout->method,
+                'amount'      => $payout->amount,
+                'method'      => $payout->method,
                 'payout_uuid' => $payout->uuid,
             ]
         );
@@ -128,7 +169,7 @@ class AdminPaymentController extends BaseApiController
     }
 
     /**
-     * Reject payout request
+     * Reject payout request.
      */
     public function rejectPayout(string $uuid, Request $request): JsonResponse
     {
@@ -142,7 +183,7 @@ class AdminPaymentController extends BaseApiController
 
         $payout = PayoutRequest::where('uuid', $uuid)->firstOrFail();
 
-        if (! $payout->canBeRejected()) {
+        if (!$payout->canBeRejected()) {
             return $this->errorResponse('Payout request cannot be rejected in current status', 400);
         }
 
@@ -158,9 +199,9 @@ class AdminPaymentController extends BaseApiController
             );
 
             $payout->update([
-                'status' => 'REJECTED',
-                'admin_note' => $request->admin_note,
-                'approved_by' => $request->user()->id,
+                'status'       => 'REJECTED',
+                'admin_note'   => $request->admin_note,
+                'approved_by'  => $request->user()->id,
                 'processed_at' => now(),
             ]);
 
@@ -168,8 +209,8 @@ class AdminPaymentController extends BaseApiController
             $this->notificationService->notifyPayoutRejected(
                 $payout->user,
                 [
-                    'amount' => $payout->amount,
-                    'reason' => $request->admin_note,
+                    'amount'      => $payout->amount,
+                    'reason'      => $request->admin_note,
                     'payout_uuid' => $payout->uuid,
                 ]
             );
@@ -179,13 +220,13 @@ class AdminPaymentController extends BaseApiController
     }
 
     /**
-     * Process approved payout (mark as completed after actual transfer)
+     * Process approved payout (mark as completed after actual transfer).
      */
     public function processPayout(string $uuid, Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'transaction_id' => 'nullable|string',
-            'admin_note' => 'nullable|string',
+            'admin_note'     => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -199,8 +240,8 @@ class AdminPaymentController extends BaseApiController
         }
 
         $payout->update([
-            'status' => 'COMPLETED',
-            'admin_note' => $request->admin_note ?? $payout->admin_note,
+            'status'       => 'COMPLETED',
+            'admin_note'   => $request->admin_note ?? $payout->admin_note,
             'processed_at' => now(),
         ]);
 
@@ -208,26 +249,131 @@ class AdminPaymentController extends BaseApiController
     }
 
     /**
-     * Refund payment
+     * Refund payment.
      */
     public function refund(string $uuid, Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'reason' => 'required|string',
+            'reason' => 'required|string|min:10',
         ]);
 
         if ($validator->fails()) {
             return $this->errorResponse('Validation failed', 422, $validator->errors()->toArray());
         }
 
-        $payment = Payment::where('uuid', $uuid)->firstOrFail();
+        $payment = Payment::where('uuid', $uuid)->with(['user', 'collaboration'])->firstOrFail();
 
-        if ($payment->status !== 'completed') {
-            return $this->errorResponse('Only completed payments can be refunded', 400);
+        // Only refund RELEASED or ESCROWED payments
+        if (!in_array(strtoupper($payment->status), ['RELEASED', 'ESCROWED'])) {
+            return $this->errorResponse('Only completed or escrowed payments can be refunded', 400);
         }
 
-        // Implement refund logic here with payment gateway
+        return DB::transaction(function () use ($payment, $request) {
+            // Create refund record
+            $refund = Payment::create([
+                'organization_id' => $payment->organization_id,
+                'user_id'         => $payment->user_id,
+                'gateway'         => $payment->gateway,
+                'amount'          => $payment->amount,
+                'currency'        => $payment->currency,
+                'status'          => 'REFUNDED',
+                'payment_type'    => 'REFUND',
+                'metadata'        => [
+                    'original_payment_uuid' => $payment->uuid,
+                    'refund_reason'         => $request->reason,
+                    'refunded_by'           => $request->user()->id,
+                    'refunded_at'           => now()->toDateTimeString(),
+                ],
+                'notes' => "Refund for payment {$payment->uuid}: {$request->reason}",
+            ]);
 
-        return $this->successResponse(null, 'Refund initiated successfully');
+            // Update original payment status
+            $payment->update([
+                'status'   => 'REFUNDED',
+                'metadata' => array_merge($payment->metadata ?? [], [
+                    'refund_uuid' => $refund->uuid,
+                    'refund_date' => now()->toDateTimeString(),
+                    'refund_reason' => $request->reason,
+                ]),
+            ]);
+
+            // Credit user wallet
+            $wallet = Wallet::getOrCreate($payment->user_id);
+            $wallet->credit(
+                $payment->amount,
+                "Refund for payment {$payment->uuid}",
+                Payment::class,
+                $payment->id,
+                ['refund_reason' => $request->reason]
+            );
+
+            // Send email notification
+            $this->notificationService->notifyPaymentRefunded(
+                $payment->user,
+                [
+                    'amount'        => $payment->amount,
+                    'currency'      => $payment->currency,
+                    'reason'        => $request->reason,
+                    'payment_uuid'  => $payment->uuid,
+                ]
+            );
+
+            return $this->successResponse([
+                'original_payment' => $payment,
+                'refund'           => $refund,
+            ], 'Payment refunded successfully');
+        });
+    }
+
+    /**
+     * Get payment analytics.
+     */
+    public function analytics(Request $request): JsonResponse
+    {
+        // Total transactions
+        $totalCount = Payment::count();
+        $totalAmount = Payment::sum('amount');
+
+        // Failed payments
+        $failedCount = Payment::where('status', 'PENDING')
+            ->where('created_at', '<', now()->subHours(24))
+            ->count();
+
+        // Refunded payments
+        $refundedCount = Payment::where('status', 'REFUNDED')->count();
+
+        // Success rate (RELEASED / Total)
+        $successCount = Payment::where('status', 'RELEASED')->count();
+        $successRate = $totalCount > 0 ? round(($successCount / $totalCount) * 100, 2) : 0;
+
+        // Monthly trend (last 12 months)
+        $monthlyTrend = Payment::selectRaw('
+                DATE_FORMAT(created_at, "%Y-%m") as month,
+                COUNT(*) as count,
+                SUM(amount) as total_amount,
+                SUM(CASE WHEN status = "RELEASED" THEN 1 ELSE 0 END) as successful
+            ')
+            ->where('created_at', '>=', now()->subMonths(12))
+            ->groupBy('month')
+            ->orderBy('month', 'desc')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'month'           => $item->month,
+                    'count'           => $item->count,
+                    'total_amount'    => (float) $item->total_amount,
+                    'successful'      => $item->successful,
+                    'success_rate'    => $item->count > 0 ? round(($item->successful / $item->count) * 100, 2) : 0,
+                ];
+            });
+
+        return $this->successResponse([
+            'total_transactions' => $totalCount,
+            'total_amount'       => (float) $totalAmount,
+            'failed_count'       => $failedCount,
+            'refunded_count'     => $refundedCount,
+            'success_rate'       => $successRate,
+            'monthly_trend'      => $monthlyTrend,
+        ]);
     }
 }

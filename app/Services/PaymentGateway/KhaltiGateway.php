@@ -28,7 +28,7 @@ class KhaltiGateway implements PaymentGatewayInterface
     }
 
     /**
-     * @param  array{amount: float, order_id: string, product_name: string, customer_email?: string, customer_name?: string}  $data
+     * @param array{amount: float, order_id: string, product_name: string, customer_email?: string, customer_name?: string} $data
      */
     public function initiatePayment(array $data): array
     {
@@ -40,16 +40,16 @@ class KhaltiGateway implements PaymentGatewayInterface
 
             // Create payment initiation request
             $response = Http::withHeaders([
-                'Authorization' => 'Key '.$this->secretKey,
-                'Content-Type' => 'application/json',
-            ])->post($this->apiUrl.'epayment/initiate/', [
-                'return_url' => $this->returnUrl.'?payment_uuid='.$orderId,
-                'website_url' => $this->websiteUrl,
-                'amount' => $amountInPaisa,
-                'purchase_order_id' => $orderId,
+                'Authorization' => 'Key ' . $this->secretKey,
+                'Content-Type'  => 'application/json',
+            ])->post($this->apiUrl . 'epayment/initiate/', [
+                'return_url'          => $this->returnUrl . '?payment_uuid=' . $orderId,
+                'website_url'         => $this->websiteUrl,
+                'amount'              => $amountInPaisa,
+                'purchase_order_id'   => $orderId,
                 'purchase_order_name' => $productName,
-                'customer_info' => [
-                    'name' => $data['customer_name'] ?? 'Customer',
+                'customer_info'       => [
+                    'name'  => $data['customer_name'] ?? 'Customer',
                     'email' => $data['customer_email'] ?? '',
                 ],
             ]);
@@ -59,8 +59,8 @@ class KhaltiGateway implements PaymentGatewayInterface
 
                 if (isset($responseData['payment_url'])) {
                     return [
-                        'success' => true,
-                        'payment_url' => $responseData['payment_url'],
+                        'success'        => true,
+                        'payment_url'    => $responseData['payment_url'],
                         'transaction_id' => $responseData['pidx'] ?? $orderId,
                     ];
                 }
@@ -68,14 +68,13 @@ class KhaltiGateway implements PaymentGatewayInterface
 
             Log::error('Khalti payment initiation failed', [
                 'response' => $response->body(),
-                'status' => $response->status(),
+                'status'   => $response->status(),
             ]);
 
             return [
                 'success' => false,
-                'error' => 'Failed to initiate Khalti payment',
+                'error'   => 'Failed to initiate Khalti payment',
             ];
-
         } catch (Exception $e) {
             Log::error('Khalti payment initiation error', [
                 'error' => $e->getMessage(),
@@ -84,15 +83,15 @@ class KhaltiGateway implements PaymentGatewayInterface
 
             return [
                 'success' => false,
-                'error' => 'Failed to initiate Khalti payment',
+                'error'   => 'Failed to initiate Khalti payment',
             ];
         }
     }
 
     /**
-     * Verify payment with Khalti
+     * Verify payment with Khalti.
      *
-     * @param  array{pidx?: string}  $additionalData
+     * @param array{pidx?: string} $additionalData
      */
     public function verifyPayment(string $transactionId, array $additionalData = []): array
     {
@@ -102,9 +101,9 @@ class KhaltiGateway implements PaymentGatewayInterface
 
             // Lookup payment details
             $response = Http::withHeaders([
-                'Authorization' => 'Key '.$this->secretKey,
-                'Content-Type' => 'application/json',
-            ])->post($this->apiUrl.'epayment/lookup/', [
+                'Authorization' => 'Key ' . $this->secretKey,
+                'Content-Type'  => 'application/json',
+            ])->post($this->apiUrl . 'epayment/lookup/', [
                 'pidx' => $pidx,
             ]);
 
@@ -115,38 +114,37 @@ class KhaltiGateway implements PaymentGatewayInterface
                     $amountInRupees = ($responseData['total_amount'] ?? 0) / 100;
 
                     return [
-                        'success' => true,
-                        'status' => 'completed',
+                        'success'        => true,
+                        'status'         => 'completed',
                         'transaction_id' => $responseData['transaction_id'] ?? $pidx,
-                        'amount' => $amountInRupees,
+                        'amount'         => $amountInRupees,
                     ];
                 }
 
                 return [
                     'success' => false,
-                    'error' => 'Payment not completed. Status: '.($responseData['status'] ?? 'unknown'),
+                    'error'   => 'Payment not completed. Status: ' . ($responseData['status'] ?? 'unknown'),
                 ];
             }
 
             Log::warning('Khalti payment verification failed', [
                 'transaction_id' => $transactionId,
-                'response' => $response->body(),
+                'response'       => $response->body(),
             ]);
 
             return [
                 'success' => false,
-                'error' => 'Payment verification failed',
+                'error'   => 'Payment verification failed',
             ];
-
         } catch (Exception $e) {
             Log::error('Khalti payment verification error', [
-                'error' => $e->getMessage(),
+                'error'          => $e->getMessage(),
                 'transaction_id' => $transactionId,
             ]);
 
             return [
                 'success' => false,
-                'error' => 'Payment verification failed',
+                'error'   => 'Payment verification failed',
             ];
         }
     }
@@ -155,8 +153,8 @@ class KhaltiGateway implements PaymentGatewayInterface
     {
         try {
             $response = Http::withHeaders([
-                'Authorization' => 'Key '.$this->secretKey,
-            ])->post($this->apiUrl.'epayment/lookup/', [
+                'Authorization' => 'Key ' . $this->secretKey,
+            ])->post($this->apiUrl . 'epayment/lookup/', [
                 'pidx' => $transactionId,
             ]);
 
@@ -179,7 +177,7 @@ class KhaltiGateway implements PaymentGatewayInterface
         // Khalti refund API (if available)
         Log::info('Khalti refund requested', [
             'transaction_id' => $transactionId,
-            'amount' => $amount,
+            'amount'         => $amount,
         ]);
 
         // Implement refund API when available

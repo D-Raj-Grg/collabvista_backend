@@ -54,12 +54,13 @@ class OrganizationFeatureOverride extends Model
     /**
      * Scope to get only active overrides.
      *
-     * @param  Builder<OrganizationFeatureOverride>  $query
+     * @param Builder<OrganizationFeatureOverride> $query
+     *
      * @return Builder<OrganizationFeatureOverride>
      */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where(function ($q) {
+        return $query->where(function ($q): void {
             $q->whereNull('expires_at')
                 ->orWhere('expires_at', '>', now());
         });

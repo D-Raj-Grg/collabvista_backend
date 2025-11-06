@@ -22,7 +22,7 @@ class NotificationController extends BaseApiController
     }
 
     /**
-     * Get user notifications
+     * Get user notifications.
      *
      * List all notifications for the authenticated user.
      *
@@ -66,7 +66,7 @@ class NotificationController extends BaseApiController
     }
 
     /**
-     * Get unread notification count
+     * Get unread notification count.
      *
      * Get the count of unread notifications for the authenticated user.
      *
@@ -85,7 +85,7 @@ class NotificationController extends BaseApiController
     }
 
     /**
-     * Mark notification as read
+     * Mark notification as read.
      *
      * Mark a specific notification as read.
      *
@@ -104,7 +104,7 @@ class NotificationController extends BaseApiController
     }
 
     /**
-     * Mark all notifications as read
+     * Mark all notifications as read.
      *
      * Mark all unread notifications as read for the authenticated user.
      *
@@ -127,7 +127,7 @@ class NotificationController extends BaseApiController
     }
 
     /**
-     * Delete notification
+     * Delete notification.
      *
      * Delete a specific notification.
      *

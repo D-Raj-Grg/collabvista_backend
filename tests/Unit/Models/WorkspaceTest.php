@@ -140,7 +140,7 @@ class WorkspaceTest extends TestCase
     public function test_workspace_without_organization_cannot_be_deleted(): void
     {
         // Create a workspace without properly setting up organization relationship
-        $workspace = new Workspace;
+        $workspace = new Workspace();
         $workspace->name = 'Test Workspace';
         $workspace->organization_id = 999; // Non-existent organization ID
 

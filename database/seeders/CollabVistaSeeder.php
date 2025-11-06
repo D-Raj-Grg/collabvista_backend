@@ -46,7 +46,7 @@ class CollabVistaSeeder extends Seeder
             // Each creator gets 2-4 services
             $serviceCount = rand(2, 4);
             Service::factory($serviceCount)->create([
-                'creator_id' => $creator->id,
+                'creator_id'   => $creator->id,
                 'workspace_id' => $creator->accessibleOrganizations()->first()->workspaces()->first()->id,
             ]);
 
@@ -71,7 +71,7 @@ class CollabVistaSeeder extends Seeder
             // Each brand gets 1-3 campaigns
             $campaignCount = rand(1, 3);
             Campaign::factory($campaignCount)->create([
-                'brand_id' => $organization->id,
+                'brand_id'     => $organization->id,
                 'workspace_id' => $organization->workspaces()->first()->id,
             ]);
 
@@ -88,8 +88,8 @@ class CollabVistaSeeder extends Seeder
                 $campaign = $brand->campaigns->random();
 
                 $collaboration = Collaboration::factory()->create([
-                    'creator_id' => $creator->id,
-                    'brand_id' => $brand->id,
+                    'creator_id'  => $creator->id,
+                    'brand_id'    => $brand->id,
                     'campaign_id' => $campaign->id,
                 ]);
 
@@ -102,8 +102,8 @@ class CollabVistaSeeder extends Seeder
         $this->command->info('Summary:');
         $this->command->info("  • {$creators->count()} creators created");
         $this->command->info("  • {$brands->count()} brands created");
-        $this->command->info('  • '.Service::count().' services created');
-        $this->command->info('  • '.Campaign::count().' campaigns created');
-        $this->command->info('  • '.Collaboration::count().' collaborations created');
+        $this->command->info('  • ' . Service::count() . ' services created');
+        $this->command->info('  • ' . Campaign::count() . ' campaigns created');
+        $this->command->info('  • ' . Collaboration::count() . ' collaborations created');
     }
 }

@@ -35,7 +35,7 @@ class TransferWorkspaceOwnershipRequest extends FormRequest
     {
         return [
             'new_owner_id.required' => 'New owner ID is required.',
-            'new_owner_id.exists' => 'The specified user does not exist.',
+            'new_owner_id.exists'   => 'The specified user does not exist.',
         ];
     }
 }

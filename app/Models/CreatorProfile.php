@@ -9,23 +9,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * @property int $id
- * @property string $uuid
- * @property int $user_id
- * @property int $organization_id
- * @property string|null $bio
- * @property string|null $tagline
- * @property string|null $location
- * @property array|null $languages
- * @property array|null $categories
- * @property array|null $platforms
- * @property array|null $content_samples
- * @property float|null $hourly_rate
- * @property float|null $project_rate
- * @property string $availability_status
- * @property float $rating_avg
- * @property int $total_collaborations
- * @property int $total_reviews
+ * @property int                 $id
+ * @property string              $uuid
+ * @property int                 $user_id
+ * @property int                 $organization_id
+ * @property string|null         $bio
+ * @property string|null         $tagline
+ * @property string|null         $location
+ * @property array|null          $languages
+ * @property array|null          $categories
+ * @property array|null          $platforms
+ * @property array|null          $content_samples
+ * @property float|null          $hourly_rate
+ * @property float|null          $project_rate
+ * @property string              $availability_status
+ * @property float               $rating_avg
+ * @property int                 $total_collaborations
+ * @property int                 $total_reviews
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property \Carbon\Carbon|null $deleted_at
@@ -55,15 +55,15 @@ class CreatorProfile extends Model
     ];
 
     protected $casts = [
-        'languages' => 'array',
-        'categories' => 'array',
-        'platforms' => 'array',
-        'content_samples' => 'array',
-        'hourly_rate' => 'decimal:2',
-        'project_rate' => 'decimal:2',
-        'rating_avg' => 'decimal:2',
+        'languages'            => 'array',
+        'categories'           => 'array',
+        'platforms'            => 'array',
+        'content_samples'      => 'array',
+        'hourly_rate'          => 'decimal:2',
+        'project_rate'         => 'decimal:2',
+        'rating_avg'           => 'decimal:2',
         'total_collaborations' => 'integer',
-        'total_reviews' => 'integer',
+        'total_reviews'        => 'integer',
     ];
 
     protected $hidden = [

@@ -18,7 +18,8 @@ class PasswordResetController extends BaseApiController
 {
     public function __construct(
         private VerificationService $verificationService
-    ) {}
+    ) {
+    }
 
     public function forgotPassword(Request $request): JsonResponse
     {
@@ -40,12 +41,12 @@ class PasswordResetController extends BaseApiController
 
             // Check if user exists
             $user = User::where('email', $email)->first();
-            if (! $user) {
+            if (!$user) {
                 return $response;
             }
 
             // Check rate limit
-            if (! $this->verificationService->canRequestVerificationByIdentifier($email, UserVerification::TYPE_PASSWORD_RESET)) {
+            if (!$this->verificationService->canRequestVerificationByIdentifier($email, UserVerification::TYPE_PASSWORD_RESET)) {
                 return $response;
             }
 
@@ -87,7 +88,7 @@ class PasswordResetController extends BaseApiController
                 ->where('expires_at', '>', now())
                 ->first();
 
-            if (! $verification) {
+            if (!$verification) {
                 throw ValidationException::withMessages([
                     'token' => ['The provided token is invalid or has expired.'],
                 ]);
@@ -110,7 +111,7 @@ class PasswordResetController extends BaseApiController
     {
         try {
             $validator = Validator::make($request->all(), [
-                'token' => 'required|string',
+                'token'    => 'required|string',
                 'password' => ['required', 'confirmed', Password::defaults()],
             ]);
 
@@ -125,7 +126,7 @@ class PasswordResetController extends BaseApiController
                 ->whereNotNull('verified_at') // Token must be verified first
                 ->first();
 
-            if (! $verification) {
+            if (!$verification) {
                 throw ValidationException::withMessages([
                     'token' => ['The provided token is invalid or has expired.'],
                 ]);

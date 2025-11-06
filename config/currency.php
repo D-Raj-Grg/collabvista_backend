@@ -11,49 +11,49 @@ return [
     */
     'supported' => [
         'NPR' => [
-            'code' => 'NPR',
-            'symbol' => 'Rs.',
-            'name' => 'Nepalese Rupee',
-            'decimal_places' => 2,
-            'symbol_position' => 'before', // before or after
+            'code'                => 'NPR',
+            'symbol'              => 'Rs.',
+            'name'                => 'Nepalese Rupee',
+            'decimal_places'      => 2,
+            'symbol_position'     => 'before', // before or after
             'thousands_separator' => ',',
-            'decimal_separator' => '.',
+            'decimal_separator'   => '.',
         ],
         'USD' => [
-            'code' => 'USD',
-            'symbol' => '$',
-            'name' => 'US Dollar',
-            'decimal_places' => 2,
-            'symbol_position' => 'before',
+            'code'                => 'USD',
+            'symbol'              => '$',
+            'name'                => 'US Dollar',
+            'decimal_places'      => 2,
+            'symbol_position'     => 'before',
             'thousands_separator' => ',',
-            'decimal_separator' => '.',
+            'decimal_separator'   => '.',
         ],
         'EUR' => [
-            'code' => 'EUR',
-            'symbol' => '€',
-            'name' => 'Euro',
-            'decimal_places' => 2,
-            'symbol_position' => 'before',
+            'code'                => 'EUR',
+            'symbol'              => '€',
+            'name'                => 'Euro',
+            'decimal_places'      => 2,
+            'symbol_position'     => 'before',
             'thousands_separator' => ',',
-            'decimal_separator' => '.',
+            'decimal_separator'   => '.',
         ],
         'GBP' => [
-            'code' => 'GBP',
-            'symbol' => '£',
-            'name' => 'British Pound',
-            'decimal_places' => 2,
-            'symbol_position' => 'before',
+            'code'                => 'GBP',
+            'symbol'              => '£',
+            'name'                => 'British Pound',
+            'decimal_places'      => 2,
+            'symbol_position'     => 'before',
             'thousands_separator' => ',',
-            'decimal_separator' => '.',
+            'decimal_separator'   => '.',
         ],
         'INR' => [
-            'code' => 'INR',
-            'symbol' => '₹',
-            'name' => 'Indian Rupee',
-            'decimal_places' => 2,
-            'symbol_position' => 'before',
+            'code'                => 'INR',
+            'symbol'              => '₹',
+            'name'                => 'Indian Rupee',
+            'decimal_places'      => 2,
+            'symbol_position'     => 'before',
             'thousands_separator' => ',',
-            'decimal_separator' => '.',
+            'decimal_separator'   => '.',
         ],
     ],
 
@@ -76,11 +76,11 @@ return [
     |
     */
     'markets' => [
-        'nepal' => 'NPR',
+        'nepal'         => 'NPR',
         'international' => 'USD',
-        'india' => 'INR',
-        'europe' => 'EUR',
-        'uk' => 'GBP',
+        'india'         => 'INR',
+        'europe'        => 'EUR',
+        'uk'            => 'GBP',
     ],
 
     /*
@@ -119,9 +119,9 @@ return [
     |
     */
     'gateway_support' => [
-        'esewa' => ['NPR'],
+        'esewa'  => ['NPR'],
         'khalti' => ['NPR'],
         'stripe' => ['USD', 'EUR', 'GBP', 'INR'],
-        'mock' => ['NPR', 'USD', 'EUR', 'GBP', 'INR'], // Mock supports all for testing
+        'mock'   => ['NPR', 'USD', 'EUR', 'GBP', 'INR'], // Mock supports all for testing
     ],
 ];

@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\Log;
 class CurrencyService
 {
     /**
-     * Format a price for display with currency symbol
+     * Format a price for display with currency symbol.
      */
     public function format(float $amount, ?string $currency = null, bool $includeSymbol = true): string
     {
-        $currency = $currency ?? config('currency.default');
+        $currency ??= config('currency.default');
         $config = $this->getCurrencyConfig($currency);
 
-        if (! $config) {
+        if (!$config) {
             return number_format($amount, 2);
         }
 
@@ -28,17 +28,17 @@ class CurrencyService
             $config['thousands_separator']
         );
 
-        if (! $includeSymbol) {
+        if (!$includeSymbol) {
             return $formatted;
         }
 
         return $config['symbol_position'] === 'before'
-            ? $config['symbol'].' '.$formatted
-            : $formatted.' '.$config['symbol'];
+            ? $config['symbol'] . ' ' . $formatted
+            : $formatted . ' ' . $config['symbol'];
     }
 
     /**
-     * Get currency configuration
+     * Get currency configuration.
      */
     public function getCurrencyConfig(string $currency): ?array
     {
@@ -46,7 +46,7 @@ class CurrencyService
     }
 
     /**
-     * Convert amount from one currency to another
+     * Convert amount from one currency to another.
      */
     public function convert(float $amount, string $from, string $to): float
     {
@@ -64,7 +64,7 @@ class CurrencyService
     }
 
     /**
-     * Get exchange rates (cached)
+     * Get exchange rates (cached).
      */
     public function getExchangeRates(): array
     {
@@ -76,7 +76,7 @@ class CurrencyService
     }
 
     /**
-     * Get currency for a specific market
+     * Get currency for a specific market.
      */
     public function getCurrencyForMarket(string $market): string
     {
@@ -84,7 +84,7 @@ class CurrencyService
     }
 
     /**
-     * Get user's preferred currency
+     * Get user's preferred currency.
      */
     public function getUserCurrency(?User $user = null): string
     {
@@ -101,7 +101,7 @@ class CurrencyService
     }
 
     /**
-     * Detect currency from request (IP-based geolocation)
+     * Detect currency from request (IP-based geolocation).
      */
     protected function detectCurrencyFromRequest(): string
     {
@@ -111,7 +111,7 @@ class CurrencyService
     }
 
     /**
-     * Get available payment gateways for a currency
+     * Get available payment gateways for a currency.
      *
      * @return array<string>
      */
@@ -130,7 +130,7 @@ class CurrencyService
     }
 
     /**
-     * Check if a gateway supports a currency
+     * Check if a gateway supports a currency.
      */
     public function gatewaySupportsCurrency(string $gateway, string $currency): bool
     {
@@ -140,7 +140,7 @@ class CurrencyService
     }
 
     /**
-     * Get all supported currencies
+     * Get all supported currencies.
      */
     public function getSupportedCurrencies(): array
     {
@@ -148,7 +148,7 @@ class CurrencyService
     }
 
     /**
-     * Get currency symbol
+     * Get currency symbol.
      */
     public function getSymbol(string $currency): string
     {
@@ -157,7 +157,7 @@ class CurrencyService
 
     /**
      * Fetch latest exchange rates from external API
-     * (For production use)
+     * (For production use).
      */
     public function updateExchangeRates(): void
     {

@@ -41,7 +41,7 @@ class SendInvitationEmail implements ShouldQueue
         }
 
         // Build the accept URL for the frontend
-        $acceptUrl = rtrim($this->frontendUrl, '/')."/invitations/{$this->invitation->token}";
+        $acceptUrl = rtrim($this->frontendUrl, '/') . "/invitations/{$this->invitation->token}";
 
         // Load relationships for organization invitations
         $this->invitation->load(['organization', 'inviter']);
@@ -59,8 +59,8 @@ class SendInvitationEmail implements ShouldQueue
         // Log the failure or handle it as needed
         logger()->error('Failed to send invitation email', [
             'invitation_id' => $this->invitation->id,
-            'email' => $this->invitation->email,
-            'error' => $exception->getMessage(),
+            'email'         => $this->invitation->email,
+            'error'         => $exception->getMessage(),
         ]);
     }
 }

@@ -4,14 +4,14 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\UsernameHistory;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class UsernameService
 {
     /**
-     * Generate a unique username from name
+     * Generate a unique username from name.
      */
     public function generateUsername(string $name): string
     {
@@ -51,7 +51,7 @@ class UsernameService
     }
 
     /**
-     * Sanitize string for username format
+     * Sanitize string for username format.
      */
     private function sanitizeForUsername(string $input): string
     {
@@ -79,7 +79,7 @@ class UsernameService
     }
 
     /**
-     * Check if username is available (with race condition protection)
+     * Check if username is available (with race condition protection).
      */
     public function isAvailable(string $username): bool
     {
@@ -96,7 +96,7 @@ class UsernameService
     }
 
     /**
-     * Generate username suggestions
+     * Generate username suggestions.
      */
     public function generateSuggestions(string $username, int $count = 3): array
     {
@@ -122,7 +122,7 @@ class UsernameService
     }
 
     /**
-     * Check if user can change username (cooldown validation)
+     * Check if user can change username (cooldown validation).
      */
     public function canChangeUsername(User $user): bool
     {
@@ -137,7 +137,7 @@ class UsernameService
     }
 
     /**
-     * Get next available change date
+     * Get next available change date.
      */
     public function getNextChangeAvailableAt(User $user): ?Carbon
     {
@@ -146,11 +146,12 @@ class UsernameService
         }
 
         $cooldownDays = config('username.change_cooldown_days', 14);
+
         return Carbon::parse($user->username_last_changed_at)->addDays($cooldownDays);
     }
 
     /**
-     * Update username with history tracking
+     * Update username with history tracking.
      */
     public function updateUsername(User $user, string $newUsername, string $changedBy = 'user', ?string $ipAddress = null): bool
     {
@@ -165,12 +166,12 @@ class UsernameService
 
             // Record history
             UsernameHistory::create([
-                'user_id' => $user->id,
+                'user_id'      => $user->id,
                 'old_username' => $oldUsername,
                 'new_username' => $newUsername,
-                'changed_by' => $changedBy,
-                'ip_address' => $ipAddress,
-                'changed_at' => Carbon::now(),
+                'changed_by'   => $changedBy,
+                'ip_address'   => $ipAddress,
+                'changed_at'   => Carbon::now(),
             ]);
 
             return true;
@@ -178,7 +179,7 @@ class UsernameService
     }
 
     /**
-     * Normalize username input (remove @ symbol if present)
+     * Normalize username input (remove @ symbol if present).
      */
     public function normalizeInput(string $input): string
     {

@@ -29,10 +29,10 @@ class UpdateConnectionRequest extends FormRequest
     {
         return [
             'workspace_uuid.required' => 'Workspace UUID is required',
-            'workspace_uuid.exists' => 'Invalid workspace UUID',
+            'workspace_uuid.exists'   => 'Invalid workspace UUID',
             'plugin_version.required' => 'Plugin version is required',
-            'plugin_version.string' => 'Plugin version must be a string',
-            'plugin_version.max' => 'Plugin version must not exceed 50 characters',
+            'plugin_version.string'   => 'Plugin version must be a string',
+            'plugin_version.max'      => 'Plugin version must not exceed 50 characters',
         ];
     }
 }

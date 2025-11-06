@@ -43,7 +43,7 @@ class SendTrialExpirationWarnings extends Command
                 $targetDate->startOfDay(),
                 $targetDate->endOfDay(),
             ])
-            ->whereHas('plan', function ($query) {
+            ->whereHas('plan', function ($query): void {
                 $query->where('slug', 'free');
             })
             ->with(['organization.owner', 'plan'])
@@ -60,7 +60,7 @@ class SendTrialExpirationWarnings extends Command
         foreach ($expiringPlans as $organizationPlan) {
             $organization = $organizationPlan->organization;
 
-            if (! $organization) {
+            if (!$organization) {
                 $this->warn('⚠ Skipped: Organization not found');
 
                 continue;
@@ -69,10 +69,10 @@ class SendTrialExpirationWarnings extends Command
             $owner = $organization->owner;
             $planName = $organizationPlan->plan->name ?? 'Unknown';
 
-            if (! $owner) {
+            if (!$owner) {
                 $this->warn("⚠ Skipped: Organization '{$organization->name}' has no owner");
                 Log::warning('Trial warning skipped - no owner', [
-                    'organization_id' => $organization->id,
+                    'organization_id'   => $organization->id,
                     'organization_name' => $organization->name,
                 ]);
 
@@ -90,11 +90,11 @@ class SendTrialExpirationWarnings extends Command
                 $this->info("✓ Queued warning email for: {$owner->email} ({$organization->name}) - {$daysRemaining} days remaining");
 
                 Log::info('Trial expiration warning queued', [
-                    'organization_id' => $organization->id,
+                    'organization_id'   => $organization->id,
                     'organization_name' => $organization->name,
-                    'owner_email' => $owner->email,
-                    'days_remaining' => $daysRemaining,
-                    'trial_end' => $organizationPlan->trial_end,
+                    'owner_email'       => $owner->email,
+                    'days_remaining'    => $daysRemaining,
+                    'trial_end'         => $organizationPlan->trial_end,
                 ]);
             }
         }

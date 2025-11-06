@@ -18,7 +18,7 @@ class ExchangeTokenRequest extends FormRequest
     {
         return [
             'oauth_token' => 'required|string|size:64',
-            'site_url' => 'required|url|max:500',
+            'site_url'    => 'required|url|max:500',
         ];
     }
 
@@ -29,9 +29,9 @@ class ExchangeTokenRequest extends FormRequest
     {
         return [
             'oauth_token.required' => 'OAuth token is required',
-            'oauth_token.size' => 'Invalid token format',
-            'site_url.required' => 'Site URL is required',
-            'site_url.url' => 'Site URL must be a valid URL',
+            'oauth_token.size'     => 'Invalid token format',
+            'site_url.required'    => 'Site URL is required',
+            'site_url.url'         => 'Site URL must be a valid URL',
         ];
     }
 }

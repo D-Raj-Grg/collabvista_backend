@@ -21,9 +21,9 @@ class UsageTracking extends Model
     ];
 
     protected $casts = [
-        'current_usage' => 'integer',
+        'current_usage'    => 'integer',
         'period_starts_at' => 'datetime',
-        'period_ends_at' => 'datetime',
+        'period_ends_at'   => 'datetime',
     ];
 
     /**
@@ -61,14 +61,15 @@ class UsageTracking extends Model
     /**
      * Scope to get only active tracking records.
      *
-     * @param  Builder<UsageTracking>  $query
+     * @param Builder<UsageTracking> $query
+     *
      * @return Builder<UsageTracking>
      */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where(function ($q) {
+        return $query->where(function ($q): void {
             $q->where('period_type', 'lifetime')
-                ->orWhere(function ($subQ) {
+                ->orWhere(function ($subQ): void {
                     $subQ->where('period_ends_at', '>', now())
                         ->orWhereNull('period_ends_at');
                 });
@@ -78,7 +79,8 @@ class UsageTracking extends Model
     /**
      * Scope to get tracking for a specific feature.
      *
-     * @param  Builder<UsageTracking>  $query
+     * @param Builder<UsageTracking> $query
+     *
      * @return Builder<UsageTracking>
      */
     public function scopeForFeature(Builder $query, string $feature): Builder
@@ -89,7 +91,8 @@ class UsageTracking extends Model
     /**
      * Scope to get tracking for a specific workspace.
      *
-     * @param  Builder<UsageTracking>  $query
+     * @param Builder<UsageTracking> $query
+     *
      * @return Builder<UsageTracking>
      */
     public function scopeForWorkspace(Builder $query, int $workspaceId): Builder
@@ -100,7 +103,8 @@ class UsageTracking extends Model
     /**
      * Scope to get organization-level tracking (not workspace-specific).
      *
-     * @param  Builder<UsageTracking>  $query
+     * @param Builder<UsageTracking> $query
+     *
      * @return Builder<UsageTracking>
      */
     public function scopeOrganizationLevel(Builder $query): Builder

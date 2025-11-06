@@ -17,12 +17,12 @@ enum ServicePlatform: string
     public function label(): string
     {
         return match ($this) {
-            self::TIKTOK => 'TikTok',
+            self::TIKTOK    => 'TikTok',
             self::INSTAGRAM => 'Instagram',
-            self::YOUTUBE => 'YouTube',
-            self::FACEBOOK => 'Facebook',
-            self::TWITTER => 'Twitter (X)',
-            self::OTHER => 'Other Platform',
+            self::YOUTUBE   => 'YouTube',
+            self::FACEBOOK  => 'Facebook',
+            self::TWITTER   => 'Twitter (X)',
+            self::OTHER     => 'Other Platform',
         };
     }
 
@@ -32,12 +32,12 @@ enum ServicePlatform: string
     public function color(): string
     {
         return match ($this) {
-            self::TIKTOK => '#000000',
+            self::TIKTOK    => '#000000',
             self::INSTAGRAM => '#E4405F',
-            self::YOUTUBE => '#FF0000',
-            self::FACEBOOK => '#1877F2',
-            self::TWITTER => '#1DA1F2',
-            self::OTHER => '#6B7280',
+            self::YOUTUBE   => '#FF0000',
+            self::FACEBOOK  => '#1877F2',
+            self::TWITTER   => '#1DA1F2',
+            self::OTHER     => '#6B7280',
         };
     }
 

@@ -13,24 +13,24 @@ class WaitlistFactory extends Factory
     {
         return [
             'first_name' => $this->faker->firstName(),
-            'last_name' => $this->faker->lastName(),
-            'email' => $this->faker->unique()->safeEmail(),
-            'metadata' => $this->faker->randomElement([
+            'last_name'  => $this->faker->lastName(),
+            'email'      => $this->faker->unique()->safeEmail(),
+            'metadata'   => $this->faker->randomElement([
                 null,
-                ['source' => 'landing_page'],
+                ['source'     => 'landing_page'],
                 ['utm_source' => 'google', 'utm_medium' => 'cpc'],
-                ['referrer' => 'https://example.com'],
+                ['referrer'   => 'https://example.com'],
             ]),
             'ip_address' => $this->faker->ipv4(),
             'user_agent' => $this->faker->userAgent(),
-            'status' => $this->faker->randomElement(['pending', 'contacted', 'converted']),
+            'status'     => $this->faker->randomElement(['pending', 'contacted', 'converted']),
         ];
     }
 
     public function pending(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => 'pending',
+            'status'       => 'pending',
             'contacted_at' => null,
             'converted_at' => null,
         ]);
@@ -39,7 +39,7 @@ class WaitlistFactory extends Factory
     public function contacted(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => 'contacted',
+            'status'       => 'contacted',
             'contacted_at' => $this->faker->dateTimeBetween('-1 week', 'now'),
             'converted_at' => null,
         ]);
@@ -48,7 +48,7 @@ class WaitlistFactory extends Factory
     public function converted(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => 'converted',
+            'status'       => 'converted',
             'contacted_at' => $this->faker->dateTimeBetween('-2 weeks', '-1 week'),
             'converted_at' => $this->faker->dateTimeBetween('-1 week', 'now'),
         ]);

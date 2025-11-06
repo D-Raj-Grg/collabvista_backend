@@ -57,7 +57,7 @@ class AuthController extends BaseApiController
     }
 
     /**
-     * Register a new user
+     * Register a new user.
      *
      * Creates a new user account, organization, and workspace. Optionally accepts an invitation token
      * to join an existing organization instead of creating a new one. Sends email verification and welcome emails.
@@ -89,47 +89,47 @@ class AuthController extends BaseApiController
     {
         return DB::transaction(function () use ($request) {
             // Create full name from first_name and last_name if name is not provided
-            $name = $request->name ?? trim($request->first_name.' '.$request->last_name);
+            $name = $request->name ?? trim($request->first_name . ' ' . $request->last_name);
 
             // Generate username if not provided
             if ($request->username) {
                 // Frontend provided username - normalize it
                 $username = $this->usernameService->normalizeInput($request->username);
                 \Log::info('User signup with frontend-provided username', [
-                    'email' => $request->email,
+                    'email'    => $request->email,
                     'username' => $username,
-                    'source' => 'frontend',
+                    'source'   => 'frontend',
                 ]);
             } else {
                 // Auto-generate username from name
                 try {
                     $username = $this->usernameService->generateUsername($name);
                     \Log::info('Auto-generated username during signup', [
-                        'email' => $request->email,
-                        'name' => $name,
+                        'email'              => $request->email,
+                        'name'               => $name,
                         'generated_username' => $username,
-                        'source' => 'backend_auto',
+                        'source'             => 'backend_auto',
                     ]);
                 } catch (\Exception $e) {
                     // Fallback to random username if generation fails
                     $username = $this->usernameService->generateUsername('user');
                     \Log::warning('Username generation failed, using fallback', [
-                        'email' => $request->email,
-                        'name' => $name,
+                        'email'             => $request->email,
+                        'name'              => $name,
                         'fallback_username' => $username,
-                        'error' => $e->getMessage(),
+                        'error'             => $e->getMessage(),
                     ]);
                 }
             }
 
             $user = User::create([
-                'name' => $name,
+                'name'       => $name,
                 'first_name' => $request->first_name,
-                'last_name' => $request->last_name,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'username' => $username,
-                'user_type' => $request->user_type, // CREATOR or BRAND
+                'last_name'  => $request->last_name,
+                'email'      => $request->email,
+                'password'   => Hash::make($request->password),
+                'username'   => $username,
+                'user_type'  => $request->user_type, // CREATOR or BRAND
             ]);
 
             // Record initial username in history
@@ -162,9 +162,9 @@ class AuthController extends BaseApiController
                     } catch (\Exception $e) {
                         // Log the error but continue with registration
                         \Log::error('Failed to accept invitation during registration', [
-                            'user_id' => $user->id,
+                            'user_id'          => $user->id,
                             'invitation_token' => $request->invitation_token,
-                            'error' => $e->getMessage(),
+                            'error'            => $e->getMessage(),
                         ]);
                     }
                 }
@@ -172,24 +172,23 @@ class AuthController extends BaseApiController
 
             // Only create default organization if user wasn't invited to one
 
-            if (! $invitationAccepted) {
-
+            if (!$invitationAccepted) {
                 $defaultPlanId = Plan::whereSlug(config('constants.default_org_plan_slug'))->value('id') ?? null;
 
                 // Generate organization name based on user type
                 $orgName = $request->user_type === 'CREATOR'
                     ? $name // Creators get their name as org name
-                    : $name."'s Organization"; // Brands get "Name's Organization"
+                    : $name . "'s Organization"; // Brands get "Name's Organization"
 
                 /** @var \App\Models\User $user */
                 $organization = $this->organizationService->create($user, [
-                    'name' => $orgName,
-                    'workspace_name' => $name."'s Workspace",
-                    'plan_id' => $defaultPlanId,
+                    'name'           => $orgName,
+                    'workspace_name' => $name . "'s Workspace",
+                    'plan_id'        => $defaultPlanId,
                 ]);
 
                 $this->workspaceService->create($organization, $user, [
-                    'name' => $name."'s Workspace",
+                    'name' => $name . "'s Workspace",
                 ]);
             }
 
@@ -215,17 +214,17 @@ class AuthController extends BaseApiController
             }
 
             return $this->createdResponse([
-                'access_token' => $token,
-                'token_type' => 'Bearer',
-                'email_verified' => false,
-                'user_type' => $request->user_type,
+                'access_token'      => $token,
+                'token_type'        => 'Bearer',
+                'email_verified'    => false,
+                'user_type'         => $request->user_type,
                 'profile_completed' => $profileCompleted,
             ], 'User registered successfully. Please check your email to verify your account.');
         });
     }
 
     /**
-     * Login user
+     * Login user.
      *
      * Authenticate user with email and password. Returns access token for subsequent API requests.
      *
@@ -266,14 +265,14 @@ class AuthController extends BaseApiController
             : $request->login;
 
         // Attempt authentication
-        if (! auth()->attempt([$loginField => $loginValue, 'password' => $request->password])) {
+        if (!auth()->attempt([$loginField => $loginValue, 'password' => $request->password])) {
             throw ValidationException::withMessages([
                 'login' => ['The provided credentials are incorrect.'],
             ]);
         }
 
         $user = User::where($loginField, $loginValue)->first();
-        if (! $user) {
+        if (!$user) {
             throw ValidationException::withMessages([
                 'login' => ['User not found.'],
             ]);
@@ -291,17 +290,17 @@ class AuthController extends BaseApiController
         }
 
         return $this->successResponse([
-            'access_token' => $token,
-            'token_type' => 'Bearer',
-            'email_verified' => (bool) $user->email_verified_at,
+            'access_token'      => $token,
+            'token_type'        => 'Bearer',
+            'email_verified'    => (bool) $user->email_verified_at,
             'email_verified_at' => $user->email_verified_at,
-            'user_type' => $user->user_type,
+            'user_type'         => $user->user_type,
             'profile_completed' => $profileCompleted,
         ], 'Login successful');
     }
 
     /**
-     * Logout user
+     * Logout user.
      *
      * Revokes the current access token, logging the user out of the current session.
      *
@@ -322,7 +321,7 @@ class AuthController extends BaseApiController
     }
 
     /**
-     * Get authenticated user
+     * Get authenticated user.
      *
      * Returns basic information about the currently authenticated user.
      *
@@ -341,7 +340,7 @@ class AuthController extends BaseApiController
     }
 
     /**
-     * Get current user with full context
+     * Get current user with full context.
      *
      * Returns comprehensive user information including organizations, workspaces, permissions,
      * and plan limits. This endpoint provides all the data needed for the frontend application.
@@ -384,7 +383,7 @@ class AuthController extends BaseApiController
         $user = $request->user();
 
         // If user has no current context, try to set default
-        if (! $user->current_organization_id) {
+        if (!$user->current_organization_id) {
             $firstOrganization = $user->accessibleOrganizations()->first();
             if ($firstOrganization) {
                 $user->current_organization_id = $firstOrganization->id;
@@ -423,7 +422,7 @@ class AuthController extends BaseApiController
                 $planStatus = 'active';
 
                 // If no active plan, get most recent inactive plan (any status except 'active') for display
-                if (! $currentPlan) {
+                if (!$currentPlan) {
                     $inactivePlan = $org->organizationPlans()
                         ->where('status', '!=', 'active')
                         ->with('plan')
@@ -439,13 +438,13 @@ class AuthController extends BaseApiController
                 }
 
                 return [
-                    'uuid' => $org->uuid,
-                    'name' => $org->name,
-                    'slug' => $org->slug,
-                    'is_owner' => $user->isOrganizationOwner($org),
+                    'uuid'         => $org->uuid,
+                    'name'         => $org->name,
+                    'slug'         => $org->slug,
+                    'is_owner'     => $user->isOrganizationOwner($org),
                     'current_plan' => [
-                        'name' => $currentPlan ? $currentPlan->name : 'No Plan',
-                        'slug' => $currentPlan ? $currentPlan->slug : 'none',
+                        'name'   => $currentPlan ? $currentPlan->name : 'No Plan',
+                        'slug'   => $currentPlan ? $currentPlan->slug : 'none',
                         'status' => $planStatus, // 'active' | 'inactive' | 'none'
                     ],
                 ];
@@ -464,11 +463,11 @@ class AuthController extends BaseApiController
             $organization = $workspace->organization;
 
             return [
-                'uuid' => $workspace->uuid,
-                'name' => $workspace->name,
-                'slug' => $workspace->slug,
+                'uuid'              => $workspace->uuid,
+                'name'              => $workspace->name,
+                'slug'              => $workspace->slug,
                 'organization_uuid' => $organization->uuid,
-                'role' => $role,
+                'role'              => $role,
             ];
         });
 
@@ -522,7 +521,7 @@ class AuthController extends BaseApiController
                 $inactivePlanData = null;
 
                 // If no active plan, get most recent inactive plan (any status except 'active') for display
-                if (! $currentPlan) {
+                if (!$currentPlan) {
                     $inactivePlanData = $currentOrganization->organizationPlans()
                         ->where('status', '!=', 'active')
                         ->with('plan')
@@ -555,16 +554,16 @@ class AuthController extends BaseApiController
 
                 $currentOrganizationPlanLimits = [
                     'plan' => [
-                        'name' => $currentPlan ? $currentPlan->name : 'No Plan',
-                        'slug' => $currentPlan ? $currentPlan->slug : 'none',
+                        'name'   => $currentPlan ? $currentPlan->name : 'No Plan',
+                        'slug'   => $currentPlan ? $currentPlan->slug : 'none',
                         'status' => $planStatus, // 'active' | 'inactive' | 'none'
                     ],
                     'features' => $hasActivePlan ? $currentOrganization->getUsageSummary($currentWorkspace) : [],
-                    'trial' => [
-                        'is_trial' => $isInTrial,
-                        'is_expired' => $isTrialExpired,
+                    'trial'    => [
+                        'is_trial'       => $isInTrial,
+                        'is_expired'     => $isTrialExpired,
                         'days_remaining' => $trialDaysRemaining,
-                        'ends_at' => $trialEndsAt,
+                        'ends_at'        => $trialEndsAt,
                     ],
                     'has_active_plan' => $hasActivePlan, // Simple boolean for frontend
                 ];
@@ -585,20 +584,20 @@ class AuthController extends BaseApiController
 
         return $this->successResponse([
             'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'first_name' => $user->first_name,
-                'last_name' => $user->last_name,
-                'email' => $user->email,
-                'email_verified_at' => $user->email_verified_at,
+                'id'                        => $user->id,
+                'name'                      => $user->name,
+                'first_name'                => $user->first_name,
+                'last_name'                 => $user->last_name,
+                'email'                     => $user->email,
+                'email_verified_at'         => $user->email_verified_at,
                 'current_organization_uuid' => $currentOrganizationUuid,
-                'current_workspace_uuid' => $currentWorkspaceUuid,
-                'user_type' => $user->user_type,
-                'profile_completed' => $profileCompleted,
+                'current_workspace_uuid'    => $currentWorkspaceUuid,
+                'user_type'                 => $user->user_type,
+                'profile_completed'         => $profileCompleted,
             ],
-            'organizations' => $organizations,
-            'workspaces' => $workspaces,
-            'current_workspace_permissions' => $currentWorkspacePermissions,
+            'organizations'                    => $organizations,
+            'workspaces'                       => $workspaces,
+            'current_workspace_permissions'    => $currentWorkspacePermissions,
             'current_organization_permissions' => $currentOrganizationPermissions,
             'current_organization_plan_limits' => $currentOrganizationPlanLimits,
         ]);
@@ -628,7 +627,7 @@ class AuthController extends BaseApiController
         if (isset($updateData['first_name']) || isset($updateData['last_name'])) {
             $firstName = $updateData['first_name'] ?? $user->first_name;
             $lastName = $updateData['last_name'] ?? $user->last_name;
-            $updateData['name'] = trim($firstName.' '.$lastName);
+            $updateData['name'] = trim($firstName . ' ' . $lastName);
         }
 
         // Update password if provided
@@ -652,13 +651,13 @@ class AuthController extends BaseApiController
 
         return $this->successResponse([
             'user' => [
-                'name' => $user->name,
-                'first_name' => $user->first_name,
-                'last_name' => $user->last_name,
-                'email' => $user->email,
+                'name'              => $user->name,
+                'first_name'        => $user->first_name,
+                'last_name'         => $user->last_name,
+                'email'             => $user->email,
                 'email_verified_at' => $user->email_verified_at,
             ],
             'password_changed' => $passwordChanged,
-        ], 'Profile updated successfully'.($passwordChanged ? '. You have been logged out of other devices (WordPress connections preserved).' : ''));
+        ], 'Profile updated successfully' . ($passwordChanged ? '. You have been logged out of other devices (WordPress connections preserved).' : ''));
     }
 }

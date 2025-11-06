@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 class BrandController extends BaseApiController
 {
     /**
-     * Get own brand profile
+     * Get own brand profile.
      *
      * Retrieve the authenticated brand's profile.
      *
@@ -43,13 +43,13 @@ class BrandController extends BaseApiController
 
         $organization = $this->getCurrentOrganization();
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->errorResponse('Please select an organization first');
         }
 
         $profile = BrandProfile::where('organization_id', $organization->id)->first();
 
-        if (! $profile) {
+        if (!$profile) {
             return $this->notFoundResponse('Brand profile not found. Please create your profile first.');
         }
 
@@ -57,7 +57,7 @@ class BrandController extends BaseApiController
     }
 
     /**
-     * Create or update brand profile
+     * Create or update brand profile.
      *
      * Create a new brand profile or update existing one.
      *
@@ -88,20 +88,20 @@ class BrandController extends BaseApiController
 
         // Validate request
         $validated = $request->validate([
-            'industry' => 'nullable|string|max:200',
-            'company_size' => 'nullable|string|max:50',
-            'description' => 'nullable|string|max:1000',
-            'target_audience' => 'nullable|string|max:500',
-            'goals' => 'nullable|array',
-            'goals.*' => 'string|max:100',
-            'typical_budget_range' => 'nullable|string|max:200',
-            'preferred_creator_categories' => 'nullable|array',
+            'industry'                       => 'nullable|string|max:200',
+            'company_size'                   => 'nullable|string|max:50',
+            'description'                    => 'nullable|string|max:1000',
+            'target_audience'                => 'nullable|string|max:500',
+            'goals'                          => 'nullable|array',
+            'goals.*'                        => 'string|max:100',
+            'typical_budget_range'           => 'nullable|string|max:200',
+            'preferred_creator_categories'   => 'nullable|array',
             'preferred_creator_categories.*' => 'string|max:100',
         ]);
 
         $organization = $this->getCurrentOrganization();
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->errorResponse('Please select an organization first');
         }
 
@@ -109,12 +109,12 @@ class BrandController extends BaseApiController
         $profile = BrandProfile::updateOrCreate(
             ['organization_id' => $organization->id],
             [
-                'industry' => $validated['industry'] ?? null,
-                'company_size' => $validated['company_size'] ?? null,
-                'description' => $validated['description'] ?? null,
-                'target_audience' => $validated['target_audience'] ?? null,
-                'goals' => $validated['goals'] ?? null,
-                'typical_budget_range' => $validated['typical_budget_range'] ?? null,
+                'industry'                     => $validated['industry'] ?? null,
+                'company_size'                 => $validated['company_size'] ?? null,
+                'description'                  => $validated['description'] ?? null,
+                'target_audience'              => $validated['target_audience'] ?? null,
+                'goals'                        => $validated['goals'] ?? null,
+                'typical_budget_range'         => $validated['typical_budget_range'] ?? null,
                 'preferred_creator_categories' => $validated['preferred_creator_categories'] ?? null,
             ]
         );
@@ -123,7 +123,7 @@ class BrandController extends BaseApiController
     }
 
     /**
-     * Get public brand profile
+     * Get public brand profile.
      *
      * Get a single brand's public profile by UUID or organization slug.
      *
@@ -146,13 +146,13 @@ class BrandController extends BaseApiController
     {
         // Try to find by UUID first, then by organization slug
         $profile = BrandProfile::where('uuid', $identifier)
-            ->orWhereHas('organization', function ($q) use ($identifier) {
+            ->orWhereHas('organization', function ($q) use ($identifier): void {
                 $q->where('slug', $identifier);
             })
             ->with('organization')
             ->first();
 
-        if (! $profile) {
+        if (!$profile) {
             return $this->notFoundResponse('Brand profile not found');
         }
 

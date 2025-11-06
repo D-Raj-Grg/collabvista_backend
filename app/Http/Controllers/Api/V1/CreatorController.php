@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 class CreatorController extends BaseApiController
 {
     /**
-     * Get own creator profile
+     * Get own creator profile.
      *
      * Retrieve the authenticated creator's profile.
      *
@@ -44,7 +44,7 @@ class CreatorController extends BaseApiController
 
         $profile = CreatorProfile::where('user_id', auth()->id())->first();
 
-        if (! $profile) {
+        if (!$profile) {
             return $this->notFoundResponse('Creator profile not found. Please create your profile first.');
         }
 
@@ -52,7 +52,7 @@ class CreatorController extends BaseApiController
     }
 
     /**
-     * Create or update creator profile
+     * Create or update creator profile.
      *
      * Create a new creator profile or update existing one.
      *
@@ -85,27 +85,27 @@ class CreatorController extends BaseApiController
 
         // Validate request
         $validated = $request->validate([
-            'bio' => 'nullable|string|max:1000',
-            'tagline' => 'nullable|string|max:100',
-            'location' => 'nullable|string|max:200',
-            'languages' => 'nullable|array',
-            'languages.*' => 'string|max:50',
-            'categories' => 'nullable|array',
-            'categories.*' => 'string|max:100',
-            'platforms' => 'nullable|array',
-            'platforms.*.platform' => 'required|string',
-            'platforms.*.handle' => 'required|string',
+            'bio'                   => 'nullable|string|max:1000',
+            'tagline'               => 'nullable|string|max:100',
+            'location'              => 'nullable|string|max:200',
+            'languages'             => 'nullable|array',
+            'languages.*'           => 'string|max:50',
+            'categories'            => 'nullable|array',
+            'categories.*'          => 'string|max:100',
+            'platforms'             => 'nullable|array',
+            'platforms.*.platform'  => 'required|string',
+            'platforms.*.handle'    => 'required|string',
             'platforms.*.followers' => 'nullable|integer|min:0',
-            'content_samples' => 'nullable|array',
-            'content_samples.*' => 'string|url|max:500',
-            'hourly_rate' => 'nullable|numeric|min:0',
-            'project_rate' => 'nullable|numeric|min:0',
-            'availability_status' => 'nullable|string|in:AVAILABLE,BUSY,NOT_AVAILABLE',
+            'content_samples'       => 'nullable|array',
+            'content_samples.*'     => 'string|url|max:500',
+            'hourly_rate'           => 'nullable|numeric|min:0',
+            'project_rate'          => 'nullable|numeric|min:0',
+            'availability_status'   => 'nullable|string|in:AVAILABLE,BUSY,NOT_AVAILABLE',
         ]);
 
         $organization = $this->getCurrentOrganization();
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->errorResponse('Please select an organization first');
         }
 
@@ -113,16 +113,16 @@ class CreatorController extends BaseApiController
         $profile = CreatorProfile::updateOrCreate(
             ['user_id' => auth()->id()],
             [
-                'organization_id' => $organization->id,
-                'bio' => $validated['bio'] ?? null,
-                'tagline' => $validated['tagline'] ?? null,
-                'location' => $validated['location'] ?? null,
-                'languages' => $validated['languages'] ?? null,
-                'categories' => $validated['categories'] ?? null,
-                'platforms' => $validated['platforms'] ?? null,
-                'content_samples' => $validated['content_samples'] ?? null,
-                'hourly_rate' => $validated['hourly_rate'] ?? null,
-                'project_rate' => $validated['project_rate'] ?? null,
+                'organization_id'     => $organization->id,
+                'bio'                 => $validated['bio'] ?? null,
+                'tagline'             => $validated['tagline'] ?? null,
+                'location'            => $validated['location'] ?? null,
+                'languages'           => $validated['languages'] ?? null,
+                'categories'          => $validated['categories'] ?? null,
+                'platforms'           => $validated['platforms'] ?? null,
+                'content_samples'     => $validated['content_samples'] ?? null,
+                'hourly_rate'         => $validated['hourly_rate'] ?? null,
+                'project_rate'        => $validated['project_rate'] ?? null,
                 'availability_status' => $validated['availability_status'] ?? 'AVAILABLE',
             ]
         );
@@ -131,7 +131,7 @@ class CreatorController extends BaseApiController
     }
 
     /**
-     * Search/filter creators (public)
+     * Search/filter creators (public).
      *
      * Public endpoint for searching and filtering creators. Used for creator discovery.
      *
@@ -175,7 +175,7 @@ class CreatorController extends BaseApiController
         // Search in bio and tagline
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function ($q) use ($search) {
+            $query->where(function ($q) use ($search): void {
                 $q->where('bio', 'like', "%{$search}%")
                     ->orWhere('tagline', 'like', "%{$search}%");
             });
@@ -187,7 +187,7 @@ class CreatorController extends BaseApiController
                 ? $request->categories
                 : explode(',', $request->categories);
 
-            $query->where(function ($q) use ($categories) {
+            $query->where(function ($q) use ($categories): void {
                 foreach ($categories as $category) {
                     $q->orWhereJsonContains('categories', trim($category));
                 }
@@ -200,7 +200,7 @@ class CreatorController extends BaseApiController
                 ? $request->platforms
                 : explode(',', $request->platforms);
 
-            $query->where(function ($q) use ($platforms) {
+            $query->where(function ($q) use ($platforms): void {
                 foreach ($platforms as $platform) {
                     $q->orWhereRaw("JSON_SEARCH(platforms, 'one', ?, null, '$[*].platform') IS NOT NULL", [trim($platform)]);
                 }
@@ -214,14 +214,14 @@ class CreatorController extends BaseApiController
 
         // Filter by rate range
         if ($request->filled('min_rate')) {
-            $query->where(function ($q) use ($request) {
+            $query->where(function ($q) use ($request): void {
                 $q->where('hourly_rate', '>=', $request->min_rate)
                     ->orWhere('project_rate', '>=', $request->min_rate);
             });
         }
 
         if ($request->filled('max_rate')) {
-            $query->where(function ($q) use ($request) {
+            $query->where(function ($q) use ($request): void {
                 $q->where('hourly_rate', '<=', $request->max_rate)
                     ->orWhere('project_rate', '<=', $request->max_rate);
             });
@@ -262,7 +262,7 @@ class CreatorController extends BaseApiController
     }
 
     /**
-     * Get public creator profile
+     * Get public creator profile.
      *
      * Get a single creator's public profile by UUID or organization slug.
      *
@@ -286,19 +286,19 @@ class CreatorController extends BaseApiController
     {
         // Try to find by UUID first, then by organization slug
         $profile = CreatorProfile::where('uuid', $identifier)
-            ->orWhereHas('organization', function ($q) use ($identifier) {
+            ->orWhereHas('organization', function ($q) use ($identifier): void {
                 $q->where('slug', $identifier);
             })
             ->with('user', 'organization')
             ->first();
 
-        if (! $profile) {
+        if (!$profile) {
             return $this->notFoundResponse('Creator profile not found');
         }
 
         // Format response to match frontend expectations (User with nested creator_profile)
         $user = $profile->user;
-        if (! $user) {
+        if (!$user) {
             return $this->notFoundResponse('Creator not found');
         }
 

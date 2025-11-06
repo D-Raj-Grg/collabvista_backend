@@ -20,7 +20,7 @@ use Illuminate\Validation\Rule;
 class AdminPlanController extends BaseApiController
 {
     /**
-     * Get all plans
+     * Get all plans.
      *
      * List all plans with their limits and filtering options.
      *
@@ -52,7 +52,7 @@ class AdminPlanController extends BaseApiController
     }
 
     /**
-     * Get plan details
+     * Get plan details.
      *
      * Get detailed information about a specific plan including its limits.
      */
@@ -66,26 +66,26 @@ class AdminPlanController extends BaseApiController
     }
 
     /**
-     * Create new plan
+     * Create new plan.
      *
      * Create a new plan with optional feature limits.
      */
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'slug' => 'required|string|unique:plans,slug|max:255',
-            'user_type' => ['required', Rule::in(['CREATOR', 'BRAND', 'GLOBAL'])],
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'currency' => 'required|string|size:3',
-            'market' => 'nullable|string|size:2',
+            'name'          => 'required|string|max:255',
+            'slug'          => 'required|string|unique:plans,slug|max:255',
+            'user_type'     => ['required', Rule::in(['CREATOR', 'BRAND', 'GLOBAL'])],
+            'description'   => 'nullable|string',
+            'price'         => 'required|numeric|min:0',
+            'currency'      => 'required|string|size:3',
+            'market'        => 'nullable|string|size:2',
             'billing_cycle' => ['required', Rule::in(['monthly', 'yearly', 'lifetime'])],
-            'priority' => 'nullable|integer',
-            'group' => 'nullable|string|max:255',
-            'is_active' => 'boolean',
-            'limits' => 'nullable|array',
-            'limits.*' => 'required|string',
+            'priority'      => 'nullable|integer',
+            'group'         => 'nullable|string|max:255',
+            'is_active'     => 'boolean',
+            'limits'        => 'nullable|array',
+            'limits.*'      => 'required|string',
         ]);
 
         try {
@@ -96,9 +96,9 @@ class AdminPlanController extends BaseApiController
 
                 // Create plan
                 $plan = Plan::create(array_merge($validated, [
-                    'uuid' => (string) Str::uuid(),
+                    'uuid'      => (string) Str::uuid(),
                     'is_active' => $validated['is_active'] ?? true,
-                    'priority' => $validated['priority'] ?? 1000,
+                    'priority'  => $validated['priority'] ?? 1000,
                 ]));
 
                 // Create plan limits
@@ -110,10 +110,10 @@ class AdminPlanController extends BaseApiController
                     }
 
                     PlanLimit::create([
-                        'plan_id' => $plan->id,
-                        'feature' => $feature,
-                        'value' => $value,
-                        'type' => $featureConfig->type,
+                        'plan_id'        => $plan->id,
+                        'feature'        => $feature,
+                        'value'          => $value,
+                        'type'           => $featureConfig->type,
                         'tracking_scope' => $featureConfig->tracking_scope,
                     ]);
                 }
@@ -128,7 +128,7 @@ class AdminPlanController extends BaseApiController
     }
 
     /**
-     * Update plan
+     * Update plan.
      *
      * Update plan metadata. Use AdminPlanLimitController to update limits.
      */
@@ -137,16 +137,16 @@ class AdminPlanController extends BaseApiController
         $plan = Plan::where('uuid', $uuid)->firstOrFail();
 
         $validated = $request->validate([
-            'name' => 'sometimes|required|string|max:255',
-            'user_type' => ['sometimes', 'required', Rule::in(['CREATOR', 'BRAND', 'GLOBAL'])],
-            'description' => 'nullable|string',
-            'price' => 'sometimes|required|numeric|min:0',
-            'currency' => 'sometimes|required|string|size:3',
-            'market' => 'nullable|string|size:2',
+            'name'          => 'sometimes|required|string|max:255',
+            'user_type'     => ['sometimes', 'required', Rule::in(['CREATOR', 'BRAND', 'GLOBAL'])],
+            'description'   => 'nullable|string',
+            'price'         => 'sometimes|required|numeric|min:0',
+            'currency'      => 'sometimes|required|string|size:3',
+            'market'        => 'nullable|string|size:2',
             'billing_cycle' => ['sometimes', 'required', Rule::in(['monthly', 'yearly', 'lifetime'])],
-            'priority' => 'nullable|integer',
-            'group' => 'nullable|string|max:255',
-            'is_active' => 'boolean',
+            'priority'      => 'nullable|integer',
+            'group'         => 'nullable|string|max:255',
+            'is_active'     => 'boolean',
         ]);
 
         $plan->update($validated);
@@ -155,7 +155,7 @@ class AdminPlanController extends BaseApiController
     }
 
     /**
-     * Delete plan
+     * Delete plan.
      *
      * Soft delete a plan. Cannot delete if there are active subscriptions.
      */
@@ -187,7 +187,7 @@ class AdminPlanController extends BaseApiController
     }
 
     /**
-     * Activate plan
+     * Activate plan.
      *
      * Make a plan available for purchase.
      */
@@ -201,7 +201,7 @@ class AdminPlanController extends BaseApiController
     }
 
     /**
-     * Deactivate plan
+     * Deactivate plan.
      *
      * Hide a plan from the pricing page (existing subscriptions unaffected).
      */
@@ -215,7 +215,7 @@ class AdminPlanController extends BaseApiController
     }
 
     /**
-     * Duplicate plan
+     * Duplicate plan.
      *
      * Create a copy of an existing plan with a new slug.
      */
@@ -232,27 +232,27 @@ class AdminPlanController extends BaseApiController
             $newPlan = DB::transaction(function () use ($sourcePlan, $validated) {
                 // Create new plan (copy all attributes)
                 $newPlan = Plan::create([
-                    'uuid' => (string) Str::uuid(),
-                    'name' => $validated['name'],
-                    'slug' => $validated['slug'],
-                    'user_type' => $sourcePlan->user_type,
-                    'description' => $sourcePlan->description,
-                    'price' => $sourcePlan->price,
-                    'currency' => $sourcePlan->currency,
-                    'market' => $sourcePlan->market,
+                    'uuid'          => (string) Str::uuid(),
+                    'name'          => $validated['name'],
+                    'slug'          => $validated['slug'],
+                    'user_type'     => $sourcePlan->user_type,
+                    'description'   => $sourcePlan->description,
+                    'price'         => $sourcePlan->price,
+                    'currency'      => $sourcePlan->currency,
+                    'market'        => $sourcePlan->market,
                     'billing_cycle' => $sourcePlan->billing_cycle,
-                    'priority' => $sourcePlan->priority - 1, // Lower priority than source
-                    'group' => $sourcePlan->group,
-                    'is_active' => false, // Start as inactive
+                    'priority'      => $sourcePlan->priority - 1, // Lower priority than source
+                    'group'         => $sourcePlan->group,
+                    'is_active'     => false, // Start as inactive
                 ]);
 
                 // Copy all limits
                 foreach ($sourcePlan->limits as $limit) {
                     PlanLimit::create([
-                        'plan_id' => $newPlan->id,
-                        'feature' => $limit->feature,
-                        'value' => $limit->value,
-                        'type' => $limit->type,
+                        'plan_id'        => $newPlan->id,
+                        'feature'        => $limit->feature,
+                        'value'          => $limit->value,
+                        'type'           => $limit->type,
                         'tracking_scope' => $limit->tracking_scope,
                     ]);
                 }

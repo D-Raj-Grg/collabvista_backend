@@ -47,11 +47,11 @@ describe('Google OAuth Callback', function (): void {
 
         // Verify user was created
         $this->assertDatabaseHas('users', [
-            'email' => 'john@example.com',
-            'google_id' => 'google-id-123',
+            'email'      => 'john@example.com',
+            'google_id'  => 'google-id-123',
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'avatar' => 'https://example.com/avatar.jpg',
+            'last_name'  => 'Doe',
+            'avatar'     => 'https://example.com/avatar.jpg',
         ]);
 
         // Verify email is verified
@@ -62,7 +62,7 @@ describe('Google OAuth Callback', function (): void {
     test('links Google account to existing user with same email', function (): void {
         // Create existing user
         $existingUser = User::factory()->create([
-            'email' => 'john@example.com',
+            'email'     => 'john@example.com',
             'google_id' => null,
         ]);
 
@@ -83,10 +83,10 @@ describe('Google OAuth Callback', function (): void {
 
         // Verify Google ID was added to existing user
         $this->assertDatabaseHas('users', [
-            'id' => $existingUser->id,
-            'email' => 'john@example.com',
+            'id'        => $existingUser->id,
+            'email'     => 'john@example.com',
             'google_id' => 'google-id-123',
-            'avatar' => 'https://example.com/avatar.jpg',
+            'avatar'    => 'https://example.com/avatar.jpg',
         ]);
 
         // Verify only one user exists
@@ -96,7 +96,7 @@ describe('Google OAuth Callback', function (): void {
     test('logs in existing Google user', function (): void {
         // Create existing Google user
         User::factory()->create([
-            'email' => 'john@example.com',
+            'email'     => 'john@example.com',
             'google_id' => 'google-id-123',
         ]);
 
@@ -164,9 +164,9 @@ describe('Google OAuth Callback', function (): void {
 
         // Verify user was created with single name
         $this->assertDatabaseHas('users', [
-            'email' => 'john@example.com',
+            'email'      => 'john@example.com',
             'first_name' => 'John',
-            'last_name' => '',
+            'last_name'  => '',
         ]);
     });
 
@@ -212,8 +212,8 @@ describe('Google OAuth Callback', function (): void {
         // Step 1: Attacker creates unverified account with victim's email
         $attackerPassword = 'attacker-password-123';
         $unverifiedUser = User::factory()->create([
-            'email' => 'victim@example.com',
-            'password' => \Hash::make($attackerPassword),
+            'email'             => 'victim@example.com',
+            'password'          => \Hash::make($attackerPassword),
             'email_verified_at' => null, // NOT verified
         ]);
 
@@ -252,8 +252,8 @@ describe('Google OAuth Callback', function (): void {
 
         $userPassword = 'user-password-123';
         $verifiedUser = User::factory()->create([
-            'email' => 'user@example.com',
-            'password' => \Hash::make($userPassword),
+            'email'             => 'user@example.com',
+            'password'          => \Hash::make($userPassword),
             'email_verified_at' => now(), // VERIFIED
         ]);
 
@@ -335,8 +335,8 @@ describe('Google OAuth Callback', function (): void {
         // Store mock token in cache
         $exchangeCode = 'test-exchange-code-123';
         $tokenData = [
-            'access_token' => 'test-access-token',
-            'token_type' => 'Bearer',
+            'access_token'   => 'test-access-token',
+            'token_type'     => 'Bearer',
             'email_verified' => true,
         ];
 
@@ -350,9 +350,9 @@ describe('Google OAuth Callback', function (): void {
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
-                    'access_token' => 'test-access-token',
-                    'token_type' => 'Bearer',
+                'data'    => [
+                    'access_token'   => 'test-access-token',
+                    'token_type'     => 'Bearer',
                     'email_verified' => true,
                 ],
             ]);
@@ -389,8 +389,8 @@ describe('Google OAuth Callback', function (): void {
     test('exchange code can only be used once', function (): void {
         $exchangeCode = 'one-time-code-123';
         $tokenData = [
-            'access_token' => 'test-token',
-            'token_type' => 'Bearer',
+            'access_token'   => 'test-token',
+            'token_type'     => 'Bearer',
             'email_verified' => true,
         ];
 

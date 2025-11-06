@@ -13,7 +13,7 @@ class VerificationService
      * Create a new verification code for a user.
      */
     /**
-     * @param  array<string, mixed>  $metadata
+     * @param array<string, mixed> $metadata
      */
     public function createVerification(
         User $user,
@@ -33,14 +33,14 @@ class VerificationService
 
         // Create the verification
         return UserVerification::create([
-            'user_id' => $user->id,
-            'type' => $type,
-            'channel' => $channel,
+            'user_id'    => $user->id,
+            'type'       => $type,
+            'channel'    => $channel,
             'identifier' => $identifier,
-            'code' => $code,
-            'token' => $token,
+            'code'       => $code,
+            'token'      => $token,
             'expires_at' => Carbon::now()->addMinutes($this->getExpiryMinutes($type)),
-            'metadata' => $metadata,
+            'metadata'   => $metadata,
         ]);
     }
 
@@ -106,14 +106,14 @@ class VerificationService
 
         // Create the verification with custom expiry (default 48 hours)
         return UserVerification::create([
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_EMAIL_VERIFY,
-            'channel' => UserVerification::CHANNEL_EMAIL,
+            'user_id'    => $user->id,
+            'type'       => UserVerification::TYPE_EMAIL_VERIFY,
+            'channel'    => UserVerification::CHANNEL_EMAIL,
             'identifier' => $user->email,
-            'code' => null, // No code needed for link-based verification
-            'token' => $token,
+            'code'       => null, // No code needed for link-based verification
+            'token'      => $token,
             'expires_at' => Carbon::now()->addMinutes($expiryMinutes),
-            'metadata' => null,
+            'metadata'   => null,
         ]);
     }
 
@@ -124,10 +124,10 @@ class VerificationService
     {
         return match ($type) {
             UserVerification::TYPE_PASSWORD_RESET => 60, // 1 hour for password reset
-            UserVerification::TYPE_TWO_FACTOR => 5,
-            UserVerification::TYPE_EMAIL_VERIFY => 60,
-            UserVerification::TYPE_PHONE_VERIFY => 10,
-            default => 15,
+            UserVerification::TYPE_TWO_FACTOR     => 5,
+            UserVerification::TYPE_EMAIL_VERIFY   => 60,
+            UserVerification::TYPE_PHONE_VERIFY   => 10,
+            default                               => 15,
         };
     }
 }

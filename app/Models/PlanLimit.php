@@ -55,7 +55,7 @@ class PlanLimit extends Model
     {
         $config = $this->featureConfig();
 
-        if (! $config) {
+        if (!$config) {
             return false;
         }
 

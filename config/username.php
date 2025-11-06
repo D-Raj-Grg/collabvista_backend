@@ -37,8 +37,8 @@ return [
     |--------------------------------------------------------------------------
     */
     'auto_generation' => [
-        'suffix_min' => 100,      // Minimum random number
-        'suffix_max' => 999999,   // Maximum random number
+        'suffix_min'   => 100,      // Minimum random number
+        'suffix_max'   => 999999,   // Maximum random number
         'max_attempts' => 10,      // Max attempts to generate unique username
     ],
 
@@ -48,5 +48,5 @@ return [
     |--------------------------------------------------------------------------
     */
     'display_with_at_symbol' => true, // Show @username in UI
-    'store_with_at_symbol' => false,  // Do NOT store @ in database
+    'store_with_at_symbol'   => false,  // Do NOT store @ in database
 ];

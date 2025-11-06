@@ -18,15 +18,15 @@ class OrganizationResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'uuid' => $this->uuid,
-            'name' => $this->name,
-            'slug' => $this->slug,
+            'uuid'        => $this->uuid,
+            'name'        => $this->name,
+            'slug'        => $this->slug,
             'description' => $this->description,
-            'owner_id' => $this->owner->uuid,
-            'is_owner' => $this->when($request->user() !== null, fn () => $request->user()?->isOrganizationOwner($this->resource)),
+            'owner_id'    => $this->owner->uuid,
+            'is_owner'    => $this->when($request->user() !== null, fn () => $request->user()?->isOrganizationOwner($this->resource)),
             'permissions' => $this->when($request->user() !== null, function () use ($request) {
                 $user = $request->user();
-                if (! $user) {
+                if (!$user) {
                     return [];
                 }
                 /** @var \App\Models\Organization $organization */
@@ -34,12 +34,12 @@ class OrganizationResource extends JsonResource
 
                 return $user->getOrganizationPermissions($organization);
             }),
-            'plan' => new PlanResource($this->resource->getCurrentPlan()),
-            'workspaces' => WorkspaceResource::collection($this->whenLoaded('workspaces')),
+            'plan'             => new PlanResource($this->resource->getCurrentPlan()),
+            'workspaces'       => WorkspaceResource::collection($this->whenLoaded('workspaces')),
             'workspaces_count' => $this->when(isset($this->workspaces_count), $this->workspaces_count, fn () => $this->workspaces()->count()),
-            'members_count' => $this->when(isset($this->members_count), $this->members_count),
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'members_count'    => $this->when(isset($this->members_count), $this->members_count),
+            'created_at'       => $this->created_at,
+            'updated_at'       => $this->updated_at,
         ];
     }
 }

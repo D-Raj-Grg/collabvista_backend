@@ -26,7 +26,7 @@ class PayoutController extends BaseApiController
     }
 
     /**
-     * Get payout requests
+     * Get payout requests.
      *
      * List all payout requests for the authenticated creator.
      *
@@ -69,7 +69,7 @@ class PayoutController extends BaseApiController
     }
 
     /**
-     * Get single payout request
+     * Get single payout request.
      *
      * Get details of a specific payout request.
      *
@@ -98,7 +98,7 @@ class PayoutController extends BaseApiController
     }
 
     /**
-     * Request payout
+     * Request payout.
      *
      * Create a new payout request to withdraw funds from wallet.
      *
@@ -132,11 +132,11 @@ class PayoutController extends BaseApiController
     public function store(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'amount' => 'required|numeric|min:1000',
-            'method' => 'required|string|in:esewa,khalti',
-            'account_details' => 'required|array',
+            'amount'                => 'required|numeric|min:1000',
+            'method'                => 'required|string|in:esewa,khalti',
+            'account_details'       => 'required|array',
             'account_details.phone' => 'required|string',
-            'account_details.name' => 'required|string',
+            'account_details.name'  => 'required|string',
         ]);
 
         if ($validator->fails()) {
@@ -150,8 +150,8 @@ class PayoutController extends BaseApiController
             $wallet = Wallet::getOrCreate($user->id);
 
             // Check wallet balance
-            if (! $wallet->hasSufficientBalance($request->amount)) {
-                return $this->errorResponse('Insufficient wallet balance. Your current balance is NPR '.$wallet->balance, 400);
+            if (!$wallet->hasSufficientBalance($request->amount)) {
+                return $this->errorResponse('Insufficient wallet balance. Your current balance is NPR ' . $wallet->balance, 400);
             }
 
             // Check for pending payout requests
@@ -177,11 +177,11 @@ class PayoutController extends BaseApiController
 
             // Create payout request
             $payout = PayoutRequest::create([
-                'user_id' => $user->id,
-                'amount' => $request->amount,
-                'method' => $request->method,
+                'user_id'         => $user->id,
+                'amount'          => $request->amount,
+                'method'          => $request->method,
                 'account_details' => $request->account_details,
-                'status' => 'PENDING',
+                'status'          => 'PENDING',
             ]);
 
             // TODO: Send notification to admins
@@ -195,7 +195,7 @@ class PayoutController extends BaseApiController
     }
 
     /**
-     * Cancel payout request
+     * Cancel payout request.
      *
      * Cancel a pending payout request and refund amount to wallet.
      *
@@ -233,8 +233,8 @@ class PayoutController extends BaseApiController
 
             // Mark as rejected
             $payout->update([
-                'status' => 'REJECTED',
-                'admin_note' => 'Cancelled by user',
+                'status'       => 'REJECTED',
+                'admin_note'   => 'Cancelled by user',
                 'processed_at' => now(),
             ]);
 

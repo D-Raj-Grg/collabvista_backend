@@ -35,7 +35,7 @@ class VerifyEmailRequest extends FormRequest
     {
         return [
             'token.required' => 'Verification token is required.',
-            'token.string' => 'Verification token must be a string.',
+            'token.string'   => 'Verification token must be a string.',
         ];
     }
 }

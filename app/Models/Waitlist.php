@@ -7,20 +7,20 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * @property int $id
- * @property string $uuid
- * @property string|null $first_name
- * @property string|null $last_name
- * @property string $email
+ * @property int                       $id
+ * @property string                    $uuid
+ * @property string|null               $first_name
+ * @property string|null               $last_name
+ * @property string                    $email
  * @property array<string, mixed>|null $metadata
- * @property string|null $ip_address
- * @property string|null $user_agent
- * @property string|null $referrer
- * @property string $status
- * @property \Carbon\Carbon|null $contacted_at
- * @property \Carbon\Carbon|null $converted_at
- * @property \Carbon\Carbon|null $created_at
- * @property \Carbon\Carbon|null $updated_at
+ * @property string|null               $ip_address
+ * @property string|null               $user_agent
+ * @property string|null               $referrer
+ * @property string                    $status
+ * @property \Carbon\Carbon|null       $contacted_at
+ * @property \Carbon\Carbon|null       $converted_at
+ * @property \Carbon\Carbon|null       $created_at
+ * @property \Carbon\Carbon|null       $updated_at
  *
  * @method static \Database\Factories\WaitlistFactory factory(...$parameters)
  */
@@ -54,11 +54,11 @@ class Waitlist extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'metadata' => 'array',
+        'metadata'     => 'array',
         'contacted_at' => 'datetime',
         'converted_at' => 'datetime',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+        'created_at'   => 'datetime',
+        'updated_at'   => 'datetime',
     ];
 
     /**
@@ -116,7 +116,7 @@ class Waitlist extends Model
     public function getFullNameAttribute(): ?string
     {
         if ($this->first_name || $this->last_name) {
-            return trim($this->first_name.' '.$this->last_name);
+            return trim($this->first_name . ' ' . $this->last_name);
         }
 
         return null;
@@ -125,7 +125,8 @@ class Waitlist extends Model
     /**
      * Scope a query to only include pending entries.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<Waitlist>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<Waitlist> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<Waitlist>
      */
     public function scopePending(\Illuminate\Database\Eloquent\Builder $query)
@@ -136,7 +137,8 @@ class Waitlist extends Model
     /**
      * Scope a query to only include contacted entries.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<Waitlist>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<Waitlist> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<Waitlist>
      */
     public function scopeContacted(\Illuminate\Database\Eloquent\Builder $query)
@@ -147,7 +149,8 @@ class Waitlist extends Model
     /**
      * Scope a query to only include converted entries.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<Waitlist>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<Waitlist> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<Waitlist>
      */
     public function scopeConverted(\Illuminate\Database\Eloquent\Builder $query)
@@ -161,7 +164,7 @@ class Waitlist extends Model
     public function markAsContacted(): void
     {
         $this->update([
-            'status' => 'contacted',
+            'status'       => 'contacted',
             'contacted_at' => now(),
         ]);
     }
@@ -172,7 +175,7 @@ class Waitlist extends Model
     public function markAsConverted(): void
     {
         $this->update([
-            'status' => 'converted',
+            'status'       => 'converted',
             'converted_at' => now(),
         ]);
     }

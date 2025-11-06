@@ -3,7 +3,6 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BookmarkController;
 use App\Http\Controllers\Api\V1\BrandController;
-use App\Http\Controllers\Api\V1\UsernameController;
 use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\CollaborationController;
 use App\Http\Controllers\Api\V1\CreatorController;
@@ -20,6 +19,7 @@ use App\Http\Controllers\Api\V1\PayoutController;
 use App\Http\Controllers\Api\V1\PlanController;
 use App\Http\Controllers\Api\V1\ServiceController;
 use App\Http\Controllers\Api\V1\UploadController;
+use App\Http\Controllers\Api\V1\UsernameController;
 use App\Http\Controllers\Api\V1\UserSessionController;
 use App\Http\Controllers\Api\V1\WaitlistController;
 use App\Http\Controllers\Api\V1\WalletController;
@@ -36,7 +36,6 @@ use Illuminate\Support\Facades\Route;
 
 // Apply rate limit headers middleware to all API routes
 Route::middleware(['App\Http\Middleware\RateLimitHeaders'])->group(function (): void {
-
     // Public routes with rate limiting
     Route::middleware('throttle:auth')->group(function (): void {
         Route::post('/register', [AuthController::class, 'register']);
@@ -71,8 +70,8 @@ Route::middleware(['App\Http\Middleware\RateLimitHeaders'])->group(function (): 
     // Health check
     Route::get('/health', function () {
         return response()->json([
-            'status' => 'ok',
-            'version' => 'v1',
+            'status'    => 'ok',
+            'version'   => 'v1',
             'timestamp' => now()->toIso8601String(),
         ]);
     });
@@ -103,7 +102,6 @@ Route::middleware(['App\Http\Middleware\RateLimitHeaders'])->group(function (): 
 
     // Protected routes
     Route::middleware(['auth:sanctum'])->group(function (): void {
-
         // Protected payment routes
         Route::middleware('throttle:api')->group(function (): void {
             Route::get('/payments/{payment:uuid}/status', [PaymentController::class, 'status']);

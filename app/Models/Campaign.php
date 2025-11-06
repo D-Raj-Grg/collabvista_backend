@@ -10,19 +10,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * @property int $id
- * @property string $uuid
- * @property int $brand_id
- * @property int $workspace_id
- * @property string $title
- * @property string $description
- * @property string|null $category
- * @property string|null $brief_document
- * @property float|null $budget_min
- * @property float|null $budget_max
+ * @property int                 $id
+ * @property string              $uuid
+ * @property int                 $brand_id
+ * @property int                 $workspace_id
+ * @property string              $title
+ * @property string              $description
+ * @property string|null         $category
+ * @property string|null         $brief_document
+ * @property float|null          $budget_min
+ * @property float|null          $budget_max
  * @property \Carbon\Carbon|null $deadline
- * @property array|null $target_creators
- * @property string $status
+ * @property array|null          $target_creators
+ * @property string              $status
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property \Carbon\Carbon|null $deleted_at
@@ -48,9 +48,9 @@ class Campaign extends Model
     ];
 
     protected $casts = [
-        'budget_min' => 'decimal:2',
-        'budget_max' => 'decimal:2',
-        'deadline' => 'date',
+        'budget_min'      => 'decimal:2',
+        'budget_max'      => 'decimal:2',
+        'deadline'        => 'date',
         'target_creators' => 'array',
     ];
 

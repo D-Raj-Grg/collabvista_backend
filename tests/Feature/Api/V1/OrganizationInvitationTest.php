@@ -45,12 +45,12 @@ class OrganizationInvitationTest extends TestCase
         Sanctum::actingAs($admin);
 
         $invitationData = [
-            'email' => 'new-member@example.com',
-            'role' => 'member',
+            'email'                 => 'new-member@example.com',
+            'role'                  => 'member',
             'workspace_assignments' => [
                 [
                     'workspace_id' => $workspace->uuid,
-                    'role' => WorkspaceRole::VIEWER->value,
+                    'role'         => WorkspaceRole::VIEWER->value,
                 ],
             ],
             'message' => 'Welcome to our team!',
@@ -78,10 +78,10 @@ class OrganizationInvitationTest extends TestCase
             ]);
 
         $this->assertDatabaseHas('invitations', [
-            'email' => 'new-member@example.com',
+            'email'           => 'new-member@example.com',
             'organization_id' => $organization->id,
-            'role' => 'member',
-            'status' => 'pending',
+            'role'            => 'member',
+            'status'          => 'pending',
         ]);
     }
 
@@ -100,8 +100,8 @@ class OrganizationInvitationTest extends TestCase
         // Create test invitations
         Invitation::factory()->count(3)->create([
             'organization_id' => $organization->id,
-            'inviter_id' => $admin->id,
-            'status' => 'pending',
+            'inviter_id'      => $admin->id,
+            'status'          => 'pending',
         ]);
 
         Sanctum::actingAs($admin);
@@ -151,16 +151,16 @@ class OrganizationInvitationTest extends TestCase
         ]);
 
         $invitation = Invitation::factory()->create([
-            'organization_id' => $organization->id,
-            'email' => 'invited@example.com',
-            'role' => OrganizationRole::MEMBER->value,
-            'status' => 'pending',
-            'token' => '550e8400-e29b-41d4-a716-446655440001',
-            'expires_at' => now()->addDays(7),
+            'organization_id'       => $organization->id,
+            'email'                 => 'invited@example.com',
+            'role'                  => OrganizationRole::MEMBER->value,
+            'status'                => 'pending',
+            'token'                 => '550e8400-e29b-41d4-a716-446655440001',
+            'expires_at'            => now()->addDays(7),
             'workspace_assignments' => [
                 [
                     'workspace_id' => $workspace->uuid,
-                    'role' => WorkspaceRole::VIEWER->value,
+                    'role'         => WorkspaceRole::VIEWER->value,
                 ],
             ],
         ]);
@@ -183,7 +183,7 @@ class OrganizationInvitationTest extends TestCase
 
         // Verify invitation was marked as accepted
         $this->assertDatabaseHas('invitations', [
-            'id' => $invitation->id,
+            'id'     => $invitation->id,
             'status' => 'accepted',
         ]);
     }
@@ -193,21 +193,21 @@ class OrganizationInvitationTest extends TestCase
         $plan = Plan::where('slug', 'business-yearly')->first();
         $organization = Organization::factory()->create([
             'plan_id' => $plan->id,
-            'name' => 'Acme Corp',
-            'slug' => 'acme-corp',
+            'name'    => 'Acme Corp',
+            'slug'    => 'acme-corp',
         ]);
 
         $inviter = User::factory()->create(['name' => 'John Doe']);
 
         $invitation = Invitation::factory()->create([
             'organization_id' => $organization->id,
-            'inviter_id' => $inviter->id,
-            'email' => 'invited@example.com',
-            'role' => OrganizationRole::MEMBER->value,
-            'message' => 'Join our team!',
-            'status' => 'pending',
-            'token' => '550e8400-e29b-41d4-a716-446655440000',
-            'expires_at' => now()->addDays(7),
+            'inviter_id'      => $inviter->id,
+            'email'           => 'invited@example.com',
+            'role'            => OrganizationRole::MEMBER->value,
+            'message'         => 'Join our team!',
+            'status'          => 'pending',
+            'token'           => '550e8400-e29b-41d4-a716-446655440000',
+            'expires_at'      => now()->addDays(7),
         ]);
 
         $response = $this->getJson('/api/v1/invitations/550e8400-e29b-41d4-a716-446655440000/preview');
@@ -219,10 +219,10 @@ class OrganizationInvitationTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
+                'data'    => [
                     'invitation' => [
-                        'email' => 'invited@example.com',
-                        'role' => 'member',
+                        'email'   => 'invited@example.com',
+                        'role'    => 'member',
                         'message' => 'Join our team!',
                     ],
                     'organization' => [
@@ -244,7 +244,7 @@ class OrganizationInvitationTest extends TestCase
 
         $response = $this->postJson('/api/v1/invitations', [
             'email' => 'test@example.com',
-            'role' => 'member',
+            'role'  => 'member',
         ]);
         $response->assertStatus(401);
     }
@@ -280,7 +280,7 @@ class OrganizationInvitationTest extends TestCase
         // Test member role without workspace assignments
         $response = $this->postJson('/api/v1/invitations', [
             'email' => 'test@example.com',
-            'role' => 'member',
+            'role'  => 'member',
         ]);
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['workspace_assignments']);
@@ -300,10 +300,10 @@ class OrganizationInvitationTest extends TestCase
 
         $invitation = Invitation::factory()->create([
             'organization_id' => $organization->id,
-            'inviter_id' => $admin->id,
-            'email' => 'test@example.com',
-            'role' => OrganizationRole::ADMIN->value,
-            'status' => 'pending',
+            'inviter_id'      => $admin->id,
+            'email'           => 'test@example.com',
+            'role'            => OrganizationRole::ADMIN->value,
+            'status'          => 'pending',
         ]);
 
         Sanctum::actingAs($admin);
@@ -317,7 +317,7 @@ class OrganizationInvitationTest extends TestCase
             ]);
 
         $this->assertDatabaseHas('invitations', [
-            'id' => $invitation->id,
+            'id'     => $invitation->id,
             'status' => 'cancelled',
         ]);
     }
@@ -334,11 +334,11 @@ class OrganizationInvitationTest extends TestCase
 
         $invitation = Invitation::factory()->create([
             'organization_id' => $organization->id,
-            'inviter_id' => $admin->id,
-            'email' => 'test@example.com',
-            'role' => OrganizationRole::ADMIN->value,
-            'status' => 'accepted',
-            'accepted_at' => now(),
+            'inviter_id'      => $admin->id,
+            'email'           => 'test@example.com',
+            'role'            => OrganizationRole::ADMIN->value,
+            'status'          => 'accepted',
+            'accepted_at'     => now(),
         ]);
 
         Sanctum::actingAs($admin);
@@ -365,11 +365,11 @@ class OrganizationInvitationTest extends TestCase
 
         $invitation = Invitation::factory()->create([
             'organization_id' => $organization->id,
-            'email' => 'test@example.com',
-            'role' => OrganizationRole::MEMBER->value,
-            'status' => 'pending',
-            'token' => '550e8400-e29b-41d4-a716-446655440002',
-            'expires_at' => now()->addDays(7),
+            'email'           => 'test@example.com',
+            'role'            => OrganizationRole::MEMBER->value,
+            'status'          => 'pending',
+            'token'           => '550e8400-e29b-41d4-a716-446655440002',
+            'expires_at'      => now()->addDays(7),
         ]);
 
         Sanctum::actingAs($invitedUser);
@@ -383,7 +383,7 @@ class OrganizationInvitationTest extends TestCase
             ]);
 
         $this->assertDatabaseHas('invitations', [
-            'id' => $invitation->id,
+            'id'     => $invitation->id,
             'status' => 'declined',
         ]);
     }
@@ -400,10 +400,10 @@ class OrganizationInvitationTest extends TestCase
 
         $invitation = Invitation::factory()->create([
             'organization_id' => $organization->id,
-            'inviter_id' => $admin->id,
-            'email' => 'test@example.com',
-            'role' => OrganizationRole::MEMBER->value,
-            'status' => 'pending',
+            'inviter_id'      => $admin->id,
+            'email'           => 'test@example.com',
+            'role'            => OrganizationRole::MEMBER->value,
+            'status'          => 'pending',
         ]);
 
         Sanctum::actingAs($admin);
@@ -430,11 +430,11 @@ class OrganizationInvitationTest extends TestCase
 
         $invitation = Invitation::factory()->create([
             'organization_id' => $organization->id,
-            'email' => 'test@example.com',
-            'role' => OrganizationRole::MEMBER->value,
-            'status' => 'pending',
-            'token' => '550e8400-e29b-41d4-a716-446655440003',
-            'expires_at' => now()->subDays(1), // Expired
+            'email'           => 'test@example.com',
+            'role'            => OrganizationRole::MEMBER->value,
+            'status'          => 'pending',
+            'token'           => '550e8400-e29b-41d4-a716-446655440003',
+            'expires_at'      => now()->subDays(1), // Expired
         ]);
 
         Sanctum::actingAs($user);
@@ -471,12 +471,12 @@ class OrganizationInvitationTest extends TestCase
         Sanctum::actingAs($admin);
 
         $invitationData = [
-            'email' => 'existing@example.com',
-            'role' => 'member',
+            'email'                 => 'existing@example.com',
+            'role'                  => 'member',
             'workspace_assignments' => [
                 [
                     'workspace_id' => $workspace->uuid,
-                    'role' => WorkspaceRole::VIEWER->value,
+                    'role'         => WorkspaceRole::VIEWER->value,
                 ],
             ],
         ];
@@ -507,11 +507,11 @@ class OrganizationInvitationTest extends TestCase
 
         $invitation = Invitation::factory()->create([
             'organization_id' => $organization->id,
-            'email' => 'test@example.com',
-            'role' => OrganizationRole::MEMBER->value,
-            'status' => 'pending',
-            'token' => '550e8400-e29b-41d4-a716-446655440004',
-            'expires_at' => now()->addDays(7),
+            'email'           => 'test@example.com',
+            'role'            => OrganizationRole::MEMBER->value,
+            'status'          => 'pending',
+            'token'           => '550e8400-e29b-41d4-a716-446655440004',
+            'expires_at'      => now()->addDays(7),
         ]);
 
         $response = $this->getJson('/api/v1/invitations/550e8400-e29b-41d4-a716-446655440004/check-status');
@@ -519,10 +519,10 @@ class OrganizationInvitationTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
-                    'valid' => true,
-                    'status' => 'pending',
-                    'email' => 'test@example.com',
+                'data'    => [
+                    'valid'       => true,
+                    'status'      => 'pending',
+                    'email'       => 'test@example.com',
                     'user_exists' => false,
                 ],
             ]);

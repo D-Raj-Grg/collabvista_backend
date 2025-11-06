@@ -22,12 +22,12 @@ class UpdateWorkspaceSettingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'settings' => 'required|array',
-            'settings.cookie_lifetime' => 'nullable|integer|min:1|max:365',
-            'settings.data_retention_days' => 'nullable|integer|min:1',
-            'settings.gdpr_optin' => 'nullable|boolean',
-            'settings.gdpr_text' => 'nullable|string|max:1000',
-            'settings.gdpr_privacy_link' => 'nullable|url|max:500',
+            'settings'                          => 'required|array',
+            'settings.cookie_lifetime'          => 'nullable|integer|min:1|max:365',
+            'settings.data_retention_days'      => 'nullable|integer|min:1',
+            'settings.gdpr_optin'               => 'nullable|boolean',
+            'settings.gdpr_text'                => 'nullable|string|max:1000',
+            'settings.gdpr_privacy_link'        => 'nullable|url|max:500',
             'settings.enable_subdomain_cookies' => 'nullable|boolean',
         ];
     }
@@ -41,7 +41,7 @@ class UpdateWorkspaceSettingRequest extends FormRequest
     {
         return [
             'settings.required' => 'Settings are required.',
-            'settings.array' => 'Settings must be provided as an array.',
+            'settings.array'    => 'Settings must be provided as an array.',
         ];
     }
 }

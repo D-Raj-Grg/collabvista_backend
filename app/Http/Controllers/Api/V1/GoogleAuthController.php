@@ -62,7 +62,7 @@ class GoogleAuthController extends BaseApiController
                 $user = User::where('google_id', $googleUser->getId())->first();
 
                 // If not found by google_id, check by email
-                if (! $user) {
+                if (!$user) {
                     $user = User::where('email', $googleUser->getEmail())->first();
 
                     // If user exists with this email, link Google account
@@ -73,16 +73,16 @@ class GoogleAuthController extends BaseApiController
                             // Safe to link - user has proven ownership of this email
                             $user->update([
                                 'google_id' => $googleUser->getId(),
-                                'avatar' => $googleUser->getAvatar(),
+                                'avatar'    => $googleUser->getAvatar(),
                             ]);
                         } else {
                             // SECURITY FIX: Email not verified - prevent account takeover
                             // Replace password with random string to invalidate any attacker's password
                             // Verify email since Google has verified it
                             $user->update([
-                                'google_id' => $googleUser->getId(),
-                                'avatar' => $googleUser->getAvatar(),
-                                'password' => Hash::make(Str::random(64)), // Invalidate old password
+                                'google_id'         => $googleUser->getId(),
+                                'avatar'            => $googleUser->getAvatar(),
+                                'password'          => Hash::make(Str::random(64)), // Invalidate old password
                                 'email_verified_at' => now(), // Google verified the email
                             ]);
                         }
@@ -90,7 +90,7 @@ class GoogleAuthController extends BaseApiController
                 }
 
                 // If user still doesn't exist, create new user
-                if (! $user) {
+                if (!$user) {
                     // Extract name parts
                     $name = $googleUser->getName() ?? 'User';
                     $nameParts = explode(' ', $name, 2);
@@ -98,13 +98,13 @@ class GoogleAuthController extends BaseApiController
                     $lastName = $nameParts[1] ?? '';
 
                     $user = User::create([
-                        'name' => $name,
-                        'first_name' => $firstName,
-                        'last_name' => $lastName,
-                        'email' => $googleUser->getEmail(),
-                        'google_id' => $googleUser->getId(),
-                        'avatar' => $googleUser->getAvatar(),
-                        'password' => Hash::make(Str::random(64)), // Set random password for security
+                        'name'              => $name,
+                        'first_name'        => $firstName,
+                        'last_name'         => $lastName,
+                        'email'             => $googleUser->getEmail(),
+                        'google_id'         => $googleUser->getId(),
+                        'avatar'            => $googleUser->getAvatar(),
+                        'password'          => Hash::make(Str::random(64)), // Set random password for security
                         'email_verified_at' => now(), // Google emails are pre-verified
                     ]);
 
@@ -124,27 +124,27 @@ class GoogleAuthController extends BaseApiController
                                 $invitationAccepted = true;
                             } catch (\Exception $e) {
                                 \Log::error('Failed to accept invitation during Google OAuth', [
-                                    'user_id' => $user->id,
+                                    'user_id'          => $user->id,
                                     'invitation_token' => $request->invitation_token,
-                                    'error' => $e->getMessage(),
+                                    'error'            => $e->getMessage(),
                                 ]);
                             }
                         }
                     }
 
                     // Only create default organization if user wasn't invited
-                    if (! $invitationAccepted) {
+                    if (!$invitationAccepted) {
                         $defaultPlanId = Plan::whereSlug(config('constants.default_org_plan_slug'))->value('id') ?? null;
 
                         /** @var \App\Models\User $user */
                         $organization = $this->organizationService->create($user, [
-                            'name' => $name."'s Organization",
-                            'workspace_name' => $name."'s Workspace",
-                            'plan_id' => $defaultPlanId,
+                            'name'           => $name . "'s Organization",
+                            'workspace_name' => $name . "'s Workspace",
+                            'plan_id'        => $defaultPlanId,
                         ]);
 
                         $this->workspaceService->create($organization, $user, [
-                            'name' => $name."'s Workspace",
+                            'name' => $name . "'s Workspace",
                         ]);
                     }
                 }
@@ -153,8 +153,8 @@ class GoogleAuthController extends BaseApiController
                 $token = $user->createToken('auth_token')->plainTextToken;
 
                 return [
-                    'access_token' => $token,
-                    'token_type' => 'Bearer',
+                    'access_token'   => $token,
+                    'token_type'     => 'Bearer',
                     'email_verified' => true,
                 ];
             });
@@ -171,15 +171,14 @@ class GoogleAuthController extends BaseApiController
 
             // Redirect to frontend login page with exchange code (NOT the token)
             $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
-            $callbackUrl = $frontendUrl.'/login';
+            $callbackUrl = $frontendUrl . '/login';
 
             $queryParams = http_build_query([
-                'code' => $exchangeCode, // Safe to put in URL
+                'code'     => $exchangeCode, // Safe to put in URL
                 'provider' => 'google', // Optional: to identify OAuth provider
             ]);
 
-            return redirect($callbackUrl.'?'.$queryParams);
-
+            return redirect($callbackUrl . '?' . $queryParams);
         } catch (\Exception $e) {
             \Log::error('Google OAuth error', [
                 'error' => $e->getMessage(),
@@ -188,14 +187,14 @@ class GoogleAuthController extends BaseApiController
 
             // Redirect to frontend login page with error
             $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
-            $callbackUrl = $frontendUrl.'/login';
+            $callbackUrl = $frontendUrl . '/login';
 
             $queryParams = http_build_query([
-                'error' => 'oauth_failed',
+                'error'   => 'oauth_failed',
                 'message' => 'Failed to authenticate with Google. Please try again.',
             ]);
 
-            return redirect($callbackUrl.'?'.$queryParams);
+            return redirect($callbackUrl . '?' . $queryParams);
         }
     }
 
@@ -214,7 +213,7 @@ class GoogleAuthController extends BaseApiController
         // Get token data from cache
         $tokenData = Cache::get($cacheKey);
 
-        if (! $tokenData) {
+        if (!$tokenData) {
             return $this->errorResponse('Invalid or expired exchange code', 400);
         }
 

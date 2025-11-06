@@ -16,10 +16,10 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'timeout' => env('WEBHOOK_TIMEOUT', 60),
+    'timeout'   => env('WEBHOOK_TIMEOUT', 60),
     'max_tries' => env('WEBHOOK_MAX_TRIES', 3),
-    'backoff' => env('WEBHOOK_BACKOFF', 60),
-    'queue' => env('WEBHOOK_QUEUE', 'webhooks'),
+    'backoff'   => env('WEBHOOK_BACKOFF', 60),
+    'queue'     => env('WEBHOOK_QUEUE', 'webhooks'),
 
     /*
     |--------------------------------------------------------------------------
@@ -31,10 +31,10 @@ return [
     */
 
     'urls' => [
-        'user_created' => env('WEBHOOK_USER_CREATED_URL'),
+        'user_created'         => env('WEBHOOK_USER_CREATED_URL'),
         'organization_created' => env('WEBHOOK_ORGANIZATION_CREATED_URL'),
-        'workspace_created' => env('WEBHOOK_WORKSPACE_CREATED_URL'),
-        'waitlist_joined' => env('WEBHOOK_WAITLIST_JOINED_URL'),
+        'workspace_created'    => env('WEBHOOK_WORKSPACE_CREATED_URL'),
+        'waitlist_joined'      => env('WEBHOOK_WAITLIST_JOINED_URL'),
     ],
 
     /*
@@ -43,9 +43,9 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'verify_ssl' => env('WEBHOOK_VERIFY_SSL', true),
+    'verify_ssl'    => env('WEBHOOK_VERIFY_SSL', true),
     'secret_header' => env('WEBHOOK_SECRET_HEADER', 'X-Webhook-Secret'),
-    'secret' => env('WEBHOOK_SECRET'),
+    'secret'        => env('WEBHOOK_SECRET'),
 
     /*
     |--------------------------------------------------------------------------
@@ -54,8 +54,8 @@ return [
     */
 
     'rate_limit' => [
-        'enabled' => env('WEBHOOK_RATE_LIMIT_ENABLED', false),
+        'enabled'      => env('WEBHOOK_RATE_LIMIT_ENABLED', false),
         'max_requests' => env('WEBHOOK_RATE_LIMIT_MAX_REQUESTS', 100),
-        'per_minutes' => env('WEBHOOK_RATE_LIMIT_PER_MINUTES', 60),
+        'per_minutes'  => env('WEBHOOK_RATE_LIMIT_PER_MINUTES', 60),
     ],
 ];

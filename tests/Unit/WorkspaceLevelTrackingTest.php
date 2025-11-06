@@ -6,18 +6,18 @@ use App\Models\PlanFeature;
 use App\Models\User;
 use App\Models\Workspace;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->user = User::factory()->create();
     $this->organization = Organization::factory()->create(['owner_id' => $this->user->id]);
 
     // Create workspaces
     $this->workspace1 = Workspace::factory()->create([
         'organization_id' => $this->organization->id,
-        'name' => 'Workspace 1',
+        'name'            => 'Workspace 1',
     ]);
     $this->workspace2 = Workspace::factory()->create([
         'organization_id' => $this->organization->id,
-        'name' => 'Workspace 2',
+        'name'            => 'Workspace 2',
     ]);
 
     // Create plan
@@ -30,31 +30,31 @@ beforeEach(function () {
     PlanFeature::updateOrCreate(
         ['feature' => 'unique_visitors'],
         [
-            'name' => 'Unique Visitors',
-            'description' => 'Number of unique visitors per year',
-            'type' => 'limit',
-            'period' => 'yearly',
-            'category' => 'tracking',
+            'name'           => 'Unique Visitors',
+            'description'    => 'Number of unique visitors per year',
+            'type'           => 'limit',
+            'period'         => 'yearly',
+            'category'       => 'tracking',
             'tracking_scope' => 'organization',
-            'is_active' => true,
+            'is_active'      => true,
         ]
     );
 
     // Attach plan with limit
     $this->organization->attachPlan($this->plan, [
-        'status' => 'active',
+        'status'     => 'active',
         'started_at' => now()->subDays(5),
     ]);
 
     $this->plan->limits()->create([
-        'feature' => 'unique_visitors',
-        'value' => '10000',
-        'type' => 'limit',
+        'feature'        => 'unique_visitors',
+        'value'          => '10000',
+        'type'           => 'limit',
         'tracking_scope' => 'organization',
     ]);
 });
 
-test('unique visitors tracked per workspace but limit checked at organization level', function () {
+test('unique visitors tracked per workspace but limit checked at organization level', function (): void {
     // Consume 100 visitors in workspace 1
     $this->organization->consumeFeature('unique_visitors', 100, $this->workspace1);
 
@@ -80,7 +80,7 @@ test('unique visitors tracked per workspace but limit checked at organization le
     expect($trackingRecords)->toHaveCount(2); // One per workspace
 });
 
-test('organization limit applies across all workspaces', function () {
+test('organization limit applies across all workspaces', function (): void {
     // Set limit to 250
     $this->plan->limits()->where('feature', 'unique_visitors')->update(['value' => '250']);
 
@@ -97,7 +97,7 @@ test('organization limit applies across all workspaces', function () {
     expect($canConsume50)->toBeTrue(); // 200 + 50 = 250 (exactly at limit)
 });
 
-test('workspace-level analytics available via usage tracking', function () {
+test('workspace-level analytics available via usage tracking', function (): void {
     // Simulate different workspace usage patterns
     $this->organization->consumeFeature('unique_visitors', 500, $this->workspace1);
     $this->organization->consumeFeature('unique_visitors', 1500, $this->workspace2);

@@ -40,11 +40,11 @@ test('process waitlist command processes entries correctly', function (): void {
 
     // Create test entries with valid @bsf.io emails for registration
     $waitlist1 = Waitlist::factory()->create([
-        'email' => 'test1@bsf.io',
+        'email'        => 'test1@bsf.io',
         'converted_at' => null,
     ]);
     $waitlist2 = Waitlist::factory()->create([
-        'email' => 'test2@bsf.io',
+        'email'        => 'test2@bsf.io',
         'converted_at' => null,
     ]);
 

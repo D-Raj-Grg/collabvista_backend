@@ -16,7 +16,7 @@ use Illuminate\Validation\Rule;
 class AdminFeatureController extends BaseApiController
 {
     /**
-     * Get all features
+     * Get all features.
      *
      * List all plan features with filtering and sorting.
      *
@@ -52,7 +52,7 @@ class AdminFeatureController extends BaseApiController
     }
 
     /**
-     * Get feature details
+     * Get feature details.
      *
      * Get detailed information about a specific feature.
      */
@@ -74,26 +74,26 @@ class AdminFeatureController extends BaseApiController
     }
 
     /**
-     * Create new feature
+     * Create new feature.
      *
      * Create a new plan feature that can be assigned to plans.
      */
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'feature' => 'required|string|unique:plan_features,feature|max:255',
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'type' => ['required', Rule::in(['limit', 'boolean'])],
-            'period' => ['required', Rule::in(['lifetime', 'monthly', 'yearly', 'weekly', 'daily'])],
-            'category' => 'required|string|max:255',
+            'feature'        => 'required|string|unique:plan_features,feature|max:255',
+            'name'           => 'required|string|max:255',
+            'description'    => 'nullable|string',
+            'type'           => ['required', Rule::in(['limit', 'boolean'])],
+            'period'         => ['required', Rule::in(['lifetime', 'monthly', 'yearly', 'weekly', 'daily'])],
+            'category'       => 'required|string|max:255',
             'tracking_scope' => ['required', Rule::in(['organization', 'workspace'])],
-            'display_order' => 'nullable|integer',
-            'is_active' => 'boolean',
+            'display_order'  => 'nullable|integer',
+            'is_active'      => 'boolean',
         ]);
 
         $feature = PlanFeature::create(array_merge($validated, [
-            'is_active' => $validated['is_active'] ?? true,
+            'is_active'     => $validated['is_active'] ?? true,
             'display_order' => $validated['display_order'] ?? 999,
         ]));
 
@@ -101,7 +101,7 @@ class AdminFeatureController extends BaseApiController
     }
 
     /**
-     * Update feature
+     * Update feature.
      *
      * Update feature metadata. Changing the feature key is not allowed.
      */
@@ -110,14 +110,14 @@ class AdminFeatureController extends BaseApiController
         $feature = PlanFeature::findOrFail($id);
 
         $validated = $request->validate([
-            'name' => 'sometimes|required|string|max:255',
-            'description' => 'nullable|string',
-            'type' => ['sometimes', 'required', Rule::in(['limit', 'boolean'])],
-            'period' => ['sometimes', 'required', Rule::in(['lifetime', 'monthly', 'yearly', 'weekly', 'daily'])],
-            'category' => 'sometimes|required|string|max:255',
+            'name'           => 'sometimes|required|string|max:255',
+            'description'    => 'nullable|string',
+            'type'           => ['sometimes', 'required', Rule::in(['limit', 'boolean'])],
+            'period'         => ['sometimes', 'required', Rule::in(['lifetime', 'monthly', 'yearly', 'weekly', 'daily'])],
+            'category'       => 'sometimes|required|string|max:255',
             'tracking_scope' => ['sometimes', 'required', Rule::in(['organization', 'workspace'])],
-            'display_order' => 'nullable|integer',
-            'is_active' => 'boolean',
+            'display_order'  => 'nullable|integer',
+            'is_active'      => 'boolean',
         ]);
 
         $feature->update($validated);
@@ -126,7 +126,7 @@ class AdminFeatureController extends BaseApiController
     }
 
     /**
-     * Delete feature
+     * Delete feature.
      *
      * Soft delete a feature. Cannot delete if assigned to any plans.
      */
@@ -150,7 +150,7 @@ class AdminFeatureController extends BaseApiController
     }
 
     /**
-     * Activate feature
+     * Activate feature.
      *
      * Make a feature available for assignment to plans.
      */
@@ -164,7 +164,7 @@ class AdminFeatureController extends BaseApiController
     }
 
     /**
-     * Deactivate feature
+     * Deactivate feature.
      *
      * Hide a feature from admin UI (existing plan assignments unaffected).
      */
@@ -178,15 +178,15 @@ class AdminFeatureController extends BaseApiController
     }
 
     /**
-     * Reorder features
+     * Reorder features.
      *
      * Update display_order for multiple features at once.
      */
     public function reorder(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'features' => 'required|array',
-            'features.*.id' => 'required|integer|exists:plan_features,id',
+            'features'                 => 'required|array',
+            'features.*.id'            => 'required|integer|exists:plan_features,id',
             'features.*.display_order' => 'required|integer|min:0',
         ]);
 

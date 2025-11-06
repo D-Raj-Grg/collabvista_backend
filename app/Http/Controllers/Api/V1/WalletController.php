@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 class WalletController extends Controller
 {
     /**
-     * Get wallet balance
+     * Get wallet balance.
      *
      * Get the authenticated creator's wallet balance and details.
      *
@@ -37,12 +37,12 @@ class WalletController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $wallet,
+            'data'    => $wallet,
         ]);
     }
 
     /**
-     * Get wallet transactions
+     * Get wallet transactions.
      *
      * Get paginated transaction history for the authenticated creator's wallet.
      *
@@ -93,12 +93,12 @@ class WalletController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $transactions,
+            'data'    => $transactions,
         ]);
     }
 
     /**
-     * Get wallet statistics
+     * Get wallet statistics.
      *
      * Get statistics about wallet transactions (total earned, total withdrawn, etc.).
      *
@@ -136,13 +136,13 @@ class WalletController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => [
+            'data'    => [
                 'current_balance' => $wallet->balance,
-                'total_earned' => $totalEarned,
+                'total_earned'    => $totalEarned,
                 'total_withdrawn' => $totalWithdrawn,
-                'total_credits' => $totalCredits,
-                'total_debits' => $totalDebits,
-                'currency' => $wallet->currency,
+                'total_credits'   => $totalCredits,
+                'total_debits'    => $totalDebits,
+                'currency'        => $wallet->currency,
             ],
         ]);
     }

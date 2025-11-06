@@ -5,8 +5,8 @@ namespace App\Traits;
 use Illuminate\Support\Str;
 
 /**
- * @property string $slug
- * @property string $name
+ * @property string   $slug
+ * @property string   $name
  * @property int|null $workspace_id
  * @property int|null $organization_id
  *
@@ -22,7 +22,7 @@ trait HasSlug
     {
         static::creating(function ($model): void {
             /** @var \Illuminate\Database\Eloquent\Model&\App\Traits\HasSlug $model */
-            if (empty($model->slug) && ! empty($model->name)) {
+            if (empty($model->slug) && !empty($model->name)) {
                 $model->slug = $model->generateUniqueSlug($model->name);
             }
         });
@@ -30,7 +30,7 @@ trait HasSlug
         static::updating(function ($model): void {
             /** @var \Illuminate\Database\Eloquent\Model&\App\Traits\HasSlug $model */
             // Regenerate slug if name changed and slug is auto-generated
-            if ($model->isDirty('name') && ! $model->isDirty('slug')) {
+            if ($model->isDirty('name') && !$model->isDirty('slug')) {
                 $model->slug = $model->generateUniqueSlug($model->name);
             }
         });

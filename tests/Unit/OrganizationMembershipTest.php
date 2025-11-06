@@ -13,8 +13,8 @@ beforeEach(function (): void {
 test('organization creation adds user to organization_users table', function (): void {
     // Create an organization
     $organization = $this->organizationService->create($this->user, [
-        'name' => 'Test Organization',
-        'slug' => 'test-org',
+        'name'        => 'Test Organization',
+        'slug'        => 'test-org',
         'description' => 'Test organization',
     ]);
 
@@ -29,8 +29,8 @@ test('organization creation adds user to organization_users table', function ():
 test('user can access organization after creation', function (): void {
     // Create an organization
     $organization = $this->organizationService->create($this->user, [
-        'name' => 'Test Organization',
-        'slug' => 'test-org',
+        'name'        => 'Test Organization',
+        'slug'        => 'test-org',
         'description' => 'Test organization',
     ]);
 
@@ -47,8 +47,8 @@ test('user can access organization after creation', function (): void {
 test('user has correct permissions after organization creation', function (): void {
     // Create an organization
     $organization = $this->organizationService->create($this->user, [
-        'name' => 'Test Organization',
-        'slug' => 'test-org',
+        'name'        => 'Test Organization',
+        'slug'        => 'test-org',
         'description' => 'Test organization',
     ]);
 

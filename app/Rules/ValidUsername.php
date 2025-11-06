@@ -17,7 +17,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 class ValidUsername implements ValidationRule
 {
     /**
-     * List of reserved usernames that cannot be used
+     * List of reserved usernames that cannot be used.
      */
     private const RESERVED_USERNAMES = [
         'admin',
@@ -105,13 +105,14 @@ class ValidUsername implements ValidationRule
     /**
      * Run the validation rule.
      *
-     * @param  \Closure(string, ?string=): \Illuminate\Translation\PotentiallyTranslatedString  $fail
+     * @param \Closure(string, ?string=): \Illuminate\Translation\PotentiallyTranslatedString $fail
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         // Ensure value is a string
         if (!is_string($value)) {
             $fail('The :attribute must be a string.');
+
             return;
         }
 
@@ -124,35 +125,41 @@ class ValidUsername implements ValidationRule
         // Check length (3-30 characters)
         if (strlen($username) < 3) {
             $fail('The :attribute must be at least 3 characters.');
+
             return;
         }
 
         if (strlen($username) > 30) {
             $fail('The :attribute must not exceed 30 characters.');
+
             return;
         }
 
         // Check format: alphanumeric and underscores only
         if (!preg_match('/^[a-z0-9_]+$/', $username)) {
             $fail('The :attribute may only contain letters, numbers, and underscores.');
+
             return;
         }
 
         // Check if starts or ends with underscore (optional stricter rule)
         if (str_starts_with($username, '_') || str_ends_with($username, '_')) {
             $fail('The :attribute cannot start or end with an underscore.');
+
             return;
         }
 
         // Check if contains consecutive underscores
         if (str_contains($username, '__')) {
             $fail('The :attribute cannot contain consecutive underscores.');
+
             return;
         }
 
         // Check against reserved list
         if (in_array($username, self::RESERVED_USERNAMES, true)) {
             $fail('The :attribute is reserved and cannot be used.');
+
             return;
         }
 
@@ -166,6 +173,7 @@ class ValidUsername implements ValidationRule
 
         if ($query->exists()) {
             $fail('The :attribute is already taken.');
+
             return;
         }
     }

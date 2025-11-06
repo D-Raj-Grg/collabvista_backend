@@ -20,10 +20,10 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
-        Invitation::class => InvitationPolicy::class,
+        Invitation::class   => InvitationPolicy::class,
         Organization::class => OrganizationPolicy::class,
-        User::class => UserPolicy::class,
-        Workspace::class => WorkspacePolicy::class,
+        User::class         => UserPolicy::class,
+        Workspace::class    => WorkspacePolicy::class,
     ];
 
     /**

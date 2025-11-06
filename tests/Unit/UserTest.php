@@ -13,7 +13,7 @@ beforeEach(function (): void {
     ]);
     $this->user = User::factory()->create([
         'current_organization_id' => $this->organization->id,
-        'current_workspace_id' => $this->workspace->id,
+        'current_workspace_id'    => $this->workspace->id,
     ]);
 });
 
@@ -23,13 +23,13 @@ test('get workspace permissions returns all permissions for organization owner',
     $permissions = $this->user->getWorkspacePermissions($this->workspace);
 
     $expectedPermissions = [
-        'can_invite_users' => true,
-        'can_remove_users' => true,
+        'can_invite_users'      => true,
+        'can_remove_users'      => true,
         'can_change_user_roles' => true,
-        'can_manage_settings' => true,
-        'can_delete_workspace' => true,
-        'can_update_workspace' => true,
-        'can_view_audit_logs' => true,
+        'can_manage_settings'   => true,
+        'can_delete_workspace'  => true,
+        'can_update_workspace'  => true,
+        'can_view_audit_logs'   => true,
     ];
 
     expect($permissions)->toBe($expectedPermissions);
@@ -37,7 +37,7 @@ test('get workspace permissions returns all permissions for organization owner',
 
 test('get workspace permissions returns role based permissions for workspace members', function (): void {
     $this->workspace->users()->attach($this->user->id, [
-        'role' => WorkspaceRole::MANAGER->value,
+        'role'      => WorkspaceRole::MANAGER->value,
         'joined_at' => now(),
     ]);
 
@@ -55,7 +55,7 @@ test('get workspace permissions returns role based permissions for workspace mem
 
 test('get workspace permissions returns member permissions', function (): void {
     $this->workspace->users()->attach($this->user->id, [
-        'role' => WorkspaceRole::EDITOR->value,
+        'role'      => WorkspaceRole::EDITOR->value,
         'joined_at' => now(),
     ]);
 
@@ -75,13 +75,13 @@ test('get workspace permissions returns false permissions for non members', func
     $permissions = $this->user->getWorkspacePermissions($this->workspace);
 
     $expectedPermissions = [
-        'can_invite_users' => false,
-        'can_remove_users' => false,
+        'can_invite_users'      => false,
+        'can_remove_users'      => false,
         'can_change_user_roles' => false,
-        'can_manage_settings' => false,
-        'can_delete_workspace' => false,
-        'can_update_workspace' => false,
-        'can_view_audit_logs' => false,
+        'can_manage_settings'   => false,
+        'can_delete_workspace'  => false,
+        'can_update_workspace'  => false,
+        'can_view_audit_logs'   => false,
     ];
 
     expect($permissions)->toBe($expectedPermissions);
@@ -93,14 +93,14 @@ test('get organization permissions returns all permissions for organization owne
     $permissions = $this->user->getOrganizationPermissions($this->organization);
 
     $expectedPermissions = [
-        'can_create_workspaces' => true,
-        'can_edit_any_workspace' => true,
+        'can_create_workspaces'    => true,
+        'can_edit_any_workspace'   => true,
         'can_delete_any_workspace' => true,
-        'can_manage_organization' => true,
-        'can_manage_billing' => true,
-        'can_transfer_ownership' => true,
-        'can_view_all_workspaces' => true,
-        'can_create_organization' => true,
+        'can_manage_organization'  => true,
+        'can_manage_billing'       => true,
+        'can_transfer_ownership'   => true,
+        'can_view_all_workspaces'  => true,
+        'can_create_organization'  => true,
     ];
 
     expect($permissions)->toBe($expectedPermissions);
@@ -113,14 +113,14 @@ test('get organization permissions returns false permissions for non owners', fu
     $permissions = $this->user->getOrganizationPermissions($this->organization);
 
     $expectedPermissions = [
-        'can_create_workspaces' => false,
-        'can_edit_any_workspace' => false,
+        'can_create_workspaces'    => false,
+        'can_edit_any_workspace'   => false,
         'can_delete_any_workspace' => false,
-        'can_manage_organization' => false,
-        'can_manage_billing' => false,
-        'can_transfer_ownership' => false,
-        'can_view_all_workspaces' => false,
-        'can_create_organization' => true,
+        'can_manage_organization'  => false,
+        'can_manage_billing'       => false,
+        'can_transfer_ownership'   => false,
+        'can_view_all_workspaces'  => false,
+        'can_create_organization'  => true,
     ];
 
     expect($permissions)->toBe($expectedPermissions);
@@ -154,14 +154,14 @@ test('get organization owner permissions method', function (): void {
     $permissions = $this->user->getOrganizationPermissions($this->organization);
 
     $expectedPermissions = [
-        'can_create_workspaces' => true,
-        'can_edit_any_workspace' => true,
+        'can_create_workspaces'    => true,
+        'can_edit_any_workspace'   => true,
         'can_delete_any_workspace' => true,
-        'can_manage_organization' => true,
-        'can_manage_billing' => true,
-        'can_transfer_ownership' => true,
-        'can_view_all_workspaces' => true,
-        'can_create_organization' => true,
+        'can_manage_organization'  => true,
+        'can_manage_billing'       => true,
+        'can_transfer_ownership'   => true,
+        'can_view_all_workspaces'  => true,
+        'can_create_organization'  => true,
     ];
 
     expect($permissions)->toBe($expectedPermissions);
@@ -172,7 +172,7 @@ test('workspace permissions consistent structure', function (): void {
 
     $this->organization->addUser($this->user, OrganizationRole::MEMBER);
     $this->workspace->users()->attach($this->user->id, [
-        'role' => WorkspaceRole::EDITOR->value,
+        'role'      => WorkspaceRole::EDITOR->value,
         'joined_at' => now(),
     ]);
     $permissions2 = $this->user->getWorkspacePermissions($this->workspace);

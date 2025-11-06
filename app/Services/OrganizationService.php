@@ -16,17 +16,17 @@ class OrganizationService
      * Create a new organization with default workspace.
      */
     /**
-     * @param  array<string, mixed>  $data
+     * @param array<string, mixed> $data
      */
     public function create(User $user, array $data): Organization
     {
         return DB::transaction(function () use ($user, $data) {
             $organization = Organization::create([
-                'name' => $data['name'],
-                'slug' => $data['slug'] ?? null, // Model will auto-generate if not provided
+                'name'        => $data['name'],
+                'slug'        => $data['slug'] ?? null, // Model will auto-generate if not provided
                 'description' => $data['description'] ?? null,
-                'owner_id' => $user->id,
-                'settings' => $data['settings'] ?? [],
+                'owner_id'    => $user->id,
+                'settings'    => $data['settings'] ?? [],
             ]);
 
             // Attach plan: use provided plan_id, or fall back to free plan
@@ -47,11 +47,11 @@ class OrganizationService
             }
 
             // If no plan was attached (either not provided or failed), attach free plan as fallback
-            if (! $planAttached && $organization->plans()->count() === 0) {
+            if (!$planAttached && $organization->plans()->count() === 0) {
                 $trialDays = config('constants.free_plan_trial_days', 7);
                 $organization->attachPlan('free', [
                     'trial_start' => now(),
-                    'trial_end' => now()->addDays($trialDays),
+                    'trial_end'   => now()->addDays($trialDays),
                 ]);
             }
 
@@ -66,15 +66,15 @@ class OrganizationService
      * Update an organization.
      */
     /**
-     * @param  array<string, mixed>  $data
+     * @param array<string, mixed> $data
      */
     public function update(Organization $organization, array $data): Organization
     {
         $organization->update([
-            'name' => $data['name'] ?? $organization->name,
-            'slug' => $data['slug'] ?? $organization->slug,
+            'name'        => $data['name'] ?? $organization->name,
+            'slug'        => $data['slug'] ?? $organization->slug,
             'description' => $data['description'] ?? $organization->description,
-            'settings' => array_merge($organization->settings, $data['settings'] ?? []),
+            'settings'    => array_merge($organization->settings, $data['settings'] ?? []),
         ]);
 
         return $organization->fresh();
@@ -133,18 +133,18 @@ class OrganizationService
     {
         $currentPlan = $organization->getCurrentPlan();
 
-        if (! $currentPlan) {
+        if (!$currentPlan) {
             return [
                 'workspaces' => 1,
-                'members' => 1,
-                'features' => [],
+                'members'    => 1,
+                'features'   => [],
             ];
         }
 
         return [
             'workspaces' => $organization->getLimit('workspaces') ?? 1,
-            'members' => $organization->getLimit('team_members') ?? 1,
-            'features' => [],
+            'members'    => $organization->getLimit('team_members') ?? 1,
+            'features'   => [],
         ];
     }
 
@@ -170,7 +170,7 @@ class OrganizationService
     {
         // Get current owner
         $currentOwner = $organization->owner;
-        if (! $currentOwner) {
+        if (!$currentOwner) {
             throw OrganizationException::noCurrentOwner();
         }
 
@@ -185,7 +185,7 @@ class OrganizationService
      */
     public function updatePlan(Organization $organization, Plan $plan): bool
     {
-        DB::transaction(function () use ($organization, $plan) {
+        DB::transaction(function () use ($organization, $plan): void {
             // Cancel all current active plans
             $activePlans = $organization->plans()
                 ->wherePivot('status', 'active')
@@ -194,7 +194,7 @@ class OrganizationService
 
             foreach ($activePlans as $activePlan) {
                 $organization->plans()->updateExistingPivot($activePlan->id, [
-                    'status' => 'cancelled',
+                    'status'  => 'cancelled',
                     'ends_at' => now(),
                 ]);
             }
@@ -225,14 +225,14 @@ class OrganizationService
             $totalConnections = 0; // Connections not implemented yet
 
             return [
-                'uuid' => $workspace->uuid,
-                'name' => $workspace->name,
-                'slug' => $workspace->slug,
-                'description' => $workspace->description,
-                'total_members' => $totalMembers,
+                'uuid'              => $workspace->uuid,
+                'name'              => $workspace->name,
+                'slug'              => $workspace->slug,
+                'description'       => $workspace->description,
+                'total_members'     => $totalMembers,
                 'total_connections' => $totalConnections,
-                'created_at' => $workspace->created_at,
-                'updated_at' => $workspace->updated_at,
+                'created_at'        => $workspace->created_at,
+                'updated_at'        => $workspace->updated_at,
             ];
         });
 
@@ -242,20 +242,20 @@ class OrganizationService
 
         return [
             'organization' => [
-                'uuid' => $organization->uuid,
-                'name' => $organization->name,
-                'slug' => $organization->slug,
-                'description' => $organization->description,
-                'currency' => $organization->currency,
-                'market' => $organization->market,
-                'total_workspaces' => $workspaces->count(),
-                'total_members' => $totalMembers,
+                'uuid'              => $organization->uuid,
+                'name'              => $organization->name,
+                'slug'              => $organization->slug,
+                'description'       => $organization->description,
+                'currency'          => $organization->currency,
+                'market'            => $organization->market,
+                'total_workspaces'  => $workspaces->count(),
+                'total_members'     => $totalMembers,
                 'total_connections' => $totalConnections,
-                'created_at' => $organization->created_at,
-                'updated_at' => $organization->updated_at,
+                'created_at'        => $organization->created_at,
+                'updated_at'        => $organization->updated_at,
             ],
             'workspaces' => $workspaceData,
-            'plan' => $organization->getCurrentPlan() ? (function () use ($organization) {
+            'plan'       => $organization->getCurrentPlan() ? (function () use ($organization) {
                 $plan = $organization->getCurrentPlan();
                 $plan->load('limits');
 
@@ -272,26 +272,26 @@ class OrganizationService
                 }
 
                 return [
-                    'uuid' => $plan->uuid,
-                    'name' => $plan->name,
-                    'slug' => $plan->slug,
-                    'features' => (object) $features,
-                    'limits' => (object) $limits,
-                    'price' => (string) $plan->price,
+                    'uuid'            => $plan->uuid,
+                    'name'            => $plan->name,
+                    'slug'            => $plan->slug,
+                    'features'        => (object) $features,
+                    'limits'          => (object) $limits,
+                    'price'           => (string) $plan->price,
                     'formatted_price' => $plan->formatted_price,
                 ];
             })() : null,
             'all_plans' => $organization->activePlans->map(function ($plan) {
-                /** @var \App\Models\Plan $plan */
+                /* @var \App\Models\Plan $plan */
                 return [
-                    'uuid' => $plan->uuid,
-                    'name' => $plan->name,
-                    'slug' => $plan->slug,
-                    'price' => $plan->price,
+                    'uuid'            => $plan->uuid,
+                    'name'            => $plan->name,
+                    'slug'            => $plan->slug,
+                    'price'           => $plan->price,
                     'formatted_price' => $plan->formatted_price,
-                    'purchased_at' => $plan->pivot->created_at ?? null,
-                    'started_at' => $plan->pivot->started_at ?? null,
-                    'status' => $plan->pivot->status ?? 'active',
+                    'purchased_at'    => $plan->pivot->created_at ?? null,
+                    'started_at'      => $plan->pivot->started_at ?? null,
+                    'status'          => $plan->pivot->status ?? 'active',
                 ];
             })->values(),
         ];
@@ -320,9 +320,9 @@ class OrganizationService
                     // For org admins/owners, they have access to ALL workspaces
                     $workspaceAccess = $organization->workspaces->map(function ($workspace) {
                         return [
-                            'uuid' => $workspace->uuid,
-                            'name' => $workspace->name,
-                            'role' => 'MANAGER', // Org admins/owners get manager role
+                            'uuid'        => $workspace->uuid,
+                            'name'        => $workspace->name,
+                            'role'        => 'MANAGER', // Org admins/owners get manager role
                             'access_type' => 'organization_admin',
                         ];
                     })->toArray();
@@ -337,9 +337,9 @@ class OrganizationService
                             $workspacePivot = $workspace->pivot;
 
                             return [
-                                'uuid' => $workspace->uuid,
-                                'name' => $workspace->name,
-                                'role' => $workspacePivot->role,
+                                'uuid'        => $workspace->uuid,
+                                'name'        => $workspace->name,
+                                'role'        => $workspacePivot->role,
                                 'access_type' => 'direct_member',
                             ];
                         })->toArray();
@@ -347,18 +347,18 @@ class OrganizationService
 
                 // Return array instead of setting dynamic properties
                 return [
-                    'user' => $user,
+                    'user'              => $user,
                     'organization_role' => $orgRole,
-                    'joined_at' => $pivot->joined_at,
-                    'is_owner' => $orgRole === OrganizationRole::OWNER->value,
-                    'workspace_access' => $workspaceAccess,
+                    'joined_at'         => $pivot->joined_at,
+                    'is_owner'          => $orgRole === OrganizationRole::OWNER->value,
+                    'workspace_access'  => $workspaceAccess,
                 ];
             })
             ->sortBy(function ($memberData) {
                 // Sort by role hierarchy: Owner first, then Admin, then Member
                 $roleOrder = [
-                    OrganizationRole::OWNER->value => 1,
-                    OrganizationRole::ADMIN->value => 2,
+                    OrganizationRole::OWNER->value  => 1,
+                    OrganizationRole::ADMIN->value  => 2,
                     OrganizationRole::MEMBER->value => 3,
                 ];
 
@@ -383,7 +383,7 @@ class OrganizationService
         }
 
         // Check if user is actually a member
-        if (! $organization->users()->where('user_id', $user->id)->exists()) {
+        if (!$organization->users()->where('user_id', $user->id)->exists()) {
             throw OrganizationException::userNotMember();
         }
 
@@ -391,7 +391,7 @@ class OrganizationService
         $organization->users()->detach($user->id);
 
         // Also remove from all workspaces in this organization
-        $organization->workspaces->each(function ($workspace) use ($user) {
+        $organization->workspaces->each(function ($workspace) use ($user): void {
             $workspace->users()->detach($user->id);
         });
 
@@ -399,7 +399,7 @@ class OrganizationService
         if ($user->current_organization_id === $organization->id) {
             $user->update([
                 'current_organization_id' => null,
-                'current_workspace_id' => null,
+                'current_workspace_id'    => null,
             ]);
         }
     }
@@ -407,7 +407,7 @@ class OrganizationService
     /**
      * Change a member's role in the organization and update workspace assignments.
      *
-     * @param  array<array{workspace_id: string, role: string}>  $workspaceAssignments
+     * @param array<array{workspace_id: string, role: string}> $workspaceAssignments
      */
     public function changeMemberRole(Organization $organization, User $user, OrganizationRole $newRole, User $actingUser, array $workspaceAssignments = []): void
     {
@@ -423,7 +423,7 @@ class OrganizationService
 
         // Check if user is actually a member
         $currentMembership = $organization->users()->where('user_id', $user->id)->first();
-        if (! $currentMembership) {
+        if (!$currentMembership) {
             throw OrganizationException::userNotMember();
         }
 
@@ -438,10 +438,10 @@ class OrganizationService
         ]);
 
         // Handle workspace assignments for MEMBER role
-        if ($newRole === OrganizationRole::MEMBER && ! empty($workspaceAssignments)) {
-            DB::transaction(function () use ($organization, $user, $workspaceAssignments) {
+        if ($newRole === OrganizationRole::MEMBER && !empty($workspaceAssignments)) {
+            DB::transaction(function () use ($organization, $user, $workspaceAssignments): void {
                 // Remove user from all workspaces first, then add to specified ones
-                $organization->workspaces->each(function ($workspace) use ($user) {
+                $organization->workspaces->each(function ($workspace) use ($user): void {
                     $workspace->users()->detach($user->id);
                 });
 
@@ -452,12 +452,12 @@ class OrganizationService
                         ->first();
 
                     // Validate workspace exists and role is valid
-                    if (! $workspace) {
+                    if (!$workspace) {
                         continue; // Skip non-existent workspaces
                     }
 
                     $workspaceRole = \App\Enums\WorkspaceRole::tryFrom($assignment['role']);
-                    if (! $workspaceRole) {
+                    if (!$workspaceRole) {
                         continue; // Skip invalid roles
                     }
 
@@ -491,7 +491,7 @@ class OrganizationService
     public function getMembersWithInvitations(Organization $organization): array
     {
         return [
-            'current_members' => $this->getMembers($organization),
+            'current_members'     => $this->getMembers($organization),
             'pending_invitations' => $this->getPendingInvitations($organization),
         ];
     }

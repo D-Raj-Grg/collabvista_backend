@@ -14,7 +14,8 @@ class UserSessionController extends BaseApiController
 {
     public function __construct(
         private readonly UserSessionService $userSessionService
-    ) {}
+    ) {
+    }
 
     /**
      * Set user's current organization.
@@ -28,7 +29,7 @@ class UserSessionController extends BaseApiController
             // Find organization by UUID
             $organization = Organization::where('uuid', $uuid)->first();
 
-            if (! $organization) {
+            if (!$organization) {
                 return $this->notFoundResponse('Organization not found');
             }
 
@@ -57,7 +58,7 @@ class UserSessionController extends BaseApiController
             // Find workspace by UUID
             $workspace = Workspace::where('uuid', $uuid)->first();
 
-            if (! $workspace) {
+            if (!$workspace) {
                 return $this->notFoundResponse('Workspace not found');
             }
 

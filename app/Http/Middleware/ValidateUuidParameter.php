@@ -12,7 +12,7 @@ class ValidateUuidParameter
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response) $next
      */
     public function handle(Request $request, Closure $next, string ...$parameters): Response
     {
@@ -22,11 +22,11 @@ class ValidateUuidParameter
         foreach ($parametersToCheck as $parameter) {
             $value = $request->route($parameter);
 
-            if ($value && ! Str::isUuid($value)) {
+            if ($value && !Str::isUuid($value)) {
                 return response()->json([
-                    'success' => false,
-                    'message' => 'Invalid UUID format',
-                    'error' => "The {$parameter} parameter must be a valid UUID",
+                    'success'    => false,
+                    'message'    => 'Invalid UUID format',
+                    'error'      => "The {$parameter} parameter must be a valid UUID",
                     'error_code' => 'INVALID_UUID_FORMAT',
                 ], 400);
             }

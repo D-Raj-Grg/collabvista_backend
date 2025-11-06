@@ -42,8 +42,8 @@ return [
 
     'hierarchy' => [
         WorkspaceRole::MANAGER->value => 3,
-        WorkspaceRole::EDITOR->value => 2,
-        WorkspaceRole::VIEWER->value => 1,
+        WorkspaceRole::EDITOR->value  => 2,
+        WorkspaceRole::VIEWER->value  => 1,
     ],
 
     /*

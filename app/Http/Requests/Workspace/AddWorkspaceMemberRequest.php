@@ -24,7 +24,7 @@ class AddWorkspaceMemberRequest extends FormRequest
     {
         return [
             'user_id' => 'required|exists:users,id',
-            'role' => 'required|in:'.implode(',', WorkspaceRole::values()),
+            'role'    => 'required|in:' . implode(',', WorkspaceRole::values()),
         ];
     }
 
@@ -37,9 +37,9 @@ class AddWorkspaceMemberRequest extends FormRequest
     {
         return [
             'user_id.required' => 'User ID is required.',
-            'user_id.exists' => 'The specified user does not exist.',
-            'role.required' => 'Role is required.',
-            'role.in' => 'Role must be one of: '.implode(', ', WorkspaceRole::values()).'.',
+            'user_id.exists'   => 'The specified user does not exist.',
+            'role.required'    => 'Role is required.',
+            'role.in'          => 'Role must be one of: ' . implode(', ', WorkspaceRole::values()) . '.',
         ];
     }
 }

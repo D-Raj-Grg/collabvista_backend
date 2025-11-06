@@ -26,11 +26,11 @@ class OrganizationFactory extends Factory
         $name = "Test Company {$counter}";
 
         return [
-            'name' => $name,
-            'slug' => str($name)->slug(),
+            'name'        => $name,
+            'slug'        => str($name)->slug(),
             'description' => 'Test organization description',
-            'owner_id' => User::factory(),
-            'settings' => [],
+            'owner_id'    => User::factory(),
+            'settings'    => [],
         ];
     }
 
@@ -41,9 +41,9 @@ class OrganizationFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'owner_id' => $user->id,
-        ])->afterCreating(function (Organization $organization) use ($user) {
+        ])->afterCreating(function (Organization $organization) use ($user): void {
             // Ensure owner is added to organization_users table
-            if (! $organization->hasUser($user)) {
+            if (!$organization->hasUser($user)) {
                 $organization->addUser($user, OrganizationRole::OWNER);
             }
         });
@@ -55,7 +55,7 @@ class OrganizationFactory extends Factory
      */
     public function withPlan(Plan $plan): static
     {
-        return $this->afterCreating(function (Organization $organization) use ($plan) {
+        return $this->afterCreating(function (Organization $organization) use ($plan): void {
             $organization->attachPlan($plan);
         });
     }
@@ -69,7 +69,7 @@ class OrganizationFactory extends Factory
             $planId = $state['plan_id'];
             unset($state['plan_id']);
 
-            return parent::state($state)->afterCreating(function (Organization $organization) use ($planId) {
+            return parent::state($state)->afterCreating(function (Organization $organization) use ($planId): void {
                 $plan = Plan::find($planId);
                 if ($plan) {
                     $organization->attachPlan($plan);
@@ -96,7 +96,7 @@ class OrganizationFactory extends Factory
 
         // Add owner to organization_users table (critical for new membership system)
         $owner = $organization->owner;
-        if ($owner && ! $organization->hasUser($owner)) {
+        if ($owner && !$organization->hasUser($owner)) {
             $organization->addUser($owner, OrganizationRole::OWNER);
         }
 

@@ -18,13 +18,13 @@ enum CollaborationStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::PENDING => 'Pending',
-            self::ACCEPTED => 'Accepted',
+            self::PENDING     => 'Pending',
+            self::ACCEPTED    => 'Accepted',
             self::IN_PROGRESS => 'In Progress',
-            self::DELIVERED => 'Delivered',
-            self::COMPLETED => 'Completed',
-            self::CANCELLED => 'Cancelled',
-            self::DISPUTED => 'Disputed',
+            self::DELIVERED   => 'Delivered',
+            self::COMPLETED   => 'Completed',
+            self::CANCELLED   => 'Cancelled',
+            self::DISPUTED    => 'Disputed',
         };
     }
 
@@ -34,13 +34,13 @@ enum CollaborationStatus: string
     public function badgeColor(): string
     {
         return match ($this) {
-            self::PENDING => 'yellow',
-            self::ACCEPTED => 'blue',
+            self::PENDING     => 'yellow',
+            self::ACCEPTED    => 'blue',
             self::IN_PROGRESS => 'indigo',
-            self::DELIVERED => 'purple',
-            self::COMPLETED => 'green',
-            self::CANCELLED => 'gray',
-            self::DISPUTED => 'red',
+            self::DELIVERED   => 'purple',
+            self::COMPLETED   => 'green',
+            self::CANCELLED   => 'gray',
+            self::DISPUTED    => 'red',
         };
     }
 

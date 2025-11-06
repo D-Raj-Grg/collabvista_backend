@@ -22,7 +22,7 @@ trait HasPricingPlan
             // Check for organization override first
             $override = $this->overrides()
                 ->where('feature', $feature)
-                ->where(function ($q) {
+                ->where(function ($q): void {
                     $q->whereNull('expires_at')
                         ->orWhere('expires_at', '>', now());
                 })
@@ -81,7 +81,7 @@ trait HasPricingPlan
             // Check for organization override first
             $override = $this->overrides()
                 ->where('feature', $feature)
-                ->where(function ($q) {
+                ->where(function ($q): void {
                     $q->whereNull('expires_at')
                         ->orWhere('expires_at', '>', now());
                 })
@@ -139,7 +139,7 @@ trait HasPricingPlan
      * Aggregate limits based on feature type.
      * Based on PlanFeatureSeeder as source of truth.
      *
-     * @param  array<int>  $limits
+     * @param array<int> $limits
      */
     private function aggregateLimits(string $feature, array $limits): int
     {
@@ -184,7 +184,7 @@ trait HasPricingPlan
         /** @var OrganizationFeatureOverride|null $override */
         $override = $this->overrides()
             ->where('feature', $feature)
-            ->where(function ($q) {
+            ->where(function ($q): void {
                 $q->whereNull('expires_at')
                     ->orWhere('expires_at', '>', now());
             })
@@ -197,7 +197,7 @@ trait HasPricingPlan
 
             return $featureConfig ? [
                 'value' => $override->value,
-                'type' => $featureConfig->type,
+                'type'  => $featureConfig->type,
             ] : null;
         }
 
@@ -211,7 +211,7 @@ trait HasPricingPlan
             if ($limit) {
                 return [
                     'value' => $limit->value,
-                    'type' => $limit->type,
+                    'type'  => $limit->type,
                 ];
             }
         }
@@ -226,7 +226,7 @@ trait HasPricingPlan
     {
         $limitRecord = $this->getFeatureLimit($feature);
 
-        if (! $limitRecord) {
+        if (!$limitRecord) {
             return false;
         }
 
@@ -293,7 +293,7 @@ trait HasPricingPlan
             }
 
             $featureConfig = PlanFeature::where('feature', $feature)->first();
-            if (! $featureConfig) {
+            if (!$featureConfig) {
                 return 0;
             }
 
@@ -319,12 +319,12 @@ trait HasPricingPlan
     public function consumeFeature(string $feature, int $amount = 1, ?Workspace $workspace = null): bool
     {
         // Check if can consume
-        if (! $this->canUse($feature, $amount, $workspace)) {
+        if (!$this->canUse($feature, $amount, $workspace)) {
             return false;
         }
 
         $featureConfig = PlanFeature::where('feature', $feature)->first();
-        if (! $featureConfig) {
+        if (!$featureConfig) {
             return false;
         }
 
@@ -340,29 +340,29 @@ trait HasPricingPlan
                     ->where('period_ends_at', '>', now())
                     ->first();
 
-                if (! $tracking) {
+                if (!$tracking) {
                     // Create new tracking record
                     $tracking = $this->usageTracking()->create([
-                        'feature' => $feature,
-                        'workspace_id' => $workspace?->id,
-                        'period_type' => $featureConfig->period,
+                        'feature'          => $feature,
+                        'workspace_id'     => $workspace?->id,
+                        'period_type'      => $featureConfig->period,
                         'period_starts_at' => $this->getPeriodStart($featureConfig->period),
-                        'period_ends_at' => $this->getPeriodEnd($featureConfig->period),
-                        'current_usage' => 0,
+                        'period_ends_at'   => $this->getPeriodEnd($featureConfig->period),
+                        'current_usage'    => 0,
                     ]);
                 }
             } else {
                 // For lifetime, use firstOrCreate as before
                 $tracking = $this->usageTracking()->firstOrCreate(
                     [
-                        'feature' => $feature,
+                        'feature'      => $feature,
                         'workspace_id' => $workspace?->id,
-                        'period_type' => 'lifetime',
+                        'period_type'  => 'lifetime',
                     ],
                     [
-                        'current_usage' => 0,
+                        'current_usage'    => 0,
                         'period_starts_at' => null,
-                        'period_ends_at' => null,
+                        'period_ends_at'   => null,
                     ]
                 );
             }
@@ -388,7 +388,7 @@ trait HasPricingPlan
     public function unconsumeFeature(string $feature, int $amount = 1, ?Workspace $workspace = null): void
     {
         $featureConfig = PlanFeature::where('feature', $feature)->first();
-        if (! $featureConfig) {
+        if (!$featureConfig) {
             return;
         }
 
@@ -481,12 +481,12 @@ trait HasPricingPlan
     private function getPeriodStart(string $period): ?\Illuminate\Support\Carbon
     {
         return match ($period) {
-            'daily' => now()->startOfDay(),
-            'weekly' => now()->startOfWeek(),
-            'monthly' => now()->startOfMonth(),
-            'yearly' => $this->getYearlyAnchorDate(),
+            'daily'    => now()->startOfDay(),
+            'weekly'   => now()->startOfWeek(),
+            'monthly'  => now()->startOfMonth(),
+            'yearly'   => $this->getYearlyAnchorDate(),
             'lifetime' => null,
-            default => null,
+            default    => null,
         };
     }
 
@@ -496,12 +496,12 @@ trait HasPricingPlan
     private function getPeriodEnd(string $period): ?\Illuminate\Support\Carbon
     {
         return match ($period) {
-            'daily' => now()->endOfDay(),
-            'weekly' => now()->endOfWeek(),
-            'monthly' => now()->endOfMonth(),
-            'yearly' => $this->getYearlyAnchorDate()->copy()->addYear(),
+            'daily'    => now()->endOfDay(),
+            'weekly'   => now()->endOfWeek(),
+            'monthly'  => now()->endOfMonth(),
+            'yearly'   => $this->getYearlyAnchorDate()->copy()->addYear(),
             'lifetime' => null,
-            default => null,
+            default    => null,
         };
     }
 
@@ -532,7 +532,7 @@ trait HasPricingPlan
         foreach ($allFeatures as $feature => $planLimit) {
             // Get feature details from plan_features for display information
             $featureConfig = PlanFeature::where('feature', $feature)->first();
-            if (! $featureConfig || ! $featureConfig->is_active) {
+            if (!$featureConfig || !$featureConfig->is_active) {
                 continue;
             }
 
@@ -543,14 +543,14 @@ trait HasPricingPlan
             $current = $this->getCurrentUsage($feature, $contextWorkspace);
 
             $summary[$feature] = [
-                'name' => $featureConfig->name,
-                'type' => $planLimit->type,
+                'name'           => $featureConfig->name,
+                'type'           => $planLimit->type,
                 'tracking_scope' => $planLimit->tracking_scope,
-                'limit' => $limit,
-                'current' => $current,
-                'remaining' => $limit === -1 ? null : max(0, $limit - $current),
-                'percentage' => $this->getUsagePercentage($feature, $contextWorkspace),
-                'has_feature' => $this->hasFeature($feature),
+                'limit'          => $limit,
+                'current'        => $current,
+                'remaining'      => $limit === -1 ? null : max(0, $limit - $current),
+                'percentage'     => $this->getUsagePercentage($feature, $contextWorkspace),
+                'has_feature'    => $this->hasFeature($feature),
             ];
         }
 

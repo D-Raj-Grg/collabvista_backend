@@ -21,10 +21,10 @@ describe('Get Checkout URL', function (): void {
     test('authenticated user can get checkout url', function (): void {
         // Create user with organization
         $user = User::factory()->create([
-            'email' => 'test@example.com',
+            'email'      => 'test@example.com',
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'metadata' => [
+            'last_name'  => 'Doe',
+            'metadata'   => [
                 'sc_customer_ids' => [
                     'test' => 'cus_test123',
                 ],
@@ -62,7 +62,7 @@ describe('Get Checkout URL', function (): void {
 
         $response = $this->postJson("{$this->apiPrefix}/plans/checkout-url", [
             'plan_slug' => 'starter',
-            'source' => 'pricing',
+            'source'    => 'pricing',
         ]);
 
         $response->assertStatus(200)
@@ -81,7 +81,7 @@ describe('Get Checkout URL', function (): void {
 
     test('checkout url includes coupon when provided', function (): void {
         $user = User::factory()->create([
-            'email' => 'test@example.com',
+            'email'    => 'test@example.com',
             'metadata' => [
                 'sc_customer_ids' => [
                     'test' => 'cus_test123',
@@ -98,14 +98,14 @@ describe('Get Checkout URL', function (): void {
 
         Http::fake([
             'https://api.surecart.com/v1/customer_links' => Http::response(['id' => 'link_test123'], 200),
-            'https://api.surecart.com/v1/checkouts' => Http::response(['id' => 'checkout_test123'], 200),
+            'https://api.surecart.com/v1/checkouts'      => Http::response(['id' => 'checkout_test123'], 200),
         ]);
 
         Sanctum::actingAs($user);
 
         $response = $this->postJson("{$this->apiPrefix}/plans/checkout-url", [
             'plan_slug' => 'starter',
-            'coupon' => 'SAVE20',
+            'coupon'    => 'SAVE20',
         ]);
 
         $response->assertStatus(200);
@@ -120,7 +120,7 @@ describe('Get Checkout URL', function (): void {
 
     test('checkout url includes affiliate code when provided', function (): void {
         $user = User::factory()->create([
-            'email' => 'test@example.com',
+            'email'    => 'test@example.com',
             'metadata' => [
                 'sc_customer_ids' => [
                     'test' => 'cus_test123',
@@ -137,14 +137,14 @@ describe('Get Checkout URL', function (): void {
 
         Http::fake([
             'https://api.surecart.com/v1/customer_links' => Http::response(['id' => 'link_test123'], 200),
-            'https://api.surecart.com/v1/checkouts' => Http::response(['id' => 'checkout_test123'], 200),
+            'https://api.surecart.com/v1/checkouts'      => Http::response(['id' => 'checkout_test123'], 200),
         ]);
 
         Sanctum::actingAs($user);
 
         $response = $this->postJson("{$this->apiPrefix}/plans/checkout-url", [
             'plan_slug' => 'starter',
-            'aff' => 'affiliate123',
+            'aff'       => 'affiliate123',
         ]);
 
         $response->assertStatus(200);
@@ -159,10 +159,10 @@ describe('Get Checkout URL', function (): void {
 
     test('creates customer if not exists', function (): void {
         $user = User::factory()->create([
-            'email' => 'test@example.com',
+            'email'      => 'test@example.com',
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'metadata' => null, // No customer ID yet
+            'last_name'  => 'Doe',
+            'metadata'   => null, // No customer ID yet
         ]);
 
         $organization = Organization::factory()->ownedBy($user)->create();
@@ -178,7 +178,7 @@ describe('Get Checkout URL', function (): void {
                 'id' => 'cus_new123',
             ], 200),
             'https://api.surecart.com/v1/customer_links' => Http::response(['id' => 'link_test123'], 200),
-            'https://api.surecart.com/v1/checkouts' => Http::response(['id' => 'checkout_test123'], 200),
+            'https://api.surecart.com/v1/checkouts'      => Http::response(['id' => 'checkout_test123'], 200),
         ]);
 
         Sanctum::actingAs($user);
@@ -281,7 +281,7 @@ describe('Get Checkout URL', function (): void {
 
     test('works without current organization', function (): void {
         $user = User::factory()->create([
-            'email' => 'test@example.com',
+            'email'    => 'test@example.com',
             'metadata' => [
                 'sc_customer_ids' => [
                     'test' => 'cus_test123',
@@ -296,7 +296,7 @@ describe('Get Checkout URL', function (): void {
 
         Http::fake([
             'https://api.surecart.com/v1/customer_links' => Http::response(['id' => 'link_test123'], 200),
-            'https://api.surecart.com/v1/checkouts' => Http::response(['id' => 'checkout_test123'], 200),
+            'https://api.surecart.com/v1/checkouts'      => Http::response(['id' => 'checkout_test123'], 200),
         ]);
 
         Sanctum::actingAs($user);
@@ -324,10 +324,10 @@ describe('Get Customer Dashboard URL', function (): void {
     test('authenticated user can get customer dashboard url', function (): void {
         // Create user with existing customer ID
         $user = User::factory()->create([
-            'email' => 'test@example.com',
+            'email'      => 'test@example.com',
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'metadata' => [
+            'last_name'  => 'Doe',
+            'metadata'   => [
                 'sc_customer_ids' => [
                     'test' => 'cus_test123',
                 ],
@@ -364,10 +364,10 @@ describe('Get Customer Dashboard URL', function (): void {
 
     test('creates customer if not exists when getting dashboard url', function (): void {
         $user = User::factory()->create([
-            'email' => 'test@example.com',
+            'email'      => 'test@example.com',
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'metadata' => null, // No customer ID yet
+            'last_name'  => 'Doe',
+            'metadata'   => null, // No customer ID yet
         ]);
 
         // Mock customer creation and customer link

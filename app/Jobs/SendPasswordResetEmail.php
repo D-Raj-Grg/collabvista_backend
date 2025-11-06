@@ -41,7 +41,7 @@ class SendPasswordResetEmail implements ShouldQueue
         }
 
         // Build the reset URL for the frontend
-        $resetUrl = rtrim($this->frontendUrl, '/')."/reset-password?token={$this->verification->token}";
+        $resetUrl = rtrim($this->frontendUrl, '/') . "/reset-password?token={$this->verification->token}";
 
         // Send the email
         Mail::to($this->verification->identifier)
@@ -56,8 +56,8 @@ class SendPasswordResetEmail implements ShouldQueue
         // Log the failure or handle it as needed
         logger()->error('Failed to send password reset email', [
             'verification_id' => $this->verification->id,
-            'email' => $this->verification->identifier,
-            'error' => $exception->getMessage(),
+            'email'           => $this->verification->identifier,
+            'error'           => $exception->getMessage(),
         ]);
     }
 }

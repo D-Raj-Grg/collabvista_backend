@@ -29,7 +29,7 @@ describe('Password Reset Request', function (): void {
             ->assertJson([
                 'success' => true,
                 'message' => 'If the email exists, a reset code has been sent.',
-                'data' => [
+                'data'    => [
                     'expires_in_minutes' => 15,
                 ],
             ]);
@@ -39,8 +39,8 @@ describe('Password Reset Request', function (): void {
 
         // Check verification was created
         $this->assertDatabaseHas('user_verifications', [
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_PASSWORD_RESET,
+            'user_id'    => $user->id,
+            'type'       => UserVerification::TYPE_PASSWORD_RESET,
             'identifier' => 'john@example.com',
         ]);
     });
@@ -104,20 +104,20 @@ describe('Password Reset', function (): void {
         ]);
 
         $verification = UserVerification::create([
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_PASSWORD_RESET,
-            'channel' => UserVerification::CHANNEL_EMAIL,
-            'identifier' => $user->email,
-            'code' => null,
-            'token' => 'valid-reset-token-72-characters-long-for-security-1234567890abcdef',
-            'expires_at' => now()->addMinutes(60),
+            'user_id'     => $user->id,
+            'type'        => UserVerification::TYPE_PASSWORD_RESET,
+            'channel'     => UserVerification::CHANNEL_EMAIL,
+            'identifier'  => $user->email,
+            'code'        => null,
+            'token'       => 'valid-reset-token-72-characters-long-for-security-1234567890abcdef',
+            'expires_at'  => now()->addMinutes(60),
             'verified_at' => now(), // Token already verified
         ]);
 
         $response = $this->postJson("{$this->apiPrefix}/password/reset", [
-            'email' => $user->email,
-            'token' => 'valid-reset-token-72-characters-long-for-security-1234567890abcdef',
-            'password' => 'new-password123',
+            'email'                 => $user->email,
+            'token'                 => 'valid-reset-token-72-characters-long-for-security-1234567890abcdef',
+            'password'              => 'new-password123',
             'password_confirmation' => 'new-password123',
         ]);
 
@@ -145,9 +145,9 @@ describe('Password Reset', function (): void {
         $user = User::factory()->create();
 
         $response = $this->postJson("{$this->apiPrefix}/password/reset", [
-            'email' => $user->email,
-            'token' => 'invalid-token',
-            'password' => 'new-password123',
+            'email'                 => $user->email,
+            'token'                 => 'invalid-token',
+            'password'              => 'new-password123',
             'password_confirmation' => 'new-password123',
         ]);
 
@@ -159,20 +159,20 @@ describe('Password Reset', function (): void {
         $user = User::factory()->create();
 
         UserVerification::create([
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_PASSWORD_RESET,
-            'channel' => UserVerification::CHANNEL_EMAIL,
-            'identifier' => $user->email,
-            'code' => null,
-            'token' => 'unverified-token-72-characters-long-for-security-1234567890abcdef',
-            'expires_at' => now()->addMinutes(60),
+            'user_id'     => $user->id,
+            'type'        => UserVerification::TYPE_PASSWORD_RESET,
+            'channel'     => UserVerification::CHANNEL_EMAIL,
+            'identifier'  => $user->email,
+            'code'        => null,
+            'token'       => 'unverified-token-72-characters-long-for-security-1234567890abcdef',
+            'expires_at'  => now()->addMinutes(60),
             'verified_at' => null, // Not verified yet
         ]);
 
         $response = $this->postJson("{$this->apiPrefix}/password/reset", [
-            'email' => $user->email,
-            'token' => 'unverified-token-72-characters-long-for-security-1234567890abcdef',
-            'password' => 'new-password123',
+            'email'                 => $user->email,
+            'token'                 => 'unverified-token-72-characters-long-for-security-1234567890abcdef',
+            'password'              => 'new-password123',
             'password_confirmation' => 'new-password123',
         ]);
 
@@ -184,20 +184,20 @@ describe('Password Reset', function (): void {
         $user = User::factory()->create();
 
         UserVerification::create([
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_PASSWORD_RESET,
-            'channel' => UserVerification::CHANNEL_EMAIL,
-            'identifier' => $user->email,
-            'code' => null,
-            'token' => 'expired-token-72-characters-long-for-security-purposes-1234567890ab',
-            'expires_at' => now()->addMinutes(60),
+            'user_id'     => $user->id,
+            'type'        => UserVerification::TYPE_PASSWORD_RESET,
+            'channel'     => UserVerification::CHANNEL_EMAIL,
+            'identifier'  => $user->email,
+            'code'        => null,
+            'token'       => 'expired-token-72-characters-long-for-security-purposes-1234567890ab',
+            'expires_at'  => now()->addMinutes(60),
             'verified_at' => now()->subMinutes(31), // Verified 31 minutes ago
         ]);
 
         $response = $this->postJson("{$this->apiPrefix}/password/reset", [
-            'email' => $user->email,
-            'token' => 'expired-token-72-characters-long-for-security-purposes-1234567890ab',
-            'password' => 'new-password123',
+            'email'                 => $user->email,
+            'token'                 => 'expired-token-72-characters-long-for-security-purposes-1234567890ab',
+            'password'              => 'new-password123',
             'password_confirmation' => 'new-password123',
         ]);
 
@@ -209,20 +209,20 @@ describe('Password Reset', function (): void {
         $user = User::factory()->create();
 
         $verification = UserVerification::create([
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_PASSWORD_RESET,
-            'channel' => UserVerification::CHANNEL_EMAIL,
-            'identifier' => $user->email,
-            'code' => null,
-            'token' => 'valid-token-72-characters-long-for-security-purposes-1234567890abcd',
-            'expires_at' => now()->addMinutes(60),
+            'user_id'     => $user->id,
+            'type'        => UserVerification::TYPE_PASSWORD_RESET,
+            'channel'     => UserVerification::CHANNEL_EMAIL,
+            'identifier'  => $user->email,
+            'code'        => null,
+            'token'       => 'valid-token-72-characters-long-for-security-purposes-1234567890abcd',
+            'expires_at'  => now()->addMinutes(60),
             'verified_at' => now(),
         ]);
 
         $response = $this->postJson("{$this->apiPrefix}/password/reset", [
-            'email' => $user->email,
-            'token' => 'valid-token-72-characters-long-for-security-purposes-1234567890abcd',
-            'password' => 'weak',
+            'email'                 => $user->email,
+            'token'                 => 'valid-token-72-characters-long-for-security-purposes-1234567890abcd',
+            'password'              => 'weak',
             'password_confirmation' => 'weak',
         ]);
 
@@ -235,7 +235,7 @@ describe('Password Reset', function (): void {
 
 describe('Service Functionality', function (): void {
     test('verification service generates secure tokens for password reset', function (): void {
-        $service = new VerificationService;
+        $service = new VerificationService();
         $user = User::factory()->create();
 
         $verification = $service->createVerification(
@@ -249,7 +249,7 @@ describe('Service Functionality', function (): void {
     });
 
     test('old verifications are invalidated when new one created', function (): void {
-        $service = new VerificationService;
+        $service = new VerificationService();
         $user = User::factory()->create();
 
         // Create first verification
@@ -275,18 +275,18 @@ describe('Service Functionality', function (): void {
     });
 
     test('user cannot request more than 3 verifications per hour', function (): void {
-        $service = new VerificationService;
+        $service = new VerificationService();
         $user = User::factory()->create();
 
         // Create 3 verifications
         for ($i = 0; $i < 3; $i++) {
             UserVerification::create([
-                'user_id' => $user->id,
-                'type' => UserVerification::TYPE_PASSWORD_RESET,
-                'channel' => UserVerification::CHANNEL_EMAIL,
+                'user_id'    => $user->id,
+                'type'       => UserVerification::TYPE_PASSWORD_RESET,
+                'channel'    => UserVerification::CHANNEL_EMAIL,
                 'identifier' => $user->email,
-                'code' => null,
-                'token' => "token-$i-72-characters-long-for-security-purposes-123456789abcdef",
+                'code'       => null,
+                'token'      => "token-$i-72-characters-long-for-security-purposes-123456789abcdef",
                 'expires_at' => now()->addMinutes(60),
                 'created_at' => now()->subMinutes($i),
             ]);
@@ -299,32 +299,32 @@ describe('Service Functionality', function (): void {
 describe('Login after password reset', function (): void {
     test('user can login with new password after reset', function (): void {
         $user = User::factory()->create([
-            'email' => 'john@example.com',
+            'email'    => 'john@example.com',
             'password' => Hash::make('old-password'),
         ]);
 
         $verification = UserVerification::create([
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_PASSWORD_RESET,
-            'channel' => UserVerification::CHANNEL_EMAIL,
-            'identifier' => $user->email,
-            'code' => null,
-            'token' => 'valid-token-72-characters-long-for-security-purposes-123456789abcd',
-            'expires_at' => now()->addMinutes(60),
+            'user_id'     => $user->id,
+            'type'        => UserVerification::TYPE_PASSWORD_RESET,
+            'channel'     => UserVerification::CHANNEL_EMAIL,
+            'identifier'  => $user->email,
+            'code'        => null,
+            'token'       => 'valid-token-72-characters-long-for-security-purposes-123456789abcd',
+            'expires_at'  => now()->addMinutes(60),
             'verified_at' => now(),
         ]);
 
         // Reset password
         $this->postJson("{$this->apiPrefix}/password/reset", [
-            'email' => $user->email,
-            'token' => 'valid-token-72-characters-long-for-security-purposes-123456789abcd',
-            'password' => 'new-password123',
+            'email'                 => $user->email,
+            'token'                 => 'valid-token-72-characters-long-for-security-purposes-123456789abcd',
+            'password'              => 'new-password123',
             'password_confirmation' => 'new-password123',
         ]);
 
         // Try to login with new password
         $response = $this->postJson("{$this->apiPrefix}/login", [
-            'email' => 'john@example.com',
+            'email'    => 'john@example.com',
             'password' => 'new-password123',
         ]);
 
@@ -336,32 +336,32 @@ describe('Login after password reset', function (): void {
 
     test('user cannot login with old password after reset', function (): void {
         $user = User::factory()->create([
-            'email' => 'john@example.com',
+            'email'    => 'john@example.com',
             'password' => Hash::make('old-password'),
         ]);
 
         $verification = UserVerification::create([
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_PASSWORD_RESET,
-            'channel' => UserVerification::CHANNEL_EMAIL,
-            'identifier' => $user->email,
-            'code' => null,
-            'token' => 'valid-token-72-characters-long-for-security-purposes-123456789efgh',
-            'expires_at' => now()->addMinutes(60),
+            'user_id'     => $user->id,
+            'type'        => UserVerification::TYPE_PASSWORD_RESET,
+            'channel'     => UserVerification::CHANNEL_EMAIL,
+            'identifier'  => $user->email,
+            'code'        => null,
+            'token'       => 'valid-token-72-characters-long-for-security-purposes-123456789efgh',
+            'expires_at'  => now()->addMinutes(60),
             'verified_at' => now(),
         ]);
 
         // Reset password
         $this->postJson("{$this->apiPrefix}/password/reset", [
-            'email' => $user->email,
-            'token' => 'valid-token-72-characters-long-for-security-purposes-123456789efgh',
-            'password' => 'new-password123',
+            'email'                 => $user->email,
+            'token'                 => 'valid-token-72-characters-long-for-security-purposes-123456789efgh',
+            'password'              => 'new-password123',
             'password_confirmation' => 'new-password123',
         ]);
 
         // Try to login with old password
         $response = $this->postJson("{$this->apiPrefix}/login", [
-            'email' => 'john@example.com',
+            'email'    => 'john@example.com',
             'password' => 'old-password',
         ]);
 

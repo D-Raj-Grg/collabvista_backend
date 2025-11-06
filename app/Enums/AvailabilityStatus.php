@@ -14,8 +14,8 @@ enum AvailabilityStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::AVAILABLE => 'Available',
-            self::BUSY => 'Busy',
+            self::AVAILABLE     => 'Available',
+            self::BUSY          => 'Busy',
             self::NOT_AVAILABLE => 'Not Available',
         };
     }
@@ -26,8 +26,8 @@ enum AvailabilityStatus: string
     public function badgeColor(): string
     {
         return match ($this) {
-            self::AVAILABLE => 'green',
-            self::BUSY => 'yellow',
+            self::AVAILABLE     => 'green',
+            self::BUSY          => 'yellow',
             self::NOT_AVAILABLE => 'red',
         };
     }
@@ -46,8 +46,8 @@ enum AvailabilityStatus: string
     public function description(): string
     {
         return match ($this) {
-            self::AVAILABLE => 'Open to new collaborations',
-            self::BUSY => 'Limited availability',
+            self::AVAILABLE     => 'Open to new collaborations',
+            self::BUSY          => 'Limited availability',
             self::NOT_AVAILABLE => 'Not accepting new work',
         };
     }

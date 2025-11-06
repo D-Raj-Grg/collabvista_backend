@@ -23,7 +23,7 @@ class UploadController extends BaseApiController
 
     /**
      * Auto-detect upload context from authenticated user
-     * Falls back to provided values if available
+     * Falls back to provided values if available.
      */
     private function determineUploadContext(Request $request): array
     {
@@ -58,13 +58,13 @@ class UploadController extends BaseApiController
 
         return [
             'user_type' => $userType,
-            'user_id' => $userId,
-            'category' => $category,
+            'user_id'   => $userId,
+            'category'  => $category,
         ];
     }
 
     /**
-     * Upload image
+     * Upload image.
      *
      * Upload an image file for profile pictures, logos, or portfolio content samples.
      * Maximum file size: 5MB. Supported formats: JPG, PNG, WEBP, GIF.
@@ -94,10 +94,10 @@ class UploadController extends BaseApiController
     public function uploadImage(Request $request): JsonResponse
     {
         $request->validate([
-            'file' => 'required|file|mimes:jpg,jpeg,png,webp,gif|max:5120',
+            'file'      => 'required|file|mimes:jpg,jpeg,png,webp,gif|max:5120',
             'user_type' => 'nullable|string|in:creator,brand,collaboration',
-            'user_id' => 'nullable|string',
-            'category' => 'nullable|string|in:profile,portfolio,briefs,deliverables,documents',
+            'user_id'   => 'nullable|string',
+            'category'  => 'nullable|string|in:profile,portfolio,briefs,deliverables,documents',
         ]);
 
         try {
@@ -120,7 +120,7 @@ class UploadController extends BaseApiController
     }
 
     /**
-     * Upload document
+     * Upload document.
      *
      * Upload a document file for campaign briefs, contracts, or supporting materials.
      * Maximum file size: 10MB. Supported formats: PDF, DOC, DOCX, TXT.
@@ -150,10 +150,10 @@ class UploadController extends BaseApiController
     public function uploadDocument(Request $request): JsonResponse
     {
         $request->validate([
-            'file' => 'required|file|mimes:pdf,doc,docx,txt|max:10240',
+            'file'      => 'required|file|mimes:pdf,doc,docx,txt|max:10240',
             'user_type' => 'nullable|string|in:creator,brand,collaboration',
-            'user_id' => 'nullable|string',
-            'category' => 'nullable|string|in:briefs,contracts,documents,deliverables',
+            'user_id'   => 'nullable|string',
+            'category'  => 'nullable|string|in:briefs,contracts,documents,deliverables',
         ]);
 
         try {
@@ -176,7 +176,7 @@ class UploadController extends BaseApiController
     }
 
     /**
-     * Upload video
+     * Upload video.
      *
      * Upload a video file for creator portfolios or collaboration deliverables.
      * Maximum file size: 100MB. Supported formats: MP4, MOV, AVI, WMV, FLV, WEBM.
@@ -206,10 +206,10 @@ class UploadController extends BaseApiController
     public function uploadVideo(Request $request): JsonResponse
     {
         $request->validate([
-            'file' => 'required|file|mimes:mp4,mov,avi,wmv,flv,webm|max:102400',
+            'file'      => 'required|file|mimes:mp4,mov,avi,wmv,flv,webm|max:102400',
             'user_type' => 'nullable|string|in:creator,brand,collaboration',
-            'user_id' => 'nullable|string',
-            'category' => 'nullable|string|in:portfolio,deliverables',
+            'user_id'   => 'nullable|string',
+            'category'  => 'nullable|string|in:portfolio,deliverables',
         ]);
 
         try {
@@ -232,7 +232,7 @@ class UploadController extends BaseApiController
     }
 
     /**
-     * Delete file
+     * Delete file.
      *
      * Delete a previously uploaded file by its path.
      *

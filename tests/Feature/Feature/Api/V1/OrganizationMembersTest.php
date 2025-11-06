@@ -8,7 +8,7 @@ use App\Models\User;
 use App\Models\Workspace;
 use Laravel\Sanctum\Sanctum;
 
-test('organization members endpoint returns members with workspace access', function () {
+test('organization members endpoint returns members with workspace access', function (): void {
     // Create users and plan
     $owner = User::factory()->create(['name' => 'Organization Owner']);
     $admin = User::factory()->create(['name' => 'Organization Admin']);
@@ -18,7 +18,7 @@ test('organization members endpoint returns members with workspace access', func
     // Create organization
     $organization = Organization::factory()->create([
         'owner_id' => $owner->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     // Add admin and member to organization
@@ -28,11 +28,11 @@ test('organization members endpoint returns members with workspace access', func
     // Create workspaces
     $workspace1 = Workspace::factory()->create([
         'organization_id' => $organization->id,
-        'name' => 'Test Workspace 1',
+        'name'            => 'Test Workspace 1',
     ]);
     $workspace2 = Workspace::factory()->create([
         'organization_id' => $organization->id,
-        'name' => 'Test Workspace 2',
+        'name'            => 'Test Workspace 2',
     ]);
 
     // Add member to one workspace directly
@@ -73,7 +73,7 @@ test('organization members endpoint returns members with workspace access', func
     expect($memberData['workspace_access'])->toHaveCount(1); // Only has direct workspace access
 });
 
-test('organization admin can remove members except owner', function () {
+test('organization admin can remove members except owner', function (): void {
     // Create users
     $owner = User::factory()->create(['name' => 'Owner']);
     $admin = User::factory()->create(['name' => 'Admin']);
@@ -83,7 +83,7 @@ test('organization admin can remove members except owner', function () {
     // Create organization
     $organization = Organization::factory()->create([
         'owner_id' => $owner->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     // Add users to organization
@@ -113,7 +113,7 @@ test('organization admin can remove members except owner', function () {
     expect($response->json('message'))->toBe('Cannot remove yourself from the organization');
 });
 
-test('organization admin can change member roles', function () {
+test('organization admin can change member roles', function (): void {
     // Create users
     $owner = User::factory()->create(['name' => 'Owner']);
     $admin = User::factory()->create(['name' => 'Admin']);
@@ -123,7 +123,7 @@ test('organization admin can change member roles', function () {
     // Create organization
     $organization = Organization::factory()->create([
         'owner_id' => $owner->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     // Add users to organization
@@ -167,7 +167,7 @@ test('organization admin can change member roles', function () {
     expect($response->json('message'))->toBe('Cannot promote to owner. Use transfer ownership instead');
 });
 
-test('member workspace access updates when promoted to admin', function () {
+test('member workspace access updates when promoted to admin', function (): void {
     // Create users and plan
     $owner = User::factory()->create(['name' => 'Owner']);
     $member = User::factory()->create(['name' => 'Member']);
@@ -176,7 +176,7 @@ test('member workspace access updates when promoted to admin', function () {
     // Create organization
     $organization = Organization::factory()->create([
         'owner_id' => $owner->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     // Add member to organization
@@ -185,11 +185,11 @@ test('member workspace access updates when promoted to admin', function () {
     // Create multiple workspaces
     $workspace1 = Workspace::factory()->create([
         'organization_id' => $organization->id,
-        'name' => 'Workspace 1',
+        'name'            => 'Workspace 1',
     ]);
     $workspace2 = Workspace::factory()->create([
         'organization_id' => $organization->id,
-        'name' => 'Workspace 2',
+        'name'            => 'Workspace 2',
     ]);
 
     // Member initially only has access to workspace1
@@ -228,7 +228,7 @@ test('member workspace access updates when promoted to admin', function () {
     expect($accessTypes)->toContain('organization_admin');
 });
 
-test('member workspace assignments are updated when changing role with workspace assignments', function () {
+test('member workspace assignments are updated when changing role with workspace assignments', function (): void {
     // Create users and plan
     $owner = User::factory()->create(['name' => 'Owner']);
     $member = User::factory()->create(['name' => 'Member']);
@@ -237,7 +237,7 @@ test('member workspace assignments are updated when changing role with workspace
     // Create organization
     $organization = Organization::factory()->create([
         'owner_id' => $owner->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     // Add member to organization
@@ -246,15 +246,15 @@ test('member workspace assignments are updated when changing role with workspace
     // Create multiple workspaces
     $workspace1 = Workspace::factory()->create([
         'organization_id' => $organization->id,
-        'name' => 'Workspace 1',
+        'name'            => 'Workspace 1',
     ]);
     $workspace2 = Workspace::factory()->create([
         'organization_id' => $organization->id,
-        'name' => 'Workspace 2',
+        'name'            => 'Workspace 2',
     ]);
     $workspace3 = Workspace::factory()->create([
         'organization_id' => $organization->id,
-        'name' => 'Workspace 3',
+        'name'            => 'Workspace 3',
     ]);
 
     // Member initially only has access to workspace1
@@ -273,7 +273,7 @@ test('member workspace assignments are updated when changing role with workspace
 
     // Update member role with new workspace assignments (workspace2 and workspace3)
     $response = $this->patchJson("/api/v1/organization/members/{$member->uuid}/role", [
-        'role' => 'member',
+        'role'                  => 'member',
         'workspace_assignments' => [
             ['workspace_id' => $workspace2->uuid, 'role' => 'editor'],
             ['workspace_id' => $workspace3->uuid, 'role' => 'viewer'],
@@ -299,7 +299,7 @@ test('member workspace assignments are updated when changing role with workspace
     expect($accessTypes)->toContain('direct_member'); // Should be direct member access
 });
 
-test('cannot assign member to workspace from different organization', function () {
+test('cannot assign member to workspace from different organization', function (): void {
     // Create two separate organizations
     $owner1 = User::factory()->create(['name' => 'Owner 1']);
     $owner2 = User::factory()->create(['name' => 'Owner 2']);
@@ -308,12 +308,12 @@ test('cannot assign member to workspace from different organization', function (
 
     $organization1 = Organization::factory()->create([
         'owner_id' => $owner1->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     $organization2 = Organization::factory()->create([
         'owner_id' => $owner2->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     // Add member to organization1
@@ -322,7 +322,7 @@ test('cannot assign member to workspace from different organization', function (
     // Create workspace in organization2 (different org)
     $workspace2 = Workspace::factory()->create([
         'organization_id' => $organization2->id,
-        'name' => 'Other Org Workspace',
+        'name'            => 'Other Org Workspace',
     ]);
 
     // Set owner1 as current user for organization1
@@ -331,7 +331,7 @@ test('cannot assign member to workspace from different organization', function (
 
     // Try to assign member to workspace from different organization - should fail
     $response = $this->patchJson("/api/v1/organization/members/{$member->uuid}/role", [
-        'role' => 'member',
+        'role'                  => 'member',
         'workspace_assignments' => [
             ['workspace_id' => $workspace2->uuid, 'role' => 'editor'], // Different org workspace
         ],
@@ -341,7 +341,7 @@ test('cannot assign member to workspace from different organization', function (
     expect($response->json('success'))->toBeFalse();
 });
 
-test('cannot remove member from different organization', function () {
+test('cannot remove member from different organization', function (): void {
     // Create two separate organizations
     $owner1 = User::factory()->create(['name' => 'Owner 1']);
     $owner2 = User::factory()->create(['name' => 'Owner 2']);
@@ -351,12 +351,12 @@ test('cannot remove member from different organization', function () {
 
     $organization1 = Organization::factory()->create([
         'owner_id' => $owner1->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     $organization2 = Organization::factory()->create([
         'owner_id' => $owner2->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     // Add members to their respective organizations
@@ -374,7 +374,7 @@ test('cannot remove member from different organization', function () {
     expect($response->json('message'))->toBe('User is not a member of this organization');
 });
 
-test('cannot change role of member from different organization', function () {
+test('cannot change role of member from different organization', function (): void {
     // Create two separate organizations
     $owner1 = User::factory()->create(['name' => 'Owner 1']);
     $owner2 = User::factory()->create(['name' => 'Owner 2']);
@@ -384,12 +384,12 @@ test('cannot change role of member from different organization', function () {
 
     $organization1 = Organization::factory()->create([
         'owner_id' => $owner1->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     $organization2 = Organization::factory()->create([
         'owner_id' => $owner2->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     // Add members to their respective organizations
@@ -409,7 +409,7 @@ test('cannot change role of member from different organization', function () {
     expect($response->json('message'))->toBe('User is not a member of this organization');
 });
 
-test('organization members endpoint returns members with pending invitations', function () {
+test('organization members endpoint returns members with pending invitations', function (): void {
     // Create users and plan
     $owner = User::factory()->create(['name' => 'Owner']);
     $admin = User::factory()->create(['name' => 'Admin']);
@@ -419,7 +419,7 @@ test('organization members endpoint returns members with pending invitations', f
     // Create organization
     $organization = Organization::factory()->create([
         'owner_id' => $owner->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     // Add users to organization
@@ -429,11 +429,11 @@ test('organization members endpoint returns members with pending invitations', f
     // Create workspaces
     $workspace1 = Workspace::factory()->create([
         'organization_id' => $organization->id,
-        'name' => 'Workspace 1',
+        'name'            => 'Workspace 1',
     ]);
     $workspace2 = Workspace::factory()->create([
         'organization_id' => $organization->id,
-        'name' => 'Workspace 2',
+        'name'            => 'Workspace 2',
     ]);
 
     // Add member to workspace1
@@ -441,22 +441,22 @@ test('organization members endpoint returns members with pending invitations', f
 
     // Create pending invitations
     $pendingAdminInvite = \App\Models\Invitation::factory()->create([
-        'organization_id' => $organization->id,
-        'email' => 'pending-admin@example.com',
-        'role' => 'admin',
-        'status' => 'pending',
-        'inviter_id' => $owner->id,
-        'expires_at' => now()->addDays(7),
+        'organization_id'       => $organization->id,
+        'email'                 => 'pending-admin@example.com',
+        'role'                  => 'admin',
+        'status'                => 'pending',
+        'inviter_id'            => $owner->id,
+        'expires_at'            => now()->addDays(7),
         'workspace_assignments' => null, // Admins get access to all workspaces
     ]);
 
     $pendingMemberInvite = \App\Models\Invitation::factory()->create([
-        'organization_id' => $organization->id,
-        'email' => 'pending-member@example.com',
-        'role' => 'member',
-        'status' => 'pending',
-        'inviter_id' => $admin->id,
-        'expires_at' => now()->addDays(7),
+        'organization_id'       => $organization->id,
+        'email'                 => 'pending-member@example.com',
+        'role'                  => 'member',
+        'status'                => 'pending',
+        'inviter_id'            => $admin->id,
+        'expires_at'            => now()->addDays(7),
         'workspace_assignments' => [
             ['workspace_id' => $workspace2->uuid, 'role' => 'viewer'],
         ],
@@ -505,33 +505,33 @@ test('organization members endpoint returns members with pending invitations', f
     expect($pendingMember['workspace_assignments'][0]['role'])->toBe('viewer');
 });
 
-test('expired invitations are not included in pending invitations list', function () {
+test('expired invitations are not included in pending invitations list', function (): void {
     // Create organization
     $owner = User::factory()->create();
     $plan = Plan::first();
     $organization = Organization::factory()->create([
         'owner_id' => $owner->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     // Create expired invitation
     \App\Models\Invitation::factory()->create([
         'organization_id' => $organization->id,
-        'email' => 'expired@example.com',
-        'role' => 'member',
-        'status' => 'pending',
-        'inviter_id' => $owner->id,
-        'expires_at' => now()->subDays(1), // Expired
+        'email'           => 'expired@example.com',
+        'role'            => 'member',
+        'status'          => 'pending',
+        'inviter_id'      => $owner->id,
+        'expires_at'      => now()->subDays(1), // Expired
     ]);
 
     // Create valid invitation
     \App\Models\Invitation::factory()->create([
         'organization_id' => $organization->id,
-        'email' => 'valid@example.com',
-        'role' => 'member',
-        'status' => 'pending',
-        'inviter_id' => $owner->id,
-        'expires_at' => now()->addDays(7), // Valid
+        'email'           => 'valid@example.com',
+        'role'            => 'member',
+        'status'          => 'pending',
+        'inviter_id'      => $owner->id,
+        'expires_at'      => now()->addDays(7), // Valid
     ]);
 
     $owner->update(['current_organization_id' => $organization->id]);
@@ -547,34 +547,34 @@ test('expired invitations are not included in pending invitations list', functio
     expect($data['pending_invitations'][0]['email'])->toBe('valid@example.com');
 });
 
-test('accepted invitations are not included in pending invitations list', function () {
+test('accepted invitations are not included in pending invitations list', function (): void {
     // Create organization
     $owner = User::factory()->create();
     $plan = Plan::first();
     $organization = Organization::factory()->create([
         'owner_id' => $owner->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     // Create accepted invitation
     \App\Models\Invitation::factory()->create([
         'organization_id' => $organization->id,
-        'email' => 'accepted@example.com',
-        'role' => 'member',
-        'status' => 'accepted',
-        'inviter_id' => $owner->id,
-        'expires_at' => now()->addDays(7),
-        'accepted_at' => now(),
+        'email'           => 'accepted@example.com',
+        'role'            => 'member',
+        'status'          => 'accepted',
+        'inviter_id'      => $owner->id,
+        'expires_at'      => now()->addDays(7),
+        'accepted_at'     => now(),
     ]);
 
     // Create pending invitation
     \App\Models\Invitation::factory()->create([
         'organization_id' => $organization->id,
-        'email' => 'pending@example.com',
-        'role' => 'member',
-        'status' => 'pending',
-        'inviter_id' => $owner->id,
-        'expires_at' => now()->addDays(7),
+        'email'           => 'pending@example.com',
+        'role'            => 'member',
+        'status'          => 'pending',
+        'inviter_id'      => $owner->id,
+        'expires_at'      => now()->addDays(7),
     ]);
 
     $owner->update(['current_organization_id' => $organization->id]);

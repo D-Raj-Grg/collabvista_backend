@@ -16,19 +16,19 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
- * @property int $id
- * @property string $uuid
- * @property string $name
- * @property string|null $first_name
- * @property string|null $last_name
- * @property string $email
- * @property \Carbon\Carbon|null $email_verified_at
- * @property int|null $current_organization_id
- * @property int|null $current_workspace_id
- * @property \Carbon\Carbon|null $created_at
- * @property \Carbon\Carbon|null $updated_at
+ * @property int                           $id
+ * @property string                        $uuid
+ * @property string                        $name
+ * @property string|null                   $first_name
+ * @property string|null                   $last_name
+ * @property string                        $email
+ * @property \Carbon\Carbon|null           $email_verified_at
+ * @property int|null                      $current_organization_id
+ * @property int|null                      $current_workspace_id
+ * @property \Carbon\Carbon|null           $created_at
+ * @property \Carbon\Carbon|null           $updated_at
  * @property \App\Models\Organization|null $currentOrganization
- * @property \App\Models\Workspace|null $currentWorkspace
+ * @property \App\Models\Workspace|null    $currentWorkspace
  */
 class User extends Authenticatable
 {
@@ -97,10 +97,10 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
+            'email_verified_at'        => 'datetime',
             'username_last_changed_at' => 'datetime',
-            'password' => 'hashed',
-            'metadata' => 'array',
+            'password'                 => 'hashed',
+            'metadata'                 => 'array',
         ];
     }
 
@@ -109,7 +109,7 @@ class User extends Authenticatable
     // =====================================================
 
     /**
-     * Username history relationship
+     * Username history relationship.
      */
     public function usernameHistory()
     {
@@ -117,7 +117,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user can change username
+     * Check if user can change username.
      */
     public function canChangeUsername(): bool
     {
@@ -125,7 +125,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Get next username change available date
+     * Get next username change available date.
      */
     public function getNextUsernameChangeDate(): ?\Carbon\Carbon
     {
@@ -133,7 +133,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Get formatted username with @ symbol for display
+     * Get formatted username with @ symbol for display.
      */
     public function getDisplayUsernameAttribute(): string
     {
@@ -149,6 +149,7 @@ class User extends Authenticatable
     {
         if ($value === null) {
             $this->attributes['username'] = null;
+
             return;
         }
 
@@ -277,18 +278,16 @@ class User extends Authenticatable
                 if ($effectiveRole) {
                     $workspaceData->push([
                         'workspace' => $workspace,
-                        'role' => $effectiveRole,
+                        'role'      => $effectiveRole,
                     ]);
                 }
             }
         }
 
         // Remove duplicates by workspace ID (keep first occurrence)
-        $uniqueWorkspaces = $workspaceData->unique(function ($item) {
+        return $workspaceData->unique(function ($item) {
             return $item['workspace']->id;
         });
-
-        return $uniqueWorkspaces;
     }
 
     /**
@@ -301,13 +300,13 @@ class User extends Authenticatable
     public function currentOrganizationWorkspaces(): \Illuminate\Database\Eloquent\Collection
     {
         // If no current organization, return empty collection
-        if (! $this->current_organization_id) {
-            return new \Illuminate\Database\Eloquent\Collection;
+        if (!$this->current_organization_id) {
+            return new \Illuminate\Database\Eloquent\Collection();
         }
 
         $organization = Organization::find($this->current_organization_id);
-        if (! $organization) {
-            return new \Illuminate\Database\Eloquent\Collection;
+        if (!$organization) {
+            return new \Illuminate\Database\Eloquent\Collection();
         }
 
         // Get user's direct workspace memberships in this organization
@@ -331,10 +330,10 @@ class User extends Authenticatable
             }
 
             $adminAccessWorkspaces = $query->get()
-                ->each(function ($workspace) use ($organization) {
+                ->each(function ($workspace) use ($organization): void {
                     // Add pivot data for consistency (org admins get manager role)
                     $workspace->setRelation('pivot', (object) [
-                        'role' => WorkspaceRole::MANAGER->value,
+                        'role'      => WorkspaceRole::MANAGER->value,
                         'joined_at' => $this->organizations()
                             ->where('organizations.id', $organization->id)
                             ->first()

@@ -32,10 +32,10 @@ class WelcomeEmailTest extends TestCase
         Queue::fake();
 
         $data = [
-            'first_name' => 'John',
-            'last_name' => 'Doe',
-            'email' => 'john.doe@bsf.io',
-            'password' => 'password123',
+            'first_name'            => 'John',
+            'last_name'             => 'Doe',
+            'email'                 => 'john.doe@bsf.io',
+            'password'              => 'password123',
             'password_confirmation' => 'password123',
         ];
 
@@ -81,21 +81,21 @@ class WelcomeEmailTest extends TestCase
 
         // Create an invitation
         $invitation = \App\Models\Invitation::create([
-            'email' => 'invited@bsf.io',
-            'token' => 'test-invitation-token',
-            'role' => WorkspaceRole::VIEWER->value,
+            'email'        => 'invited@bsf.io',
+            'token'        => 'test-invitation-token',
+            'role'         => WorkspaceRole::VIEWER->value,
             'workspace_id' => $workspace->id,
-            'invited_by' => $existingUser->id,
-            'expires_at' => now()->addDays(7),
+            'invited_by'   => $existingUser->id,
+            'expires_at'   => now()->addDays(7),
         ]);
 
         $data = [
-            'first_name' => 'Invited',
-            'last_name' => 'User',
-            'email' => 'invited@bsf.io',
-            'password' => 'password123',
+            'first_name'            => 'Invited',
+            'last_name'             => 'User',
+            'email'                 => 'invited@bsf.io',
+            'password'              => 'password123',
             'password_confirmation' => 'password123',
-            'invitation_token' => 'test-invitation-token',
+            'invitation_token'      => 'test-invitation-token',
         ];
 
         $response = $this->postJson('/api/v1/register', $data);
@@ -118,7 +118,7 @@ class WelcomeEmailTest extends TestCase
         // Don't fake the queue for this test - we want to test the actual job execution
 
         $user = User::factory()->create([
-            'name' => 'Test User',
+            'name'  => 'Test User',
             'email' => 'test@bsf.io',
         ]);
 

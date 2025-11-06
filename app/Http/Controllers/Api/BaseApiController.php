@@ -15,7 +15,7 @@ abstract class BaseApiController extends Controller
         return response()->json([
             'success' => true,
             'message' => $message,
-            'data' => $data,
+            'data'    => $data,
         ], $code);
     }
 
@@ -24,7 +24,7 @@ abstract class BaseApiController extends Controller
         return response()->json([
             'success' => false,
             'message' => $message,
-            'errors' => $errors,
+            'errors'  => $errors,
         ], $code);
     }
 
@@ -55,14 +55,14 @@ abstract class BaseApiController extends Controller
         return response()->json([
             'success' => true,
             'message' => $message,
-            'data' => $items,
-            'meta' => [
+            'data'    => $items,
+            'meta'    => [
                 'current_page' => $data->currentPage(),
-                'from' => $data->firstItem(),
-                'last_page' => $data->lastPage(),
-                'per_page' => $data->perPage(),
-                'to' => $data->lastItem(),
-                'total' => $data->total(),
+                'from'         => $data->firstItem(),
+                'last_page'    => $data->lastPage(),
+                'per_page'     => $data->perPage(),
+                'to'           => $data->lastItem(),
+                'total'        => $data->total(),
             ],
         ]);
     }
@@ -96,7 +96,7 @@ abstract class BaseApiController extends Controller
         /** @var \App\Models\User|null $user */
         $user = auth()->user();
 
-        if (! $user || ! $user->current_organization_id) {
+        if (!$user || !$user->current_organization_id) {
             return null;
         }
 
@@ -112,7 +112,7 @@ abstract class BaseApiController extends Controller
         /** @var \App\Models\User|null $user */
         $user = auth()->user();
 
-        if (! $user || ! $user->current_workspace_id) {
+        if (!$user || !$user->current_workspace_id) {
             return null;
         }
 
@@ -125,7 +125,7 @@ abstract class BaseApiController extends Controller
      */
     protected function requireOrganizationContext(): ?JsonResponse
     {
-        if (! $this->getCurrentOrganization()) {
+        if (!$this->getCurrentOrganization()) {
             return $this->errorResponse(
                 'Please select an organization first. Use the user session endpoints to set your current organization.',
                 400
@@ -141,7 +141,7 @@ abstract class BaseApiController extends Controller
      */
     protected function requireWorkspaceContext(): ?JsonResponse
     {
-        if (! $this->getCurrentWorkspace()) {
+        if (!$this->getCurrentWorkspace()) {
             return $this->errorResponse(
                 'Please select a workspace first. Use the user session endpoints to set your current workspace.',
                 400
@@ -161,7 +161,7 @@ abstract class BaseApiController extends Controller
         $currentPlan = $organization->getCurrentPlan();
         $planStatus = 'active';
 
-        if (! $currentPlan) {
+        if (!$currentPlan) {
             // Single query to get most recent inactive plan (any status except 'active')
             $inactivePlan = $organization->organizationPlans()
                 ->where('status', '!=', 'active')
@@ -176,8 +176,8 @@ abstract class BaseApiController extends Controller
         }
 
         return [
-            'name' => $currentPlan ? $currentPlan->name : 'No Plan',
-            'slug' => $currentPlan ? $currentPlan->slug : 'none',
+            'name'   => $currentPlan ? $currentPlan->name : 'No Plan',
+            'slug'   => $currentPlan ? $currentPlan->slug : 'none',
             'status' => $planStatus,
         ];
     }
@@ -188,30 +188,31 @@ abstract class BaseApiController extends Controller
      *
      * This should be called BEFORE feature/limit checks for critical operations.
      *
-     * @param  Organization|null  $organization  Optional organization to check (defaults to current org from auth context)
+     * @param Organization|null $organization Optional organization to check (defaults to current org from auth context)
+     *
      * @return JsonResponse|null Error response if no active plan, null if OK
      */
     protected function requireActivePlan(?Organization $organization = null): ?JsonResponse
     {
         // Use provided organization or get from auth context
-        $organization = $organization ?? $this->getCurrentOrganization();
+        $organization ??= $this->getCurrentOrganization();
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->errorResponse('No organization context available', 400);
         }
 
         // Check if organization has an active plan (uses cached method)
-        if (! $organization->hasActivePlan()) {
+        if (!$organization->hasActivePlan()) {
             $planInfo = $this->getPlanInfo($organization);
 
             return $this->errorResponse(
                 "Your {$planInfo['name']} plan is no longer active. Please upgrade to continue using this feature.",
                 403,
                 [
-                    'error_code' => 'plan_inactive',
-                    'plan_name' => $planInfo['name'],
+                    'error_code'       => 'plan_inactive',
+                    'plan_name'        => $planInfo['name'],
                     'upgrade_required' => true,
-                    'trial_expired' => $organization->isTrialExpired(),
+                    'trial_expired'    => $organization->isTrialExpired(),
                 ]
             );
         }
@@ -223,27 +224,28 @@ abstract class BaseApiController extends Controller
      * Check if the organization has reached a plan limit for a feature.
      * Returns an error response if limit is reached, null otherwise.
      *
-     * @param  string  $feature  The feature to check
-     * @param  int  $amount  The amount of usage required
-     * @param  Workspace|null  $workspace  The workspace context (optional)
+     * @param string         $feature   The feature to check
+     * @param int            $amount    The amount of usage required
+     * @param Workspace|null $workspace The workspace context (optional)
+     *
      * @return JsonResponse|null Error response if limit exceeded, null if OK
      */
     protected function checkPlanLimit(string $feature, int $amount = 1, ?Workspace $workspace = null): ?JsonResponse
     {
         $organization = $this->getCurrentOrganization();
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->errorResponse('No organization context available', 400);
         }
 
         // IMPORTANT: Check active plan FIRST before checking limits
         // If plan is expired, canUse() returns false, which looks like a limit issue
-        if (! $organization->hasActivePlan()) {
+        if (!$organization->hasActivePlan()) {
             return $this->requireActivePlan($organization);
         }
 
         // Now check if organization can use the feature (actual limit check)
-        if (! $organization->canUse($feature, $amount, $workspace)) {
+        if (!$organization->canUse($feature, $amount, $workspace)) {
             return $this->planLimitExceededResponse($feature, $organization, $workspace);
         }
 
@@ -254,19 +256,20 @@ abstract class BaseApiController extends Controller
      * Check if the organization has a specific feature enabled.
      * Returns an error response if feature is not available, null otherwise.
      *
-     * @param  string  $feature  The feature to check
+     * @param string $feature The feature to check
+     *
      * @return JsonResponse|null Error response if feature not available, null if OK
      */
     protected function checkFeatureAvailable(string $feature): ?JsonResponse
     {
         $organization = $this->getCurrentOrganization();
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->errorResponse('No organization context available', 400);
         }
 
         // Check if organization has the feature
-        if (! $organization->hasFeature($feature)) {
+        if (!$organization->hasFeature($feature)) {
             $featureConfig = PlanFeature::where('feature', $feature)->first();
             $featureName = $featureConfig->name ?? $feature;
             $planInfo = $this->getPlanInfo($organization);
@@ -275,9 +278,9 @@ abstract class BaseApiController extends Controller
                 "{$featureName} is not available in your current plan",
                 403,
                 [
-                    'feature' => $feature,
-                    'feature_name' => $featureName,
-                    'current_plan' => $planInfo['name'],
+                    'feature'          => $feature,
+                    'feature_name'     => $featureName,
+                    'current_plan'     => $planInfo['name'],
                     'upgrade_required' => true,
                 ]
             );
@@ -289,16 +292,17 @@ abstract class BaseApiController extends Controller
     /**
      * Consume a feature after successful operation.
      *
-     * @param  string  $feature  The feature to consume
-     * @param  int  $amount  The amount to consume
-     * @param  Workspace|null  $workspace  The workspace context (optional)
+     * @param string         $feature   The feature to consume
+     * @param int            $amount    The amount to consume
+     * @param Workspace|null $workspace The workspace context (optional)
+     *
      * @return bool Whether the consumption was successful
      */
     protected function consumeFeature(string $feature, int $amount = 1, ?Workspace $workspace = null): bool
     {
         $organization = $this->getCurrentOrganization();
 
-        if (! $organization) {
+        if (!$organization) {
             return false;
         }
 
@@ -308,9 +312,9 @@ abstract class BaseApiController extends Controller
     /**
      * Unconsume a feature after deletion/rollback.
      *
-     * @param  string  $feature  The feature to unconsume
-     * @param  int  $amount  The amount to unconsume
-     * @param  Workspace|null  $workspace  The workspace context (optional)
+     * @param string         $feature   The feature to unconsume
+     * @param int            $amount    The amount to unconsume
+     * @param Workspace|null $workspace The workspace context (optional)
      */
     protected function unconsumeFeature(string $feature, int $amount = 1, ?Workspace $workspace = null): void
     {
@@ -324,9 +328,9 @@ abstract class BaseApiController extends Controller
     /**
      * Generate a standardized plan limit exceeded response.
      *
-     * @param  string  $feature  The feature that exceeded limit
-     * @param  Organization  $organization  The organization
-     * @param  Workspace|null  $workspace  The workspace context
+     * @param string         $feature      The feature that exceeded limit
+     * @param Organization   $organization The organization
+     * @param Workspace|null $workspace    The workspace context
      */
     protected function planLimitExceededResponse(string $feature, Organization $organization, ?Workspace $workspace = null): JsonResponse
     {
@@ -347,14 +351,14 @@ abstract class BaseApiController extends Controller
             $message,
             403,
             [
-                'error_code' => 'plan_limit_exceeded',
-                'feature' => $feature,
-                'feature_name' => $featureName,
-                'limit' => $limit,
-                'current_usage' => $current,
-                'remaining' => $remaining,
-                'percentage_used' => $organization->getUsagePercentage($feature, $workspace),
-                'plan' => $this->getPlanInfo($organization),
+                'error_code'       => 'plan_limit_exceeded',
+                'feature'          => $feature,
+                'feature_name'     => $featureName,
+                'limit'            => $limit,
+                'current_usage'    => $current,
+                'remaining'        => $remaining,
+                'percentage_used'  => $organization->getUsagePercentage($feature, $workspace),
+                'plan'             => $this->getPlanInfo($organization),
                 'upgrade_required' => true,
             ]
         );
@@ -363,29 +367,30 @@ abstract class BaseApiController extends Controller
     /**
      * Get usage summary for a specific feature.
      *
-     * @param  string  $feature  The feature to check
-     * @param  Workspace|null  $workspace  The workspace context
+     * @param string         $feature   The feature to check
+     * @param Workspace|null $workspace The workspace context
+     *
      * @return array{limit: int|null, current: int, remaining: int|null, percentage: float, has_feature: bool}
      */
     protected function getFeatureUsage(string $feature, ?Workspace $workspace = null): array
     {
         $organization = $this->getCurrentOrganization();
 
-        if (! $organization) {
+        if (!$organization) {
             return [
-                'limit' => null,
-                'current' => 0,
-                'remaining' => null,
-                'percentage' => 0,
+                'limit'       => null,
+                'current'     => 0,
+                'remaining'   => null,
+                'percentage'  => 0,
                 'has_feature' => false,
             ];
         }
 
         return [
-            'limit' => $organization->getLimit($feature),
-            'current' => $organization->getCurrentUsage($feature, $workspace),
-            'remaining' => $organization->getRemainingUsage($feature, $workspace),
-            'percentage' => $organization->getUsagePercentage($feature, $workspace),
+            'limit'       => $organization->getLimit($feature),
+            'current'     => $organization->getCurrentUsage($feature, $workspace),
+            'remaining'   => $organization->getRemainingUsage($feature, $workspace),
+            'percentage'  => $organization->getUsagePercentage($feature, $workspace),
             'has_feature' => $organization->hasFeature($feature),
         ];
     }
@@ -394,20 +399,21 @@ abstract class BaseApiController extends Controller
      * Check team member limits for a workspace.
      * Returns an error response if limit is exceeded, null otherwise.
      *
-     * @param  Workspace  $workspace  The workspace context
-     * @param  int  $newMemberCount  Number of new members being added
+     * @param Workspace $workspace      The workspace context
+     * @param int       $newMemberCount Number of new members being added
+     *
      * @return JsonResponse|null Error response if limit exceeded, null if OK
      */
     protected function checkTeamMemberLimits(Workspace $workspace, int $newMemberCount = 1): ?JsonResponse
     {
         $organization = $this->getCurrentOrganization();
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->errorResponse('No organization context available', 400);
         }
 
         // IMPORTANT: Check active plan FIRST before checking limits
-        if (! $organization->hasActivePlan()) {
+        if (!$organization->hasActivePlan()) {
             return $this->requireActivePlan($organization);
         }
 
@@ -415,7 +421,7 @@ abstract class BaseApiController extends Controller
         $pendingInvitationCount = $workspace->invitations()->where('status', 'pending')->count();
         $totalAfterAddition = $currentMemberCount + $pendingInvitationCount + $newMemberCount;
 
-        if (! $organization->canUse('team_members', $totalAfterAddition)) {
+        if (!$organization->canUse('team_members', $totalAfterAddition)) {
             $limit = $organization->getLimit('team_members');
             $available = max(0, $limit - $currentMemberCount - $pendingInvitationCount);
 
@@ -423,16 +429,16 @@ abstract class BaseApiController extends Controller
                 "Team member limit reached. Your plan allows {$limit} members. You can invite {$available} more member(s).",
                 403,
                 [
-                    'error_code' => 'team_member_limit_exceeded',
-                    'feature' => 'team_members',
-                    'feature_name' => 'Team Members',
-                    'limit' => $limit,
-                    'current_members' => $currentMemberCount,
+                    'error_code'          => 'team_member_limit_exceeded',
+                    'feature'             => 'team_members',
+                    'feature_name'        => 'Team Members',
+                    'limit'               => $limit,
+                    'current_members'     => $currentMemberCount,
                     'pending_invitations' => $pendingInvitationCount,
-                    'requested' => $newMemberCount,
-                    'available_slots' => $available,
-                    'plan' => $this->getPlanInfo($organization),
-                    'upgrade_required' => true,
+                    'requested'           => $newMemberCount,
+                    'available_slots'     => $available,
+                    'plan'                => $this->getPlanInfo($organization),
+                    'upgrade_required'    => true,
                 ]
             );
         }
@@ -444,7 +450,8 @@ abstract class BaseApiController extends Controller
      * Check connection limits for a workspace.
      * Returns an error response if limit is exceeded, null otherwise.
      *
-     * @param  Workspace  $workspace  The workspace context
+     * @param Workspace $workspace The workspace context
+     *
      * @return JsonResponse|null Error response if limit exceeded, null if OK
      */
     protected function checkConnectionLimits(Workspace $workspace): ?JsonResponse

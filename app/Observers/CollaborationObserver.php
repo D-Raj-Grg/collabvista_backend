@@ -40,11 +40,11 @@ class CollaborationObserver
 
         $message = Message::create([
             'collaboration_id' => $collaboration->id,
-            'sender_id' => null,
-            'receiver_id' => null,
-            'is_system' => true,
-            'message' => "🤝 New Collaboration Started: {$campaignTitle}",
-            'attachments' => null,
+            'sender_id'        => null,
+            'receiver_id'      => null,
+            'is_system'        => true,
+            'message'          => "🤝 New Collaboration Started: {$campaignTitle}",
+            'attachments'      => null,
         ]);
 
         $message->load('collaboration');

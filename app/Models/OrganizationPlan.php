@@ -36,15 +36,15 @@ class OrganizationPlan extends Pivot
     ];
 
     protected $casts = [
-        'is_revoked' => 'boolean',
-        'revoked_at' => 'datetime',
-        'started_at' => 'datetime',
-        'ends_at' => 'datetime',
-        'trial_start' => 'datetime',
-        'trial_end' => 'datetime',
-        'quantity' => 'integer',
+        'is_revoked'     => 'boolean',
+        'revoked_at'     => 'datetime',
+        'started_at'     => 'datetime',
+        'ends_at'        => 'datetime',
+        'trial_start'    => 'datetime',
+        'trial_end'      => 'datetime',
+        'quantity'       => 'integer',
         'charging_price' => 'decimal:2',
-        'metadata' => 'array',
+        'metadata'       => 'array',
     ];
 
     /**
@@ -123,15 +123,15 @@ class OrganizationPlan extends Pivot
     /**
      * Boot method to clear cache on model events.
      */
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
-        static::saved(function ($model) {
+        static::saved(function ($model): void {
             $model->clearCache();
         });
 
-        static::deleted(function ($model) {
+        static::deleted(function ($model): void {
             $model->clearCache();
         });
     }

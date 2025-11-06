@@ -10,31 +10,31 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * @property int $id
- * @property string $uuid
- * @property int|null $campaign_id
- * @property int $creator_id
- * @property int $brand_id
- * @property int|null $service_id
- * @property string|null $brief
- * @property array|null $deliverables
- * @property float $agreed_price
+ * @property int                 $id
+ * @property string              $uuid
+ * @property int|null            $campaign_id
+ * @property int                 $creator_id
+ * @property int                 $brand_id
+ * @property int|null            $service_id
+ * @property string|null         $brief
+ * @property array|null          $deliverables
+ * @property float               $agreed_price
  * @property \Carbon\Carbon|null $deadline
- * @property int $allowed_revisions
- * @property int $revision_count
- * @property string $status
- * @property string $payment_status
- * @property int|null $payment_id
- * @property string $conversation_status
+ * @property int                 $allowed_revisions
+ * @property int                 $revision_count
+ * @property string              $status
+ * @property string              $payment_status
+ * @property int|null            $payment_id
+ * @property string              $conversation_status
  * @property \Carbon\Carbon|null $conversation_status_changed_at
- * @property int|null $conversation_status_changed_by
- * @property int|null $creator_rating
- * @property string|null $creator_review
- * @property int|null $brand_rating
- * @property string|null $brand_review
+ * @property int|null            $conversation_status_changed_by
+ * @property int|null            $creator_rating
+ * @property string|null         $creator_review
+ * @property int|null            $brand_rating
+ * @property string|null         $brand_review
  * @property \Carbon\Carbon|null $disputed_at
- * @property string|null $dispute_reason
- * @property string|null $admin_notes
+ * @property string|null         $dispute_reason
+ * @property string|null         $admin_notes
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property \Carbon\Carbon|null $deleted_at
@@ -68,19 +68,45 @@ class Collaboration extends Model
         'brand_review',
         'disputed_at',
         'dispute_reason',
+        'disputed_by',
+        'disputed_by_party',
+        'dispute_category',
+        'dispute_severity',
+        'admin_first_viewed_at',
+        'admin_assigned_to',
         'admin_notes',
+        'resolution_type',
+        'creator_percentage',
+        'brand_percentage',
+        'creator_payout',
+        'brand_refund',
+        'resolved_at',
+        'resolved_by',
+        'resolution_notes',
+        'creator_resolution_rating',
+        'brand_resolution_rating',
+        'creator_resolution_feedback',
+        'brand_resolution_feedback',
     ];
 
     protected $casts = [
-        'deliverables' => 'array',
-        'agreed_price' => 'decimal:2',
-        'deadline' => 'date',
-        'allowed_revisions' => 'integer',
-        'revision_count' => 'integer',
-        'creator_rating' => 'integer',
-        'brand_rating' => 'integer',
-        'disputed_at' => 'datetime',
+        'deliverables'                   => 'array',
+        'agreed_price'                   => 'decimal:2',
+        'deadline'                       => 'date',
+        'allowed_revisions'              => 'integer',
+        'revision_count'                 => 'integer',
+        'creator_rating'                 => 'integer',
+        'brand_rating'                   => 'integer',
+        'disputed_at'                    => 'datetime',
+        'admin_first_viewed_at'          => 'datetime',
         'conversation_status_changed_at' => 'datetime',
+        'creator_percentage'             => 'decimal:2',
+        'brand_percentage'               => 'decimal:2',
+        'creator_payout'                 => 'decimal:2',
+        'brand_refund'                   => 'decimal:2',
+        'resolved_at'                    => 'datetime',
+        'creator_resolution_rating'      => 'integer',
+        'brand_resolution_rating'        => 'integer',
     ];
 
     protected $hidden = [
@@ -138,6 +164,38 @@ class Collaboration extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class);
+    }
+
+    /**
+     * Get the dispute history for the collaboration.
+     */
+    public function disputeHistory(): HasMany
+    {
+        return $this->hasMany(DisputeHistory::class);
+    }
+
+    /**
+     * Get the dispute evidence for the collaboration.
+     */
+    public function disputeEvidence(): HasMany
+    {
+        return $this->hasMany(DisputeEvidence::class);
+    }
+
+    /**
+     * Get the user who raised the dispute.
+     */
+    public function disputedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'disputed_by');
+    }
+
+    /**
+     * Get the admin assigned to the dispute.
+     */
+    public function adminAssigned(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'admin_assigned_to');
     }
 
     /**
@@ -267,12 +325,12 @@ class Collaboration extends Model
     {
         $validStatuses = ['ACTIVE', 'COMPLETED', 'ARCHIVED'];
 
-        if (! in_array($status, $validStatuses)) {
+        if (!in_array($status, $validStatuses)) {
             return false;
         }
 
         $this->update([
-            'conversation_status' => $status,
+            'conversation_status'            => $status,
             'conversation_status_changed_at' => now(),
             'conversation_status_changed_by' => $user->id,
         ]);
@@ -280,12 +338,12 @@ class Collaboration extends Model
         // Log system message
         Message::create([
             'collaboration_id' => $this->id,
-            'sender_id' => $user->id,
-            'receiver_id' => $user->user_type === 'CREATOR'
+            'sender_id'        => $user->id,
+            'receiver_id'      => $user->user_type === 'CREATOR'
                 ? $this->brand->owner_id
                 : $this->creator_id,
             'is_system' => true,
-            'message' => "Conversation marked as ".strtolower($status)." by {$user->name}",
+            'message'   => 'Conversation marked as ' . strtolower($status) . " by {$user->name}",
         ]);
 
         return true;

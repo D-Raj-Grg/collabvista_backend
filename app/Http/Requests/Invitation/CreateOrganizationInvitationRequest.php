@@ -20,11 +20,11 @@ class CreateOrganizationInvitationRequest extends FormRequest
      */
     public function withValidator(\Illuminate\Validation\Validator $validator): void
     {
-        $validator->after(function ($validator) {
+        $validator->after(function ($validator): void {
             $user = $this->user();
             $organization = $user?->currentOrganization;
 
-            if (! $user || ! $organization) {
+            if (!$user || !$organization) {
                 return;
             }
 
@@ -63,7 +63,7 @@ class CreateOrganizationInvitationRequest extends FormRequest
 
                             // Check role - only viewer or editor allowed
                             $assignedRole = $assignment['role'] ?? null;
-                            if (! in_array($assignedRole, [WorkspaceRole::VIEWER->value, WorkspaceRole::EDITOR->value])) {
+                            if (!in_array($assignedRole, [WorkspaceRole::VIEWER->value, WorkspaceRole::EDITOR->value])) {
                                 $validator->errors()->add(
                                     "workspace_assignments.{$index}.role",
                                     'You can only assign "viewer" or "editor" workspace roles.'
@@ -84,8 +84,8 @@ class CreateOrganizationInvitationRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'email' => 'required|email|max:255',
-            'role' => 'required|in:admin,member',
+            'email'   => 'required|email|max:255',
+            'role'    => 'required|in:admin,member',
             'message' => 'nullable|string|max:500',
         ];
 
@@ -93,7 +93,7 @@ class CreateOrganizationInvitationRequest extends FormRequest
         if ($this->input('role') === 'member') {
             $rules['workspace_assignments'] = 'required|array|min:1';
             $rules['workspace_assignments.*.workspace_id'] = 'required|uuid';
-            $rules['workspace_assignments.*.role'] = 'required|in:'.implode(',', WorkspaceRole::values());
+            $rules['workspace_assignments.*.role'] = 'required|in:' . implode(',', WorkspaceRole::values());
         } else {
             // Admins don't need workspace assignments
             $rules['workspace_assignments'] = 'nullable|array';
@@ -110,18 +110,18 @@ class CreateOrganizationInvitationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Email address is required.',
-            'email.email' => 'Please provide a valid email address.',
-            'email.max' => 'Email address cannot exceed 255 characters.',
-            'role.required' => 'Organization role is required.',
-            'role.in' => 'Organization role must be either admin or member.',
-            'workspace_assignments.required' => 'Members must be assigned to at least one workspace.',
-            'workspace_assignments.min' => 'Members must be assigned to at least one workspace.',
+            'email.required'                                => 'Email address is required.',
+            'email.email'                                   => 'Please provide a valid email address.',
+            'email.max'                                     => 'Email address cannot exceed 255 characters.',
+            'role.required'                                 => 'Organization role is required.',
+            'role.in'                                       => 'Organization role must be either admin or member.',
+            'workspace_assignments.required'                => 'Members must be assigned to at least one workspace.',
+            'workspace_assignments.min'                     => 'Members must be assigned to at least one workspace.',
             'workspace_assignments.*.workspace_id.required' => 'Workspace ID is required for each assignment.',
-            'workspace_assignments.*.workspace_id.uuid' => 'Workspace ID must be a valid UUID.',
-            'workspace_assignments.*.role.required' => 'Workspace role is required for each assignment.',
-            'workspace_assignments.*.role.in' => 'Workspace role must be one of: '.implode(', ', WorkspaceRole::values()).'.',
-            'message.max' => 'Message cannot exceed 500 characters.',
+            'workspace_assignments.*.workspace_id.uuid'     => 'Workspace ID must be a valid UUID.',
+            'workspace_assignments.*.role.required'         => 'Workspace role is required for each assignment.',
+            'workspace_assignments.*.role.in'               => 'Workspace role must be one of: ' . implode(', ', WorkspaceRole::values()) . '.',
+            'message.max'                                   => 'Message cannot exceed 500 characters.',
         ];
     }
 }

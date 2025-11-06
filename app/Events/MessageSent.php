@@ -11,14 +11,17 @@ use Illuminate\Queue\SerializesModels;
 
 class MessageSent implements ShouldBroadcastNow
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
+    use Dispatchable;
+    use InteractsWithSockets;
+    use SerializesModels;
 
     /**
      * Create a new event instance.
      */
     public function __construct(
         public Message $message
-    ) {}
+    ) {
+    }
 
     /**
      * Get the channels the event should broadcast on.
@@ -31,7 +34,7 @@ class MessageSent implements ShouldBroadcastNow
         // This allows messages from all collaborations between the same partners to share a channel
         $ids = [$this->message->sender_id, $this->message->receiver_id];
         sort($ids);
-        $channelName = 'conversation.'.implode('-', $ids);
+        $channelName = 'conversation.' . implode('-', $ids);
 
         return [
             new PrivateChannel($channelName),
@@ -53,24 +56,24 @@ class MessageSent implements ShouldBroadcastNow
     {
         return [
             'message' => [
-                'id' => $this->message->id,
-                'uuid' => $this->message->uuid,
-                'sender_id' => $this->message->sender_id,
+                'id'          => $this->message->id,
+                'uuid'        => $this->message->uuid,
+                'sender_id'   => $this->message->sender_id,
                 'receiver_id' => $this->message->receiver_id,
-                'is_system' => $this->message->is_system,
-                'message' => $this->message->message,
+                'is_system'   => $this->message->is_system,
+                'message'     => $this->message->message,
                 'attachments' => $this->message->attachments,
-                'read_at' => $this->message->read_at,
-                'created_at' => $this->message->created_at->toIso8601String(),
-                'sender' => $this->message->sender ? [
-                    'uuid' => $this->message->sender->uuid,
-                    'name' => $this->message->sender->name,
-                    'first_name' => $this->message->sender->first_name,
-                    'last_name' => $this->message->sender->last_name,
+                'read_at'     => $this->message->read_at,
+                'created_at'  => $this->message->created_at->toIso8601String(),
+                'sender'      => $this->message->sender ? [
+                    'uuid'          => $this->message->sender->uuid,
+                    'name'          => $this->message->sender->name,
+                    'first_name'    => $this->message->sender->first_name,
+                    'last_name'     => $this->message->sender->last_name,
                     'profile_image' => $this->message->sender->profile_image,
                 ] : null,
                 'collaboration' => [
-                    'uuid' => $this->message->collaboration->uuid,
+                    'uuid'  => $this->message->collaboration->uuid,
                     'brief' => $this->message->collaboration->brief,
                 ],
             ],

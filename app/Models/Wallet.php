@@ -41,11 +41,11 @@ class Wallet extends Model
     /**
      * Credit amount to wallet with atomic transaction.
      *
-     * @param  float  $amount  Amount to credit
-     * @param  string  $description  Transaction description
-     * @param  string|null  $relatedType  Related model type (e.g., 'App\Models\Collaboration')
-     * @param  int|null  $relatedId  Related model ID
-     * @param  array|null  $metadata  Additional metadata
+     * @param float       $amount      Amount to credit
+     * @param string      $description Transaction description
+     * @param string|null $relatedType Related model type (e.g., 'App\Models\Collaboration')
+     * @param int|null    $relatedId   Related model ID
+     * @param array|null  $metadata    Additional metadata
      */
     public function credit(
         float $amount,
@@ -62,13 +62,13 @@ class Wallet extends Model
             $wallet->update(['balance' => $newBalance]);
 
             return $wallet->transactions()->create([
-                'type' => 'CREDIT',
-                'amount' => $amount,
+                'type'          => 'CREDIT',
+                'amount'        => $amount,
                 'balance_after' => $newBalance,
-                'description' => $description,
-                'related_type' => $relatedType,
-                'related_id' => $relatedId,
-                'metadata' => $metadata,
+                'description'   => $description,
+                'related_type'  => $relatedType,
+                'related_id'    => $relatedId,
+                'metadata'      => $metadata,
             ]);
         });
     }
@@ -76,11 +76,11 @@ class Wallet extends Model
     /**
      * Debit amount from wallet with atomic transaction.
      *
-     * @param  float  $amount  Amount to debit
-     * @param  string  $description  Transaction description
-     * @param  string|null  $relatedType  Related model type
-     * @param  int|null  $relatedId  Related model ID
-     * @param  array|null  $metadata  Additional metadata
+     * @param float       $amount      Amount to debit
+     * @param string      $description Transaction description
+     * @param string|null $relatedType Related model type
+     * @param int|null    $relatedId   Related model ID
+     * @param array|null  $metadata    Additional metadata
      *
      * @throws \Exception If insufficient balance
      */
@@ -103,13 +103,13 @@ class Wallet extends Model
             $wallet->update(['balance' => $newBalance]);
 
             return $wallet->transactions()->create([
-                'type' => 'DEBIT',
-                'amount' => $amount,
+                'type'          => 'DEBIT',
+                'amount'        => $amount,
                 'balance_after' => $newBalance,
-                'description' => $description,
-                'related_type' => $relatedType,
-                'related_id' => $relatedId,
-                'metadata' => $metadata,
+                'description'   => $description,
+                'related_type'  => $relatedType,
+                'related_id'    => $relatedId,
+                'metadata'      => $metadata,
             ]);
         });
     }
@@ -117,7 +117,7 @@ class Wallet extends Model
     /**
      * Check if wallet has sufficient balance.
      *
-     * @param  float  $amount  Amount to check
+     * @param float $amount Amount to check
      */
     public function hasSufficientBalance(float $amount): bool
     {
@@ -127,8 +127,8 @@ class Wallet extends Model
     /**
      * Get or create wallet for a user.
      *
-     * @param  int  $userId  User ID
-     * @param  string  $currency  Currency code (default: NPR)
+     * @param int    $userId   User ID
+     * @param string $currency Currency code (default: NPR)
      */
     public static function getOrCreate(int $userId, string $currency = 'NPR'): self
     {

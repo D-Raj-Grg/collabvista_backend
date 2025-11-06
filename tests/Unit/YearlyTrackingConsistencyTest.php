@@ -5,7 +5,7 @@ use App\Models\Plan;
 use App\Models\PlanFeature;
 use App\Models\User;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->user = User::factory()->create();
     $this->organization = Organization::factory()->create(['owner_id' => $this->user->id]);
 
@@ -19,31 +19,31 @@ beforeEach(function () {
     PlanFeature::updateOrCreate(
         ['feature' => 'unique_visitors'],
         [
-            'name' => 'Unique Visitors',
-            'description' => 'Number of unique visitors per year',
-            'type' => 'limit',
-            'period' => 'yearly',
-            'category' => 'tracking',
+            'name'           => 'Unique Visitors',
+            'description'    => 'Number of unique visitors per year',
+            'type'           => 'limit',
+            'period'         => 'yearly',
+            'category'       => 'tracking',
             'tracking_scope' => 'organization',
-            'is_active' => true,
+            'is_active'      => true,
         ]
     );
 
     // Attach plan with limit
     $this->organization->attachPlan($this->plan, [
-        'status' => 'active',
+        'status'     => 'active',
         'started_at' => now()->subDays(5), // Plan started 5 days ago
     ]);
 
     $this->plan->limits()->create([
-        'feature' => 'unique_visitors',
-        'value' => '10000',
-        'type' => 'limit',
+        'feature'        => 'unique_visitors',
+        'value'          => '10000',
+        'type'           => 'limit',
         'tracking_scope' => 'organization',
     ]);
 });
 
-test('yearly tracking uses consistent anchor date for multiple consumptions', function () {
+test('yearly tracking uses consistent anchor date for multiple consumptions', function (): void {
     // Consume feature multiple times on different "days"
     $this->organization->consumeFeature('unique_visitors', 100);
 
@@ -65,7 +65,7 @@ test('yearly tracking uses consistent anchor date for multiple consumptions', fu
     expect($trackingRecords->first()->current_usage)->toBe(225); // 100 + 50 + 75
 });
 
-test('yearly tracking period starts from plan start date', function () {
+test('yearly tracking period starts from plan start date', function (): void {
     $this->organization->consumeFeature('unique_visitors', 100);
 
     $tracking = $this->organization->usageTracking()
@@ -88,15 +88,15 @@ test('yearly tracking period starts from plan start date', function () {
     expect($tracking->period_ends_at->format('Y-m-d H:i'))->toBe($planStartDate->copy()->addYear()->format('Y-m-d H:i'));
 });
 
-test('expired yearly tracking creates new record for next period', function () {
+test('expired yearly tracking creates new record for next period', function (): void {
     // Create an expired tracking record
     $expiredTracking = $this->organization->usageTracking()->create([
-        'feature' => 'unique_visitors',
-        'workspace_id' => null,
-        'period_type' => 'yearly',
+        'feature'          => 'unique_visitors',
+        'workspace_id'     => null,
+        'period_type'      => 'yearly',
         'period_starts_at' => now()->subYear()->subDay(),
-        'period_ends_at' => now()->subDay(), // Expired yesterday
-        'current_usage' => 5000,
+        'period_ends_at'   => now()->subDay(), // Expired yesterday
+        'current_usage'    => 5000,
     ]);
 
     // Consume feature now (after expiry)
@@ -114,10 +114,10 @@ test('expired yearly tracking creates new record for next period', function () {
     expect($activeTracking->first()->current_usage)->toBe(100); // Fresh start
 });
 
-test('multiple organizations have independent yearly tracking', function () {
+test('multiple organizations have independent yearly tracking', function (): void {
     $org2 = Organization::factory()->create(['owner_id' => $this->user->id]);
     $org2->attachPlan($this->plan, [
-        'status' => 'active',
+        'status'     => 'active',
         'started_at' => now()->subDays(10), // Different start date
     ]);
 

@@ -21,9 +21,9 @@ class WorkspaceUser extends Model
     ];
 
     protected $casts = [
-        'joined_at' => 'datetime',
+        'joined_at'    => 'datetime',
         'capabilities' => 'array',
-        'role' => WorkspaceRole::class,
+        'role'         => WorkspaceRole::class,
     ];
 
     /**
@@ -101,7 +101,8 @@ class WorkspaceUser extends Model
     /**
      * Scope to get manager users.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<WorkspaceUser>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<WorkspaceUser> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<WorkspaceUser>
      */
     public function scopeManagers($query)
@@ -112,7 +113,8 @@ class WorkspaceUser extends Model
     /**
      * Scope to get editor users.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<WorkspaceUser>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<WorkspaceUser> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<WorkspaceUser>
      */
     public function scopeEditors($query)
@@ -123,7 +125,8 @@ class WorkspaceUser extends Model
     /**
      * Scope to get viewer users.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<WorkspaceUser>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<WorkspaceUser> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<WorkspaceUser>
      */
     public function scopeViewers($query)
@@ -194,7 +197,7 @@ class WorkspaceUser extends Model
      */
     public function hasCapability(string $capability): bool
     {
-        if (! $this->capabilities) {
+        if (!$this->capabilities) {
             return false;
         }
 
@@ -208,7 +211,7 @@ class WorkspaceUser extends Model
     {
         $capabilities = $this->capabilities ?? [];
 
-        if (! in_array($capability, $capabilities)) {
+        if (!in_array($capability, $capabilities)) {
             $capabilities[] = $capability;
             $this->update(['capabilities' => $capabilities]);
         }
@@ -219,7 +222,7 @@ class WorkspaceUser extends Model
      */
     public function removeCapability(string $capability): void
     {
-        if (! $this->capabilities) {
+        if (!$this->capabilities) {
             return;
         }
 

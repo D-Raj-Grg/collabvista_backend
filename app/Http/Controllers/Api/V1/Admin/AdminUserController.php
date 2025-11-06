@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 class AdminUserController extends BaseApiController
 {
     /**
-     * Get all users
+     * Get all users.
      *
      * List all users with filtering options.
      *
@@ -33,7 +33,7 @@ class AdminUserController extends BaseApiController
 
         if ($request->has('search')) {
             $search = $request->search;
-            $query->where(function ($q) use ($search) {
+            $query->where(function ($q) use ($search): void {
                 $q->where('first_name', 'like', "%{$search}%")
                     ->orWhere('last_name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%");
@@ -47,7 +47,7 @@ class AdminUserController extends BaseApiController
     }
 
     /**
-     * Get user details
+     * Get user details.
      */
     public function show(string $uuid): JsonResponse
     {
@@ -59,37 +59,53 @@ class AdminUserController extends BaseApiController
     }
 
     /**
-     * Suspend user
+     * Suspend user.
      */
     public function suspend(string $uuid, Request $request): JsonResponse
     {
+        $request->validate([
+            'reason' => 'required|string|min:10',
+        ]);
+
         $user = User::where('uuid', $uuid)->firstOrFail();
 
-        // Implement suspension logic here (add suspended_at field to users table)
+        $user->update([
+            'is_suspended'     => true,
+            'suspended_at'     => now(),
+            'suspended_reason' => $request->reason,
+        ]);
 
-        return $this->successResponse(null, 'User suspended successfully');
+        // TODO: Send suspension notification email to user
+
+        return $this->successResponse($user, 'User suspended successfully');
     }
 
     /**
-     * Unsuspend user
+     * Unsuspend user.
      */
     public function unsuspend(string $uuid): JsonResponse
     {
         $user = User::where('uuid', $uuid)->firstOrFail();
 
-        // Implement unsuspension logic here
+        $user->update([
+            'is_suspended'     => false,
+            'suspended_at'     => null,
+            'suspended_reason' => null,
+        ]);
 
-        return $this->successResponse(null, 'User unsuspended successfully');
+        // TODO: Send unsuspension notification email to user
+
+        return $this->successResponse($user, 'User unsuspended successfully');
     }
 
     /**
-     * Verify user
+     * Verify user.
      */
     public function verify(string $uuid): JsonResponse
     {
         $user = User::where('uuid', $uuid)->firstOrFail();
 
-        if (! $user->hasVerifiedEmail()) {
+        if (!$user->hasVerifiedEmail()) {
             $user->markEmailAsVerified();
         }
 
@@ -97,7 +113,7 @@ class AdminUserController extends BaseApiController
     }
 
     /**
-     * Delete user
+     * Delete user.
      */
     public function destroy(string $uuid): JsonResponse
     {

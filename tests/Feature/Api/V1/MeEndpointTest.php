@@ -37,10 +37,10 @@ class MeEndpointTest extends TestCase
     {
         // Create a user with organizations and workspaces
         $user = User::factory()->create([
-            'name' => 'John Doe',
+            'name'       => 'John Doe',
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'email' => 'john@example.com',
+            'last_name'  => 'Doe',
+            'email'      => 'john@example.com',
         ]);
 
         // Create a plan
@@ -48,9 +48,9 @@ class MeEndpointTest extends TestCase
 
         // Create an organization owned by the user
         $organization = Organization::factory()->create([
-            'name' => 'My Organization',
+            'name'     => 'My Organization',
             'owner_id' => $user->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         // Add user to organization as owner
@@ -58,13 +58,13 @@ class MeEndpointTest extends TestCase
 
         // Create a workspace in the organization
         $workspace = Workspace::factory()->create([
-            'name' => 'My Workspace',
+            'name'            => 'My Workspace',
             'organization_id' => $organization->id,
         ]);
 
         // Add user to workspace as manager (equivalent to old 'owner' role)
         $workspace->users()->attach($user->id, [
-            'role' => WorkspaceRole::MANAGER->value,
+            'role'      => WorkspaceRole::MANAGER->value,
             'joined_at' => now(),
         ]);
 
@@ -139,7 +139,7 @@ class MeEndpointTest extends TestCase
         $workspace = Workspace::factory()->create(['organization_id' => $organization->id]);
 
         $workspace->users()->attach($user->id, [
-            'role' => WorkspaceRole::EDITOR->value,
+            'role'      => WorkspaceRole::EDITOR->value,
             'joined_at' => now(),
         ]);
 
@@ -171,9 +171,9 @@ class MeEndpointTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
-                    'organizations' => [],
-                    'workspaces' => [],
+                'data'    => [
+                    'organizations'                 => [],
+                    'workspaces'                    => [],
                     'current_workspace_permissions' => [],
                 ],
             ]);
@@ -208,7 +208,7 @@ class MeEndpointTest extends TestCase
             'organization_id' => $accessibleOrg->id,
         ]);
         $workspace->users()->attach($user->id, [
-            'role' => WorkspaceRole::VIEWER->value,
+            'role'      => WorkspaceRole::VIEWER->value,
             'joined_at' => now(),
         ]);
 
@@ -246,11 +246,11 @@ class MeEndpointTest extends TestCase
 
         $user->update([
             'current_organization_id' => $organization->id,
-            'current_workspace_id' => $workspace->id,
+            'current_workspace_id'    => $workspace->id,
         ]);
 
         $workspace->users()->attach($user->id, [
-            'role' => WorkspaceRole::MANAGER->value,
+            'role'      => WorkspaceRole::MANAGER->value,
             'joined_at' => now(),
         ]);
 
@@ -302,11 +302,11 @@ class MeEndpointTest extends TestCase
 
         $user->update([
             'current_organization_id' => $organization->id,
-            'current_workspace_id' => $workspace->id,
+            'current_workspace_id'    => $workspace->id,
         ]);
 
         $workspace->users()->attach($user->id, [
-            'role' => WorkspaceRole::VIEWER->value,
+            'role'      => WorkspaceRole::VIEWER->value,
             'joined_at' => now(),
         ]);
 
@@ -328,7 +328,7 @@ class MeEndpointTest extends TestCase
     {
         $user = User::factory()->create([
             'current_organization_id' => null,
-            'current_workspace_id' => null,
+            'current_workspace_id'    => null,
         ]);
 
         Sanctum::actingAs($user);
@@ -356,7 +356,7 @@ class MeEndpointTest extends TestCase
 
         $user->update([
             'current_organization_id' => $organization->id,
-            'current_workspace_id' => $workspace->id,
+            'current_workspace_id'    => $workspace->id,
         ]);
 
         // Organization owner is not a direct member of workspace
@@ -411,7 +411,7 @@ class MeEndpointTest extends TestCase
 
         $user->update([
             'current_organization_id' => $organization->id,
-            'current_workspace_id' => $workspace->id,
+            'current_workspace_id'    => $workspace->id,
         ]);
 
         // User is not a member of the workspace and not organization owner
@@ -441,11 +441,11 @@ class MeEndpointTest extends TestCase
 
         $user->update([
             'current_organization_id' => $organization->id,
-            'current_workspace_id' => $workspace->id,
+            'current_workspace_id'    => $workspace->id,
         ]);
 
         $workspace->users()->attach($user->id, [
-            'role' => WorkspaceRole::MANAGER->value,
+            'role'      => WorkspaceRole::MANAGER->value,
             'joined_at' => now(),
         ]);
 
@@ -482,12 +482,12 @@ class MeEndpointTest extends TestCase
 
         // Create multiple workspaces in the organization
         $workspace1 = Workspace::factory()->create([
-            'name' => 'Workspace 1',
+            'name'            => 'Workspace 1',
             'organization_id' => $organization->id,
         ]);
 
         $workspace2 = Workspace::factory()->create([
-            'name' => 'Workspace 2',
+            'name'            => 'Workspace 2',
             'organization_id' => $organization->id,
         ]);
 
@@ -495,7 +495,7 @@ class MeEndpointTest extends TestCase
         $member = User::factory()->create();
         $organization->addUser($member, OrganizationRole::MEMBER);
         $workspace1->users()->attach($member->id, [
-            'role' => WorkspaceRole::VIEWER->value,
+            'role'      => WorkspaceRole::VIEWER->value,
             'joined_at' => now(),
         ]);
 
@@ -537,12 +537,12 @@ class MeEndpointTest extends TestCase
 
         // Create multiple workspaces in the organization
         $workspace1 = Workspace::factory()->create([
-            'name' => 'Workspace 1',
+            'name'            => 'Workspace 1',
             'organization_id' => $organization->id,
         ]);
 
         $workspace2 = Workspace::factory()->create([
-            'name' => 'Workspace 2',
+            'name'            => 'Workspace 2',
             'organization_id' => $organization->id,
         ]);
 
@@ -550,7 +550,7 @@ class MeEndpointTest extends TestCase
         $member = User::factory()->create();
         $organization->addUser($member, OrganizationRole::MEMBER);
         $workspace1->users()->attach($member->id, [
-            'role' => WorkspaceRole::VIEWER->value,
+            'role'      => WorkspaceRole::VIEWER->value,
             'joined_at' => now(),
         ]);
 
@@ -590,8 +590,8 @@ class MeEndpointTest extends TestCase
         // Create organization owned by owner
         $organization = Organization::factory()->create([
             'owner_id' => $owner->id,
-            'name' => 'Test Organization',
-            'plan_id' => $plan->id,
+            'name'     => 'Test Organization',
+            'plan_id'  => $plan->id,
         ]);
 
         // Add admin to organization as admin
@@ -599,14 +599,14 @@ class MeEndpointTest extends TestCase
 
         // Owner creates a workspace (admin is NOT a direct member)
         $workspace = Workspace::factory()->create([
-            'name' => 'Test Workspace',
+            'name'            => 'Test Workspace',
             'organization_id' => $organization->id,
         ]);
 
         // Admin switches to this workspace (this should work now)
         $admin->update([
             'current_organization_id' => $organization->id,
-            'current_workspace_id' => $workspace->id,
+            'current_workspace_id'    => $workspace->id,
         ]);
 
         Sanctum::actingAs($admin);
@@ -640,8 +640,8 @@ class MeEndpointTest extends TestCase
         // Create organization
         $organization = Organization::factory()->create([
             'owner_id' => $owner->id,
-            'name' => 'Test Organization',
-            'plan_id' => $plan->id,
+            'name'     => 'Test Organization',
+            'plan_id'  => $plan->id,
         ]);
 
         // Add admin to organization
@@ -649,14 +649,14 @@ class MeEndpointTest extends TestCase
 
         // Create workspace (admin is NOT a direct member)
         $workspace = Workspace::factory()->create([
-            'name' => 'Test Workspace',
+            'name'            => 'Test Workspace',
             'organization_id' => $organization->id,
         ]);
 
         // Admin has no current context set
         $admin->update([
             'current_organization_id' => null,
-            'current_workspace_id' => null,
+            'current_workspace_id'    => null,
         ]);
 
         Sanctum::actingAs($admin);

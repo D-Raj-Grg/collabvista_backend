@@ -15,10 +15,10 @@ class WorkspaceSettingObserver
         /** @var \App\Models\Workspace|null $workspace */
         $workspace = $workspaceSetting->workspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             Log::warning('WorkspaceSetting created but workspace not found', [
                 'workspace_setting_id' => $workspaceSetting->id,
-                'workspace_id' => $workspaceSetting->workspace_id,
+                'workspace_id'         => $workspaceSetting->workspace_id,
             ]);
 
             return;
@@ -26,7 +26,7 @@ class WorkspaceSettingObserver
 
         Log::info('Workspace settings created', [
             'workspace_uuid' => $workspace->uuid,
-            'workspace_id' => $workspaceSetting->workspace_id,
+            'workspace_id'   => $workspaceSetting->workspace_id,
         ]);
     }
 
@@ -38,10 +38,10 @@ class WorkspaceSettingObserver
         /** @var \App\Models\Workspace|null $workspace */
         $workspace = $workspaceSetting->workspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             Log::warning('WorkspaceSetting updated but workspace not found', [
                 'workspace_setting_id' => $workspaceSetting->id,
-                'workspace_id' => $workspaceSetting->workspace_id,
+                'workspace_id'         => $workspaceSetting->workspace_id,
             ]);
 
             return;
@@ -54,7 +54,7 @@ class WorkspaceSettingObserver
         if ($settingsChanged) {
             Log::info('Workspace settings changed', [
                 'workspace_uuid' => $workspace->uuid,
-                'workspace_id' => $workspaceSetting->workspace_id,
+                'workspace_id'   => $workspaceSetting->workspace_id,
             ]);
         }
     }
@@ -67,10 +67,10 @@ class WorkspaceSettingObserver
         /** @var \App\Models\Workspace|null $workspace */
         $workspace = $workspaceSetting->workspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             Log::warning('WorkspaceSetting deleted but workspace not found', [
                 'workspace_setting_id' => $workspaceSetting->id,
-                'workspace_id' => $workspaceSetting->workspace_id,
+                'workspace_id'         => $workspaceSetting->workspace_id,
             ]);
 
             return;
@@ -78,7 +78,7 @@ class WorkspaceSettingObserver
 
         Log::info('Workspace settings deleted', [
             'workspace_uuid' => $workspace->uuid,
-            'workspace_id' => $workspaceSetting->workspace_id,
+            'workspace_id'   => $workspaceSetting->workspace_id,
         ]);
     }
 

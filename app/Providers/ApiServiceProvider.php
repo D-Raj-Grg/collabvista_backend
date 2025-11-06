@@ -81,13 +81,13 @@ class ApiServiceProvider extends ServiceProvider
      */
     protected function getLimitForUser(?User $user, int $baseLimit): int
     {
-        if (! $user) {
+        if (!$user) {
             return $baseLimit;
         }
 
         // Get the user's organization
         $organization = $user->currentOrganization;
-        if (! $organization) {
+        if (!$organization) {
             return $baseLimit;
         }
 
@@ -104,13 +104,13 @@ class ApiServiceProvider extends ServiceProvider
 
         if ($user && $user->currentOrganization) {
             // Rate limit by organization
-            $key = 'org:'.$user->currentOrganization->id;
+            $key = 'org:' . $user->currentOrganization->id;
         } elseif ($user) {
             // Rate limit by user
-            $key = 'user:'.$user->id;
+            $key = 'user:' . $user->id;
         } else {
             // Rate limit by IP for unauthenticated requests
-            $key = 'ip:'.$request->ip();
+            $key = 'ip:' . $request->ip();
         }
 
         return $prefix ? "{$prefix}:{$key}" : $key;

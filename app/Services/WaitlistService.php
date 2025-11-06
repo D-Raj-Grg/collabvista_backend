@@ -11,7 +11,7 @@ class WaitlistService
     /**
      * Add a new entry to the wait list.
      *
-     * @param  array<string, mixed>  $data
+     * @param array<string, mixed> $data
      */
     public function join(array $data): Waitlist
     {
@@ -22,13 +22,13 @@ class WaitlistService
             // Update existing entry with new data if provided
             $existing->update([
                 'first_name' => $data['first_name'] ?? $existing->first_name,
-                'last_name' => $data['last_name'] ?? $existing->last_name,
-                'metadata' => array_merge($existing->metadata ?? [], $data['metadata'] ?? []),
+                'last_name'  => $data['last_name'] ?? $existing->last_name,
+                'metadata'   => array_merge($existing->metadata ?? [], $data['metadata'] ?? []),
             ]);
 
             Log::info('Wait list entry updated', [
                 'email' => $existing->email,
-                'uuid' => $existing->uuid,
+                'uuid'  => $existing->uuid,
             ]);
 
             // add is_existing flag to the model
@@ -40,14 +40,14 @@ class WaitlistService
         // Create new entry
         $waitList = Waitlist::create([
             'first_name' => $data['first_name'] ?? null,
-            'last_name' => $data['last_name'] ?? null,
-            'email' => $data['email'],
-            'metadata' => $data['metadata'] ?? null,
+            'last_name'  => $data['last_name'] ?? null,
+            'email'      => $data['email'],
+            'metadata'   => $data['metadata'] ?? null,
         ]);
 
         Log::info('New wait list entry created', [
             'email' => $waitList->email,
-            'uuid' => $waitList->uuid,
+            'uuid'  => $waitList->uuid,
         ]);
 
         // Dispatch email notification job if needed
@@ -62,7 +62,8 @@ class WaitlistService
     /**
      * Get all wait list entries with optional filtering.
      *
-     * @param  array<string, mixed>  $filters
+     * @param array<string, mixed> $filters
+     *
      * @return Collection<int, Waitlist>
      */
     public function getAll(array $filters = []): Collection
@@ -75,7 +76,7 @@ class WaitlistService
 
         if (isset($filters['search'])) {
             $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
+            $query->where(function ($q) use ($search): void {
                 $q->where('email', 'like', "%{$search}%")
                     ->orWhere('first_name', 'like', "%{$search}%")
                     ->orWhere('last_name', 'like', "%{$search}%");
@@ -101,11 +102,11 @@ class WaitlistService
     public function getStats(): array
     {
         return [
-            'total' => Waitlist::count(),
-            'pending' => Waitlist::pending()->count(),
+            'total'     => Waitlist::count(),
+            'pending'   => Waitlist::pending()->count(),
             'contacted' => Waitlist::contacted()->count(),
             'converted' => Waitlist::converted()->count(),
-            'today' => Waitlist::whereDate('created_at', today())->count(),
+            'today'     => Waitlist::whereDate('created_at', today())->count(),
             'this_week' => Waitlist::whereBetween('created_at', [
                 now()->startOfWeek(),
                 now()->endOfWeek(),
@@ -120,7 +121,7 @@ class WaitlistService
     /**
      * Export wait list entries to CSV.
      *
-     * @param  array<string, mixed>  $filters
+     * @param array<string, mixed> $filters
      */
     public function exportToCsv(array $filters = []): string
     {
@@ -146,14 +147,14 @@ class WaitlistService
     /**
      * Mark multiple entries as contacted.
      *
-     * @param  array<string>  $uuids
+     * @param array<string> $uuids
      */
     public function markAsContacted(array $uuids): int
     {
         return Waitlist::whereIn('uuid', $uuids)
             ->where('status', 'pending')
             ->update([
-                'status' => 'contacted',
+                'status'       => 'contacted',
                 'contacted_at' => now(),
             ]);
     }
@@ -161,14 +162,14 @@ class WaitlistService
     /**
      * Mark multiple entries as converted.
      *
-     * @param  array<string>  $uuids
+     * @param array<string> $uuids
      */
     public function markAsConverted(array $uuids): int
     {
         return Waitlist::whereIn('uuid', $uuids)
             ->whereIn('status', ['pending', 'contacted'])
             ->update([
-                'status' => 'converted',
+                'status'       => 'converted',
                 'converted_at' => now(),
             ]);
     }
@@ -176,7 +177,7 @@ class WaitlistService
     /**
      * Delete wait list entries.
      *
-     * @param  array<string>  $uuids
+     * @param array<string> $uuids
      */
     public function delete(array $uuids): int
     {

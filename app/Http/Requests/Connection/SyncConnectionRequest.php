@@ -28,7 +28,7 @@ class SyncConnectionRequest extends FormRequest
     {
         return [
             'connection_uuid.required' => 'Connection UUID is required',
-            'connection_uuid.exists' => 'Connection not found',
+            'connection_uuid.exists'   => 'Connection not found',
         ];
     }
 }

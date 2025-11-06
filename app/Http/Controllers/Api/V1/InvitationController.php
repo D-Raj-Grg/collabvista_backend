@@ -32,7 +32,7 @@ class InvitationController extends BaseApiController
     }
 
     /**
-     * Get invitation details
+     * Get invitation details.
      *
      * Returns details of a specific invitation including organization and inviter information.
      *
@@ -86,7 +86,7 @@ class InvitationController extends BaseApiController
     {
         $invitation = $this->invitationService->getInvitationByToken($token);
 
-        if (! $invitation) {
+        if (!$invitation) {
             return $this->notFoundResponse('Invalid invitation');
         }
 
@@ -162,7 +162,7 @@ class InvitationController extends BaseApiController
     {
         $invitation = $this->invitationService->getInvitationByToken($token);
 
-        if (! $invitation) {
+        if (!$invitation) {
             return $this->notFoundResponse('Invalid invitation link');
         }
 
@@ -179,16 +179,16 @@ class InvitationController extends BaseApiController
         $organization = $invitation->organization;
         $inviter = $invitation->inviter;
 
-        if (! $organization || ! $inviter) {
+        if (!$organization || !$inviter) {
             return $this->errorResponse('Invalid invitation data', 404);
         }
 
         return $this->successResponse([
             'invitation' => [
-                'email' => $invitation->email,
-                'role' => $invitation->role,
-                'message' => $invitation->message,
-                'expires_at' => $invitation->expires_at,
+                'email'                 => $invitation->email,
+                'role'                  => $invitation->role,
+                'message'               => $invitation->message,
+                'expires_at'            => $invitation->expires_at,
                 'workspace_assignments' => $invitation->workspace_assignments,
             ],
             'organization' => [
@@ -198,7 +198,7 @@ class InvitationController extends BaseApiController
             'inviter' => [
                 'name' => $inviter->name,
             ],
-            'requires_signup' => ! $userExists,
+            'requires_signup' => !$userExists,
         ]);
     }
 
@@ -209,15 +209,15 @@ class InvitationController extends BaseApiController
     {
         $invitation = $this->invitationService->getInvitationByToken($token);
 
-        if (! $invitation) {
+        if (!$invitation) {
             return $this->errorResponse('Invalid invitation', 404);
         }
 
         return $this->successResponse([
-            'valid' => $invitation->status === 'pending' && $invitation->expires_at > now(),
-            'status' => $invitation->status,
-            'email' => $invitation->email,
-            'expires_at' => $invitation->expires_at,
+            'valid'       => $invitation->status === 'pending' && $invitation->expires_at > now(),
+            'status'      => $invitation->status,
+            'email'       => $invitation->email,
+            'expires_at'  => $invitation->expires_at,
             'user_exists' => User::where('email', $invitation->email)->exists(),
         ]);
     }
@@ -231,7 +231,7 @@ class InvitationController extends BaseApiController
         $user = $request->user();
         $organization = $user->currentOrganization;
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->errorResponse('No current organization set', 400);
         }
 
@@ -253,7 +253,7 @@ class InvitationController extends BaseApiController
         $user = $request->user();
         $organization = $user->currentOrganization;
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->errorResponse('No current organization set', 400);
         }
 
@@ -264,7 +264,7 @@ class InvitationController extends BaseApiController
             $existingUser = User::where('email', $request->email)->first();
             if ($existingUser && $existingUser->belongsToOrganization($organization)) {
                 // User is already in organization
-                if ($request->role === 'admin' && ! $existingUser->isOrganizationAdmin($organization)) {
+                if ($request->role === 'admin' && !$existingUser->isOrganizationAdmin($organization)) {
                     // Upgrade to admin if requested
                     $organization->updateUserRole($existingUser, OrganizationRole::from($request->role));
                 }
@@ -273,24 +273,24 @@ class InvitationController extends BaseApiController
                 if ($request->role === 'member' && $request->has('workspace_assignments')) {
                     foreach ($request->workspace_assignments as $assignment) {
                         $workspace = Workspace::where('uuid', $assignment['workspace_id'])->first();
-                        if ($workspace && $workspace->organization_id === $organization->id && ! $existingUser->belongsToWorkspace($workspace)) {
+                        if ($workspace && $workspace->organization_id === $organization->id && !$existingUser->belongsToWorkspace($workspace)) {
                             $workspace->addUser($existingUser, WorkspaceRole::from($assignment['role']));
                         }
                     }
                 }
 
                 return $this->successResponse([
-                    'action' => 'updated',
+                    'action'  => 'updated',
                     'message' => 'User updated and added to new workspaces',
-                    'user' => [
-                        'email' => $existingUser->email,
+                    'user'    => [
+                        'email'    => $existingUser->email,
                         'new_role' => $request->role,
                     ],
                 ]);
             }
 
             // Check if there's already a pending invitation
-            if (! $this->invitationService->canInviteEmailToOrganization($request->email, $organization)) {
+            if (!$this->invitationService->canInviteEmailToOrganization($request->email, $organization)) {
                 return $this->errorResponse('An invitation for this email already exists', 400);
             }
 

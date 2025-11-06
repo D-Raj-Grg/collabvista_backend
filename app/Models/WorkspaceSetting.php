@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * @property int $id
- * @property int $workspace_id
+ * @property int                  $id
+ * @property int                  $workspace_id
  * @property array<string, mixed> $settings
- * @property \Carbon\Carbon|null $created_at
- * @property \Carbon\Carbon|null $updated_at
+ * @property \Carbon\Carbon|null  $created_at
+ * @property \Carbon\Carbon|null  $updated_at
  */
 class WorkspaceSetting extends Model
 {

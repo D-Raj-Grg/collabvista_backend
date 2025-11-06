@@ -11,14 +11,17 @@ use Illuminate\Queue\SerializesModels;
 
 class ConversationStatusChanged implements ShouldBroadcastNow
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
+    use Dispatchable;
+    use InteractsWithSockets;
+    use SerializesModels;
 
     /**
      * Create a new event instance.
      */
     public function __construct(
         public Collaboration $collaboration
-    ) {}
+    ) {
+    }
 
     /**
      * Get the channels the event should broadcast on.
@@ -30,7 +33,7 @@ class ConversationStatusChanged implements ShouldBroadcastNow
         // Broadcast to both creator and brand using partner-based channel
         $ids = [$this->collaboration->creator_id, $this->collaboration->brand->owner_id];
         sort($ids);
-        $channelName = 'conversation.'.implode('-', $ids);
+        $channelName = 'conversation.' . implode('-', $ids);
 
         return [
             new PrivateChannel($channelName),
@@ -51,11 +54,11 @@ class ConversationStatusChanged implements ShouldBroadcastNow
     public function broadcastWith(): array
     {
         return [
-            'collaboration_uuid' => $this->collaboration->uuid,
+            'collaboration_uuid'  => $this->collaboration->uuid,
             'conversation_status' => $this->collaboration->conversation_status,
-            'changed_at' => $this->collaboration->conversation_status_changed_at?->toIso8601String(),
-            'changed_by' => $this->collaboration->conversationStatusChanger ? [
-                'id' => $this->collaboration->conversationStatusChanger->id,
+            'changed_at'          => $this->collaboration->conversation_status_changed_at?->toIso8601String(),
+            'changed_by'          => $this->collaboration->conversationStatusChanger ? [
+                'id'   => $this->collaboration->conversationStatusChanger->id,
                 'uuid' => $this->collaboration->conversationStatusChanger->uuid,
                 'name' => $this->collaboration->conversationStatusChanger->name,
             ] : null,

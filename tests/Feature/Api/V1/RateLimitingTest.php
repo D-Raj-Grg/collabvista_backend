@@ -9,15 +9,15 @@ use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->apiPrefix = '/api/v1';
 });
 
-test('authentication endpoints are rate limited (5 per minute)', function () {
+test('authentication endpoints are rate limited (5 per minute)', function (): void {
     // Make 5 requests (should work)
     for ($i = 0; $i < 5; $i++) {
         $response = $this->postJson("{$this->apiPrefix}/login", [
-            'email' => 'test@example.com',
+            'email'    => 'test@example.com',
             'password' => 'wrong-password',
         ]);
         expect($response->status())->toBe(422); // Validation error, not rate limit
@@ -25,18 +25,18 @@ test('authentication endpoints are rate limited (5 per minute)', function () {
 
     // 6th request should be rate limited
     $response = $this->postJson("{$this->apiPrefix}/login", [
-        'email' => 'test@example.com',
+        'email'    => 'test@example.com',
         'password' => 'wrong-password',
     ]);
 
     $response->assertStatus(429)
         ->assertJson([
-            'success' => false,
+            'success'    => false,
             'error_code' => 'HTTP_429',
         ]);
 });
 
-test('rate limit headers are included in responses', function () {
+test('rate limit headers are included in responses', function (): void {
     $response = $this->getJson("{$this->apiPrefix}/health");
 
     $response->assertStatus(200)
@@ -51,7 +51,7 @@ test('rate limit headers are included in responses', function () {
     expect($remaining)->toBeLessThanOrEqual($limit);
 });
 
-test('plan-based rate limit multipliers work correctly', function () {
+test('plan-based rate limit multipliers work correctly', function (): void {
     // Use existing plans from seeders
     $freePlan = Plan::where('slug', 'free')->first();
     $proPlan = Plan::where('slug', 'pro-yearly')->first();
@@ -91,7 +91,7 @@ test('plan-based rate limit multipliers work correctly', function () {
     expect($proLimit)->toBe('300');
 });
 
-test('different endpoints have different rate limits', function () {
+test('different endpoints have different rate limits', function (): void {
     $user = User::factory()->create();
     Sanctum::actingAs($user);
 
@@ -104,13 +104,13 @@ test('different endpoints have different rate limits', function () {
     expect($generalLimit)->toBeGreaterThan(0);
 });
 
-test('bulk operations have stricter rate limits', function () {
+test('bulk operations have stricter rate limits', function (): void {
     // This would test bulk endpoints if accessible in tests
     // You'd need to set up proper test data for bulk operations
     expect(true)->toBe(true); // Placeholder
 });
 
-test('unauthenticated users get base rate limits', function () {
+test('unauthenticated users get base rate limits', function (): void {
     $response = $this->getJson("{$this->apiPrefix}/health");
 
     $response->assertStatus(200)
@@ -121,30 +121,30 @@ test('unauthenticated users get base rate limits', function () {
     expect($limit)->toBe('500'); // Base API limit
 });
 
-test('rate limit violation returns helpful error message', function () {
+test('rate limit violation returns helpful error message', function (): void {
     // Exhaust rate limit
     for ($i = 0; $i < 6; $i++) {
         $response = $this->postJson("{$this->apiPrefix}/login", [
-            'email' => 'test@example.com',
+            'email'    => 'test@example.com',
             'password' => 'wrong-password',
         ]);
     }
 
     $response->assertStatus(429)
         ->assertJson([
-            'success' => false,
-            'message' => 'Rate limit exceeded. Please wait before making more requests.',
+            'success'    => false,
+            'message'    => 'Rate limit exceeded. Please wait before making more requests.',
             'error_code' => 'HTTP_429',
         ]);
 });
 
-test('rate limits reset after time window', function () {
+test('rate limits reset after time window', function (): void {
     // This test would require time manipulation or longer test execution
     // Marking as placeholder for the concept
     expect(true)->toBe(true);
 });
 
-test('organization-based rate limiting works', function () {
+test('organization-based rate limiting works', function (): void {
     $org = Organization::factory()->create();
     $workspace = Workspace::factory()->create(['organization_id' => $org->id]);
 

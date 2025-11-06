@@ -28,7 +28,7 @@ class InitiateConnectionRequest extends FormRequest
     {
         return [
             'redirect_url.required' => 'Redirect URL is required',
-            'redirect_url.url' => 'Redirect URL must be a valid URL',
+            'redirect_url.url'      => 'Redirect URL must be a valid URL',
         ];
     }
 }

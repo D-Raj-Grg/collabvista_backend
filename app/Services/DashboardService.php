@@ -14,14 +14,14 @@ class DashboardService
      */
     public function getWorkspaceStats(?Workspace $workspace): array
     {
-        if (! $workspace) {
+        if (!$workspace) {
             return $this->getEmptyWorkspaceStats();
         }
 
         return [
             'connections_count' => 0, // TODO: Implement connections for CollabVista
-            'members_count' => $workspace->users()->count(),
-            'workspace_name' => $workspace->name,
+            'members_count'     => $workspace->users()->count(),
+            'workspace_name'    => $workspace->name,
         ];
     }
 
@@ -34,17 +34,17 @@ class DashboardService
     {
         $organization = $user->currentOrganization;
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->getEmptyOrganizationStats();
         }
 
         $currentPlan = $organization->getCurrentPlan();
 
         return [
-            'workspaces_count' => $organization->workspaces()->count(),
-            'members_count' => $organization->users()->count(),
+            'workspaces_count'  => $organization->workspaces()->count(),
+            'members_count'     => $organization->users()->count(),
             'organization_name' => $organization->name,
-            'current_plan' => $currentPlan?->name,
+            'current_plan'      => $currentPlan?->name,
         ];
     }
 
@@ -57,8 +57,8 @@ class DashboardService
     {
         return [
             'connections_count' => 0,
-            'members_count' => 0,
-            'workspace_name' => 'No workspace selected',
+            'members_count'     => 0,
+            'workspace_name'    => 'No workspace selected',
         ];
     }
 
@@ -70,10 +70,10 @@ class DashboardService
     private function getEmptyOrganizationStats(): array
     {
         return [
-            'workspaces_count' => 0,
-            'members_count' => 0,
+            'workspaces_count'  => 0,
+            'members_count'     => 0,
             'organization_name' => 'No organization selected',
-            'current_plan' => null,
+            'current_plan'      => null,
         ];
     }
 
@@ -86,14 +86,14 @@ class DashboardService
     {
         return [
             'title' => 'Dashboard',
-            'user' => [
-                'name' => $user->name,
+            'user'  => [
+                'name'  => $user->name,
                 'email' => $user->email,
-                'uuid' => $user->uuid,
+                'uuid'  => $user->uuid,
             ],
             'organization_stats' => $this->getOrganizationStats($user),
-            'workspace_stats' => $this->getWorkspaceStats($workspace),
-            'links' => [
+            'workspace_stats'    => $this->getWorkspaceStats($workspace),
+            'links'              => [
                 'api_health' => url('/api/v1/health'),
             ],
         ];

@@ -7,13 +7,13 @@ use App\Models\User;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\postJson;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->user = User::factory()->create();
     $this->freePlan = Plan::whereSlug('free')->first() ?? Plan::factory()->create(['slug' => 'free', 'name' => 'Free Plan']);
     $this->paidPlan = Plan::whereSlug('pro')->first() ?? Plan::factory()->create(['slug' => 'pro', 'name' => 'Pro Plan']);
 });
 
-test('user can create first free organization', function () {
+test('user can create first free organization', function (): void {
     actingAs($this->user);
 
     $response = postJson('/api/v1/organization', [
@@ -24,7 +24,7 @@ test('user can create first free organization', function () {
     expect($this->user->ownedOrganizations()->count())->toBe(1);
 });
 
-test('user cannot create second free organization', function () {
+test('user cannot create second free organization', function (): void {
     actingAs($this->user);
 
     // Create first free organization
@@ -40,7 +40,7 @@ test('user cannot create second free organization', function () {
     $response->assertJsonValidationErrors(['plan_id']);
     $response->assertJson([
         'success' => false,
-        'errors' => [
+        'errors'  => [
             'plan_id' => [
                 'You already have a free organization. Please upgrade your existing organization or choose a paid plan.',
             ],
@@ -48,7 +48,7 @@ test('user cannot create second free organization', function () {
     ]);
 });
 
-test('user can create second organization with paid plan', function () {
+test('user can create second organization with paid plan', function (): void {
     actingAs($this->user);
 
     // Create first free organization
@@ -57,7 +57,7 @@ test('user can create second organization with paid plan', function () {
 
     // Try to create second organization with paid plan
     $response = postJson('/api/v1/organization', [
-        'name' => 'My Second Organization',
+        'name'    => 'My Second Organization',
         'plan_id' => $this->paidPlan->id,
     ]);
 
@@ -65,7 +65,7 @@ test('user can create second organization with paid plan', function () {
     expect($this->user->ownedOrganizations()->count())->toBe(2);
 });
 
-test('user can create organization if first free org is cancelled', function () {
+test('user can create organization if first free org is cancelled', function (): void {
     actingAs($this->user);
 
     // Create first free organization but cancel it
@@ -81,7 +81,7 @@ test('user can create organization if first free org is cancelled', function () 
     expect($this->user->ownedOrganizations()->count())->toBe(2);
 });
 
-test('validation error when trying to create free org with existing free org', function () {
+test('validation error when trying to create free org with existing free org', function (): void {
     actingAs($this->user);
 
     // Create first free organization
@@ -90,7 +90,7 @@ test('validation error when trying to create free org with existing free org', f
 
     // Try to create second free organization explicitly specifying free plan
     $response = postJson('/api/v1/organization', [
-        'name' => 'My Second Organization',
+        'name'    => 'My Second Organization',
         'plan_id' => $this->freePlan->id,
     ]);
 

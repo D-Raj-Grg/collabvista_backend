@@ -11,7 +11,8 @@ use Illuminate\Queue\SerializesModels;
 
 class WaitlistAccountCreatedMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     /**
      * Create a new message instance.
@@ -29,7 +30,7 @@ class WaitlistAccountCreatedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Your '.config('app.name').' Account is Ready!',
+            subject: 'Your ' . config('app.name') . ' Account is Ready!',
         );
     }
 

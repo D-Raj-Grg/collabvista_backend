@@ -26,7 +26,7 @@ class InvitationService
             ->where('expires_at', '>', now())
             ->first();
 
-        if (! $invitation) {
+        if (!$invitation) {
             throw InvitationException::expired();
         }
 
@@ -36,7 +36,7 @@ class InvitationService
         }
 
         // Only organization invitations are supported
-        if (! $invitation->organization_id) {
+        if (!$invitation->organization_id) {
             throw InvitationException::notFound();
         }
 
@@ -52,12 +52,12 @@ class InvitationService
             ->where('status', 'pending')
             ->first();
 
-        if (! $invitation) {
+        if (!$invitation) {
             throw InvitationException::notFound();
         }
 
         return $invitation->update([
-            'status' => 'declined',
+            'status'      => 'declined',
             'declined_at' => now(),
         ]);
     }
@@ -72,7 +72,7 @@ class InvitationService
         }
 
         return $invitation->update([
-            'status' => 'cancelled',
+            'status'       => 'cancelled',
             'cancelled_at' => now(),
         ]);
     }
@@ -88,7 +88,7 @@ class InvitationService
 
         // Generate new token and update expiry
         $invitation->update([
-            'token' => Str::uuid(),
+            'token'      => Str::uuid(),
             'expires_at' => now()->addDays(7),
         ]);
 
@@ -139,7 +139,7 @@ class InvitationService
         return Invitation::where('status', 'pending')
             ->where('expires_at', '<', now())
             ->update([
-                'status' => 'expired',
+                'status'     => 'expired',
                 'expired_at' => now(),
             ]);
     }
@@ -149,13 +149,13 @@ class InvitationService
      */
     public function getInvitationUrl(Invitation $invitation): string
     {
-        return config('app.frontend_url').'/invitations/accept/'.$invitation->token;
+        return config('app.frontend_url') . '/invitations/accept/' . $invitation->token;
     }
 
     /**
      * Send invitation to join organization with optional workspace assignments.
      *
-     * @param  array<array{workspace_id: string, role: string}>  $workspaceAssignments
+     * @param array<array{workspace_id: string, role: string}> $workspaceAssignments
      */
     public function inviteToOrganization(
         Organization $organization,
@@ -182,7 +182,7 @@ class InvitationService
         }
 
         // Check organization member limits
-        if (! $organization->canUse('team_members', 1)) {
+        if (!$organization->canUse('team_members', 1)) {
             throw OrganizationException::memberLimitReached();
         }
 
@@ -204,14 +204,14 @@ class InvitationService
         return DB::transaction(function () use ($organization, $inviter, $email, $role, $workspaceAssignments, $message) {
             // Create invitation with organization context
             $invitation = Invitation::create([
-                'organization_id' => $organization->id,
-                'inviter_id' => $inviter->id,
-                'email' => $email,
-                'role' => $role->value,
-                'token' => Str::uuid(),
-                'message' => $message,
-                'expires_at' => now()->addDays(7),
-                'status' => 'pending',
+                'organization_id'       => $organization->id,
+                'inviter_id'            => $inviter->id,
+                'email'                 => $email,
+                'role'                  => $role->value,
+                'token'                 => Str::uuid(),
+                'message'               => $message,
+                'expires_at'            => now()->addDays(7),
+                'status'                => 'pending',
                 'workspace_assignments' => $workspaceAssignments,
             ]);
 
@@ -254,7 +254,7 @@ class InvitationService
             ->where('status', 'pending')
             ->exists();
 
-        return ! $existingInvitation;
+        return !$existingInvitation;
     }
 
     /**
@@ -267,7 +267,7 @@ class InvitationService
             ->where('expires_at', '>', now())
             ->first();
 
-        if (! $invitation) {
+        if (!$invitation) {
             throw InvitationException::expired();
         }
 
@@ -285,12 +285,12 @@ class InvitationService
         }
 
         // Check if this is an organization invitation
-        if (! $invitation->organization_id) {
+        if (!$invitation->organization_id) {
             throw new \InvalidArgumentException('Not an organization invitation');
         }
 
         $organization = Organization::find($invitation->organization_id);
-        if (! $organization) {
+        if (!$organization) {
             throw InvitationException::notFound();
         }
 
@@ -310,7 +310,7 @@ class InvitationService
                         ->where('organization_id', $organization->id)
                         ->first();
 
-                    if ($workspace && ! $user->belongsToWorkspace($workspace)) {
+                    if ($workspace && !$user->belongsToWorkspace($workspace)) {
                         $workspace->addUser($user, WorkspaceRole::from($assignment['role']));
                     }
                 }
@@ -318,7 +318,7 @@ class InvitationService
 
             // Mark invitation as accepted
             $invitation->update([
-                'status' => 'accepted',
+                'status'      => 'accepted',
                 'accepted_at' => now(),
             ]);
 
@@ -339,12 +339,12 @@ class InvitationService
 
         // Log the invitation for tracking
         \Log::info('Invitation sent', [
-            'email' => $invitation->email,
-            'organization_id' => $invitation->organization_id,
-            'role' => $invitation->role,
+            'email'                 => $invitation->email,
+            'organization_id'       => $invitation->organization_id,
+            'role'                  => $invitation->role,
             'workspace_assignments' => $invitation->workspace_assignments,
-            'token' => $invitation->token,
-            'expires_at' => $invitation->expires_at,
+            'token'                 => $invitation->token,
+            'expires_at'            => $invitation->expires_at,
         ]);
     }
 }

@@ -12,8 +12,8 @@ test('job is dispatched when new user joins waitlist', function (): void {
 
     $response = $this->postJson('/api/v1/waitlist/join', [
         'first_name' => 'John',
-        'last_name' => 'Doe',
-        'email' => 'john@example.com',
+        'last_name'  => 'Doe',
+        'email'      => 'john@example.com',
     ]);
 
     $response->assertStatus(201);
@@ -27,12 +27,12 @@ test('job is not dispatched for existing waitlist entries', function (): void {
 
     // Create existing entry
     Waitlist::create([
-        'email' => 'existing@example.com',
+        'email'      => 'existing@example.com',
         'first_name' => 'Existing',
     ]);
 
     $response = $this->postJson('/api/v1/waitlist/join', [
-        'email' => 'existing@example.com',
+        'email'      => 'existing@example.com',
         'first_name' => 'Updated',
     ]);
 
@@ -43,7 +43,7 @@ test('job is not dispatched for existing waitlist entries', function (): void {
 
 test('job handles account creation correctly', function (): void {
     $waitlist = Waitlist::factory()->create([
-        'email' => 'test@bsf.io', // Valid email for registration
+        'email'  => 'test@bsf.io', // Valid email for registration
         'status' => 'pending',
     ]);
 

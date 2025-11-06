@@ -21,24 +21,24 @@ class CampaignFactory extends Factory
         $statuses = ['DRAFT', 'OPEN', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'];
 
         return [
-            'brand_id' => Organization::factory(),
+            'brand_id'     => Organization::factory(),
             'workspace_id' => function (array $attributes) {
                 return Organization::find($attributes['brand_id'])
                     ->workspaces()
                     ->first()
                     ->id;
             },
-            'title' => fake()->catchPhrase().' Campaign',
-            'description' => fake()->paragraph(3),
-            'brief_document' => fake()->boolean(50) ? 'uploads/campaigns/brief_'.fake()->uuid().'.pdf' : null,
-            'category' => fake()->randomElement($categories),
-            'budget_min' => $min = fake()->numberBetween(10000, 50000),
-            'budget_max' => $min + fake()->numberBetween(20000, 100000),
-            'deadline' => fake()->dateTimeBetween('now', '+3 months'),
+            'title'           => fake()->catchPhrase() . ' Campaign',
+            'description'     => fake()->paragraph(3),
+            'brief_document'  => fake()->boolean(50) ? 'uploads/campaigns/brief_' . fake()->uuid() . '.pdf' : null,
+            'category'        => fake()->randomElement($categories),
+            'budget_min'      => $min = fake()->numberBetween(10000, 50000),
+            'budget_max'      => $min + fake()->numberBetween(20000, 100000),
+            'deadline'        => fake()->dateTimeBetween('now', '+3 months'),
             'target_creators' => [
-                'categories' => fake()->randomElements($categories, rand(1, 3)),
+                'categories'    => fake()->randomElements($categories, rand(1, 3)),
                 'min_followers' => fake()->randomElement([1000, 5000, 10000, 50000]),
-                'platforms' => fake()->randomElements(['tiktok', 'instagram', 'youtube'], rand(1, 2)),
+                'platforms'     => fake()->randomElements(['tiktok', 'instagram', 'youtube'], rand(1, 2)),
             ],
             'status' => fake()->randomElement($statuses),
         ];

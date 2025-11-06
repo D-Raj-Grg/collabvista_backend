@@ -34,7 +34,8 @@ class CreatorBookmark extends Model
     /**
      * Scope to filter bookmarks by brand user.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeForUser($query, int $userId)
@@ -45,7 +46,8 @@ class CreatorBookmark extends Model
     /**
      * Scope to filter by creator.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeForCreator($query, int $creatorId)

@@ -31,7 +31,7 @@ class CollaborationController extends BaseApiController
     }
 
     /**
-     * List own collaborations
+     * List own collaborations.
      *
      * Get all collaborations for the authenticated user (creator or brand).
      * Results are filtered based on user type and can be further filtered by status.
@@ -71,13 +71,13 @@ class CollaborationController extends BaseApiController
                 // If no organizations, return empty result instead of error
                 if ($organizationIds->isEmpty()) {
                     return $this->successResponse([
-                        'data' => [],
+                        'data'         => [],
                         'current_page' => 1,
-                        'last_page' => 1,
-                        'per_page' => 20,
-                        'total' => 0,
-                        'from' => null,
-                        'to' => null,
+                        'last_page'    => 1,
+                        'per_page'     => 20,
+                        'total'        => 0,
+                        'from'         => null,
+                        'to'           => null,
                     ]);
                 }
 
@@ -101,9 +101,9 @@ class CollaborationController extends BaseApiController
             return $this->successResponse($collaborations);
         } catch (\Exception $e) {
             \Log::error('Failed to load collaborations: ' . $e->getMessage(), [
-                'user_id' => $request->user()->id,
+                'user_id'   => $request->user()->id,
                 'user_type' => $request->user()->user_type,
-                'trace' => $e->getTraceAsString()
+                'trace'     => $e->getTraceAsString(),
             ]);
 
             return $this->errorResponse('Failed to load collaborations: ' . $e->getMessage());
@@ -111,7 +111,7 @@ class CollaborationController extends BaseApiController
     }
 
     /**
-     * Create collaboration request
+     * Create collaboration request.
      *
      * Brand sends a collaboration request to a creator. Can optionally attach to an existing campaign.
      *
@@ -142,15 +142,15 @@ class CollaborationController extends BaseApiController
         }
 
         $validated = $request->validate([
-            'creator_uuid' => 'required|string|exists:users,uuid',
-            'campaign_uuid' => 'nullable|string|exists:campaigns,uuid',
-            'service_uuid' => 'nullable|string|exists:services,uuid',
-            'brief' => 'required|string|max:2000',
-            'agreed_price' => 'required|numeric|min:100',
-            'deadline' => 'required|date|after:today',
+            'creator_uuid'      => 'required|string|exists:users,uuid',
+            'campaign_uuid'     => 'nullable|string|exists:campaigns,uuid',
+            'service_uuid'      => 'nullable|string|exists:services,uuid',
+            'brief'             => 'required|string|max:2000',
+            'agreed_price'      => 'required|numeric|min:100',
+            'deadline'          => 'required|date|after:today',
             'allowed_revisions' => 'nullable|integer|min:0|max:10',
-            'deliverables' => 'nullable|array',
-            'deliverables.*' => 'string|max:500',
+            'deliverables'      => 'nullable|array',
+            'deliverables.*'    => 'string|max:500',
         ]);
 
         return DB::transaction(function () use ($request, $validated) {
@@ -158,7 +158,7 @@ class CollaborationController extends BaseApiController
 
             // Get current organization (brand)
             $organization = $this->getCurrentOrganization();
-            if (! $organization) {
+            if (!$organization) {
                 return $this->errorResponse('Please select an organization first');
             }
 
@@ -188,38 +188,38 @@ class CollaborationController extends BaseApiController
 
             // Create collaboration
             $collaboration = Collaboration::create([
-                'campaign_id' => $campaignId,
-                'creator_id' => $creator->id,
-                'brand_id' => $organization->id,
-                'service_id' => $serviceId,
-                'brief' => $validated['brief'],
-                'deliverables' => $validated['deliverables'] ?? null,
-                'agreed_price' => $validated['agreed_price'],
-                'deadline' => $validated['deadline'],
+                'campaign_id'       => $campaignId,
+                'creator_id'        => $creator->id,
+                'brand_id'          => $organization->id,
+                'service_id'        => $serviceId,
+                'brief'             => $validated['brief'],
+                'deliverables'      => $validated['deliverables'] ?? null,
+                'agreed_price'      => $validated['agreed_price'],
+                'deadline'          => $validated['deadline'],
                 'allowed_revisions' => $validated['allowed_revisions'] ?? 2,
-                'revision_count' => 0,
-                'status' => 'PENDING',
-                'payment_status' => 'PENDING',
+                'revision_count'    => 0,
+                'status'            => 'PENDING',
+                'payment_status'    => 'PENDING',
             ]);
 
             // Send notification to creator
             $this->notificationService->notifyCollaborationRequest($creator, [
-                'uuid' => $collaboration->uuid,
-                'brand_name' => $organization->name,
-                'brief' => $validated['brief'],
+                'uuid'         => $collaboration->uuid,
+                'brand_name'   => $organization->name,
+                'brief'        => $validated['brief'],
                 'agreed_price' => $validated['agreed_price'],
-                'deadline' => $validated['deadline'],
+                'deadline'     => $validated['deadline'],
             ]);
 
             // Send confirmation notification to brand users
             $brandUsers = $organization->users()->get();
             foreach ($brandUsers as $brandUser) {
                 $this->notificationService->notifyCollaborationRequest($brandUser, [
-                    'uuid' => $collaboration->uuid,
-                    'creator_name' => $creator->name,
-                    'brief' => $validated['brief'],
-                    'agreed_price' => $validated['agreed_price'],
-                    'deadline' => $validated['deadline'],
+                    'uuid'            => $collaboration->uuid,
+                    'creator_name'    => $creator->name,
+                    'brief'           => $validated['brief'],
+                    'agreed_price'    => $validated['agreed_price'],
+                    'deadline'        => $validated['deadline'],
                     'is_confirmation' => true,
                 ]);
             }
@@ -229,7 +229,7 @@ class CollaborationController extends BaseApiController
     }
 
     /**
-     * Get single collaboration
+     * Get single collaboration.
      *
      * Retrieve details of a specific collaboration.
      *
@@ -265,7 +265,7 @@ class CollaborationController extends BaseApiController
             return $this->forbiddenResponse('You do not have access to this collaboration');
         } elseif ($user->user_type === 'BRAND') {
             $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
-            if (! $organizationIds->contains($collaboration->brand_id)) {
+            if (!$organizationIds->contains($collaboration->brand_id)) {
                 return $this->forbiddenResponse('You do not have access to this collaboration');
             }
         }
@@ -276,7 +276,7 @@ class CollaborationController extends BaseApiController
     }
 
     /**
-     * Accept collaboration
+     * Accept collaboration.
      *
      * Creator accepts the collaboration request.
      *
@@ -315,19 +315,19 @@ class CollaborationController extends BaseApiController
         $brandUsers = $brandOrganization->users()->get();
         foreach ($brandUsers as $brandUser) {
             $this->notificationService->notifyCollaborationAccepted($brandUser, [
-                'uuid' => $collaboration->uuid,
+                'uuid'         => $collaboration->uuid,
                 'creator_name' => $user->name,
-                'brief' => $collaboration->brief,
+                'brief'        => $collaboration->brief,
                 'agreed_price' => $collaboration->agreed_price,
             ]);
         }
 
         // Send confirmation notification to creator
         $this->notificationService->notifyCollaborationAccepted($user, [
-            'uuid' => $collaboration->uuid,
-            'brand_name' => $brandOrganization->name,
-            'brief' => $collaboration->brief,
-            'agreed_price' => $collaboration->agreed_price,
+            'uuid'            => $collaboration->uuid,
+            'brand_name'      => $brandOrganization->name,
+            'brief'           => $collaboration->brief,
+            'agreed_price'    => $collaboration->agreed_price,
             'is_confirmation' => true,
         ]);
 
@@ -335,7 +335,7 @@ class CollaborationController extends BaseApiController
     }
 
     /**
-     * Decline collaboration
+     * Decline collaboration.
      *
      * Creator declines the collaboration request.
      *
@@ -371,7 +371,7 @@ class CollaborationController extends BaseApiController
         }
 
         $collaboration->update([
-            'status' => 'CANCELLED',
+            'status'      => 'CANCELLED',
             'admin_notes' => $validated['reason'] ?? null,
         ]);
 
@@ -380,17 +380,17 @@ class CollaborationController extends BaseApiController
         $brandUsers = $brandOrganization->users()->get();
         foreach ($brandUsers as $brandUser) {
             $this->notificationService->notifyCollaborationDeclined($brandUser, [
-                'uuid' => $collaboration->uuid,
+                'uuid'         => $collaboration->uuid,
                 'creator_name' => $user->name,
-                'reason' => $validated['reason'] ?? 'No reason provided',
+                'reason'       => $validated['reason'] ?? 'No reason provided',
             ]);
         }
 
         // Send confirmation notification to creator
         $this->notificationService->notifyCollaborationDeclined($user, [
-            'uuid' => $collaboration->uuid,
-            'brand_name' => $brandOrganization->name,
-            'reason' => $validated['reason'] ?? 'No reason provided',
+            'uuid'            => $collaboration->uuid,
+            'brand_name'      => $brandOrganization->name,
+            'reason'          => $validated['reason'] ?? 'No reason provided',
             'is_confirmation' => true,
         ]);
 
@@ -398,7 +398,7 @@ class CollaborationController extends BaseApiController
     }
 
     /**
-     * Counter offer
+     * Counter offer.
      *
      * Creator sends a counter offer with different terms.
      *
@@ -428,8 +428,8 @@ class CollaborationController extends BaseApiController
 
         $validated = $request->validate([
             'agreed_price' => 'nullable|numeric|min:100',
-            'deadline' => 'nullable|date|after:today',
-            'message' => 'required|string|max:1000',
+            'deadline'     => 'nullable|date|after:today',
+            'message'      => 'required|string|max:1000',
         ]);
 
         $collaboration = Collaboration::where('uuid', $uuid)
@@ -456,21 +456,21 @@ class CollaborationController extends BaseApiController
         $brandUsers = $brandOrganization->users()->get();
         foreach ($brandUsers as $brandUser) {
             $this->notificationService->notifyCounterOffer($brandUser, [
-                'uuid' => $collaboration->uuid,
+                'uuid'         => $collaboration->uuid,
                 'creator_name' => $user->name,
-                'message' => $validated['message'],
+                'message'      => $validated['message'],
                 'agreed_price' => $collaboration->agreed_price,
-                'deadline' => $collaboration->deadline,
+                'deadline'     => $collaboration->deadline,
             ]);
         }
 
         // Send confirmation notification to creator
         $this->notificationService->notifyCounterOffer($user, [
-            'uuid' => $collaboration->uuid,
-            'brand_name' => $brandOrganization->name,
-            'message' => $validated['message'],
-            'agreed_price' => $collaboration->agreed_price,
-            'deadline' => $collaboration->deadline,
+            'uuid'            => $collaboration->uuid,
+            'brand_name'      => $brandOrganization->name,
+            'message'         => $validated['message'],
+            'agreed_price'    => $collaboration->agreed_price,
+            'deadline'        => $collaboration->deadline,
             'is_confirmation' => true,
         ]);
 
@@ -478,7 +478,7 @@ class CollaborationController extends BaseApiController
     }
 
     /**
-     * Cancel collaboration
+     * Cancel collaboration.
      *
      * Either party can cancel the collaboration (before payment is released).
      *
@@ -515,7 +515,7 @@ class CollaborationController extends BaseApiController
             }
         }
 
-        if (! $authorized) {
+        if (!$authorized) {
             return $this->forbiddenResponse('You do not have permission to cancel this collaboration');
         }
 
@@ -525,7 +525,7 @@ class CollaborationController extends BaseApiController
         }
 
         $collaboration->update([
-            'status' => 'CANCELLED',
+            'status'      => 'CANCELLED',
             'admin_notes' => $validated['reason'],
         ]);
 
@@ -534,7 +534,7 @@ class CollaborationController extends BaseApiController
 
         // Notify creator
         $this->notificationService->notifyCollaborationCancelled($collaboration->creator, [
-            'uuid' => $collaboration->uuid,
+            'uuid'   => $collaboration->uuid,
             'reason' => "Cancelled by {$cancelledBy}: {$validated['reason']}",
         ]);
 
@@ -542,7 +542,7 @@ class CollaborationController extends BaseApiController
         $brandUsers = $collaboration->brand->users()->get();
         foreach ($brandUsers as $brandUser) {
             $this->notificationService->notifyCollaborationCancelled($brandUser, [
-                'uuid' => $collaboration->uuid,
+                'uuid'   => $collaboration->uuid,
                 'reason' => "Cancelled by {$cancelledBy}: {$validated['reason']}",
             ]);
         }
@@ -551,7 +551,7 @@ class CollaborationController extends BaseApiController
     }
 
     /**
-     * Upload deliverable
+     * Upload deliverable.
      *
      * Creator uploads deliverable files for the collaboration.
      *
@@ -579,9 +579,9 @@ class CollaborationController extends BaseApiController
         }
 
         $validated = $request->validate([
-            'file_paths' => 'required|array|min:1',
+            'file_paths'   => 'required|array|min:1',
             'file_paths.*' => 'required|string',
-            'message' => 'nullable|string|max:1000',
+            'message'      => 'nullable|string|max:1000',
         ]);
 
         $collaboration = Collaboration::where('uuid', $uuid)
@@ -589,7 +589,7 @@ class CollaborationController extends BaseApiController
             ->with(['brand'])
             ->firstOrFail();
 
-        if (! in_array($collaboration->status, ['ACCEPTED', 'IN_PROGRESS'])) {
+        if (!in_array($collaboration->status, ['ACCEPTED', 'IN_PROGRESS'])) {
             return $this->errorResponse('Can only upload deliverables for accepted or in-progress collaborations');
         }
 
@@ -599,24 +599,24 @@ class CollaborationController extends BaseApiController
 
         $collaboration->update([
             'deliverables' => $newDeliverables,
-            'status' => 'DELIVERED',
+            'status'       => 'DELIVERED',
         ]);
 
         // Send notification to brand users
         $brandUsers = $collaboration->brand->users()->get();
         foreach ($brandUsers as $brandUser) {
             $this->notificationService->notifyDeliverableUploaded($brandUser, [
-                'uuid' => $collaboration->uuid,
+                'uuid'         => $collaboration->uuid,
                 'creator_name' => $user->name,
-                'message' => $validated['message'] ?? 'Deliverable uploaded',
+                'message'      => $validated['message'] ?? 'Deliverable uploaded',
             ]);
         }
 
         // Send confirmation notification to creator
         $this->notificationService->notifyDeliverableUploaded($user, [
-            'uuid' => $collaboration->uuid,
-            'brand_name' => $collaboration->brand->name,
-            'message' => $validated['message'] ?? 'Deliverable uploaded successfully',
+            'uuid'            => $collaboration->uuid,
+            'brand_name'      => $collaboration->brand->name,
+            'message'         => $validated['message'] ?? 'Deliverable uploaded successfully',
             'is_confirmation' => true,
         ]);
 
@@ -624,7 +624,7 @@ class CollaborationController extends BaseApiController
     }
 
     /**
-     * Approve deliverable
+     * Approve deliverable.
      *
      * Brand approves the deliverable and releases payment.
      *
@@ -661,7 +661,7 @@ class CollaborationController extends BaseApiController
 
             // Authorization check
             $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
-            if (! $organizationIds->contains($collaboration->brand_id)) {
+            if (!$organizationIds->contains($collaboration->brand_id)) {
                 return $this->forbiddenResponse('You do not have permission to approve this deliverable');
             }
 
@@ -682,7 +682,7 @@ class CollaborationController extends BaseApiController
             $brandUsers = $collaboration->brand->users()->get();
             foreach ($brandUsers as $brandUser) {
                 $notificationService->notifyDeliverableApproved($brandUser, [
-                    'uuid' => $collaboration->uuid,
+                    'uuid'            => $collaboration->uuid,
                     'is_confirmation' => true,
                 ]);
             }
@@ -717,7 +717,7 @@ class CollaborationController extends BaseApiController
     }
 
     /**
-     * Request revision
+     * Request revision.
      *
      * Brand requests revisions to the deliverable.
      *
@@ -753,7 +753,7 @@ class CollaborationController extends BaseApiController
 
         // Authorization check
         $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
-        if (! $organizationIds->contains($collaboration->brand_id)) {
+        if (!$organizationIds->contains($collaboration->brand_id)) {
             return $this->forbiddenResponse('You do not have permission to request revisions');
         }
 
@@ -761,35 +761,35 @@ class CollaborationController extends BaseApiController
             return $this->errorResponse('Can only request revisions for delivered collaborations');
         }
 
-        if (! $collaboration->canRequestRevision()) {
+        if (!$collaboration->canRequestRevision()) {
             return $this->errorResponse('Maximum revisions limit reached');
         }
 
         $collaboration->update([
-            'status' => 'IN_PROGRESS',
+            'status'         => 'IN_PROGRESS',
             'revision_count' => $collaboration->revision_count + 1,
         ]);
 
         // Send notification to creator
         $this->notificationService->notifyRevisionRequested($collaboration->creator, [
             'collaboration_uuid' => $collaboration->uuid,
-            'notes' => $validated['feedback'],
-            'revision_count' => $collaboration->revision_count,
+            'notes'              => $validated['feedback'],
+            'revision_count'     => $collaboration->revision_count,
         ]);
 
         // Send confirmation notification to brand user
         $this->notificationService->notifyRevisionRequested($user, [
             'collaboration_uuid' => $collaboration->uuid,
-            'notes' => $validated['feedback'],
-            'revision_count' => $collaboration->revision_count,
-            'is_confirmation' => true,
+            'notes'              => $validated['feedback'],
+            'revision_count'     => $collaboration->revision_count,
+            'is_confirmation'    => true,
         ]);
 
         return $this->successResponse($collaboration, 'Revision requested successfully');
     }
 
     /**
-     * Rate collaboration
+     * Rate collaboration.
      *
      * Submit rating and review after collaboration is completed.
      *
@@ -834,18 +834,18 @@ class CollaborationController extends BaseApiController
             }
         }
 
-        if (! $authorized) {
+        if (!$authorized) {
             return $this->forbiddenResponse('You do not have permission to rate this collaboration');
         }
 
-        if (! $collaboration->canBeRated()) {
+        if (!$collaboration->canBeRated()) {
             return $this->errorResponse('Can only rate completed collaborations');
         }
 
         // Check if already rated
         if ($isCreator && $collaboration->brand_rating) {
             return $this->errorResponse('You have already rated this collaboration');
-        } elseif (! $isCreator && $collaboration->creator_rating) {
+        } elseif (!$isCreator && $collaboration->creator_rating) {
             return $this->errorResponse('You have already rated this collaboration');
         }
 
@@ -861,8 +861,8 @@ class CollaborationController extends BaseApiController
             foreach ($brandUsers as $brandUser) {
                 $this->notificationService->notifyRatingReceived($brandUser, [
                     'collaboration_uuid' => $collaboration->uuid,
-                    'rating' => $validated['rating'],
-                    'comment' => $validated['review'] ?? 'No comment',
+                    'rating'             => $validated['rating'],
+                    'comment'            => $validated['review'] ?? 'No comment',
                 ]);
             }
         } else {
@@ -874,8 +874,8 @@ class CollaborationController extends BaseApiController
             // Notify creator
             $this->notificationService->notifyRatingReceived($collaboration->creator, [
                 'collaboration_uuid' => $collaboration->uuid,
-                'rating' => $validated['rating'],
-                'comment' => $validated['review'] ?? 'No comment',
+                'rating'             => $validated['rating'],
+                'comment'            => $validated['review'] ?? 'No comment',
             ]);
         }
 
@@ -883,7 +883,7 @@ class CollaborationController extends BaseApiController
     }
 
     /**
-     * Release payment to creator
+     * Release payment to creator.
      *
      * Process payment release when deliverable is approved. This credits the creator's wallet
      * with the net amount after platform commission.
@@ -918,7 +918,7 @@ class CollaborationController extends BaseApiController
 
             // Authorization check
             $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
-            if (! $organizationIds->contains($collaboration->brand_id)) {
+            if (!$organizationIds->contains($collaboration->brand_id)) {
                 return $this->forbiddenResponse('You do not have permission to release payment for this collaboration');
             }
 
@@ -935,7 +935,7 @@ class CollaborationController extends BaseApiController
                 return $this->errorResponse('Collaboration must be completed before releasing payment');
             }
 
-            if (! $collaboration->payment) {
+            if (!$collaboration->payment) {
                 return $this->errorResponse('No payment found for this collaboration');
             }
 
@@ -947,16 +947,16 @@ class CollaborationController extends BaseApiController
 
             return $this->successResponse([
                 'collaboration_uuid' => $collaboration->uuid,
-                'total_amount' => $collaboration->agreed_price,
-                'commission' => $result['commission'],
-                'net_amount' => $result['net_amount'],
-                'payment_status' => 'RELEASED',
+                'total_amount'       => $collaboration->agreed_price,
+                'commission'         => $result['commission'],
+                'net_amount'         => $result['net_amount'],
+                'payment_status'     => 'RELEASED',
             ], 'Payment released successfully');
         });
     }
 
     /**
-     * Get payment breakdown
+     * Get payment breakdown.
      *
      * Get breakdown of payment including commission for a collaboration.
      *
@@ -989,7 +989,7 @@ class CollaborationController extends BaseApiController
             }
         }
 
-        if (! $authorized) {
+        if (!$authorized) {
             return $this->forbiddenResponse('You do not have permission to view this payment breakdown');
         }
 
@@ -999,7 +999,7 @@ class CollaborationController extends BaseApiController
     }
 
     /**
-     * Initiate escrow payment for collaboration
+     * Initiate escrow payment for collaboration.
      *
      * Brand initiates payment which will be held in escrow until deliverables are approved.
      *
@@ -1053,7 +1053,7 @@ class CollaborationController extends BaseApiController
         }
 
         $organizationIds = $user->accessibleOrganizations()->pluck('organizations.id');
-        if (! $organizationIds->contains($collaboration->brand_id)) {
+        if (!$organizationIds->contains($collaboration->brand_id)) {
             return $this->forbiddenResponse('You do not have permission to pay for this collaboration');
         }
 
@@ -1070,17 +1070,17 @@ class CollaborationController extends BaseApiController
         return DB::transaction(function () use ($collaboration, $request, $paymentService, $billingService) {
             // Create payment record
             $payment = Payment::create([
-                'user_id' => $request->user()->id,
-                'organization_id' => $collaboration->brand_id,
-                'amount' => $collaboration->agreed_price,
-                'currency' => 'NPR',
-                'gateway' => $request->gateway,
-                'status' => 'pending',
-                'payment_type' => 'ESCROW',
+                'user_id'          => $request->user()->id,
+                'organization_id'  => $collaboration->brand_id,
+                'amount'           => $collaboration->agreed_price,
+                'currency'         => 'NPR',
+                'gateway'          => $request->gateway,
+                'status'           => 'pending',
+                'payment_type'     => 'ESCROW',
                 'collaboration_id' => $collaboration->id,
-                'metadata' => [
+                'metadata'         => [
                     'collaboration_uuid' => $collaboration->uuid,
-                    'creator_id' => $collaboration->creator_id,
+                    'creator_id'         => $collaboration->creator_id,
                 ],
             ]);
 
@@ -1089,9 +1089,9 @@ class CollaborationController extends BaseApiController
 
             // Update payment with commission details
             $payment->update([
-                'commission_rate' => $breakdown['commission_rate'],
+                'commission_rate'   => $breakdown['commission_rate'],
                 'commission_amount' => $breakdown['commission'],
-                'net_amount' => $breakdown['net_amount'],
+                'net_amount'        => $breakdown['net_amount'],
             ]);
 
             // Update collaboration with payment_id
@@ -1103,14 +1103,14 @@ class CollaborationController extends BaseApiController
             $gatewayService = $billingService->getGateway($request->gateway);
 
             $gatewayResult = $gatewayService->initiatePayment([
-                'amount' => $collaboration->agreed_price,
-                'order_id' => $payment->uuid,
-                'product_name' => 'Collaboration Payment - '.($collaboration->campaign->title ?? 'Direct Collaboration'),
+                'amount'         => $collaboration->agreed_price,
+                'order_id'       => $payment->uuid,
+                'product_name'   => 'Collaboration Payment - ' . ($collaboration->campaign->title ?? 'Direct Collaboration'),
                 'customer_email' => $request->user()->email,
-                'customer_name' => $request->user()->name,
+                'customer_name'  => $request->user()->name,
             ]);
 
-            if (! $gatewayResult['success']) {
+            if (!$gatewayResult['success']) {
                 $payment->update(['status' => 'failed', 'notes' => $gatewayResult['error'] ?? 'Payment initiation failed']);
 
                 return $this->errorResponse($gatewayResult['error'] ?? 'Payment initiation failed');
@@ -1124,9 +1124,9 @@ class CollaborationController extends BaseApiController
             // Build response data (matching PaymentController format)
             $responseData = [
                 'payment_uuid' => $payment->uuid,
-                'payment_url' => $gatewayResult['payment_url'] ?? null,
-                'gateway' => $payment->gateway,
-                'amount' => $payment->amount,
+                'payment_url'  => $gatewayResult['payment_url'] ?? null,
+                'gateway'      => $payment->gateway,
+                'amount'       => $payment->amount,
             ];
 
             // For eSewa, include form parameters for frontend to build the form
@@ -1139,7 +1139,7 @@ class CollaborationController extends BaseApiController
     }
 
     /**
-     * Verify escrow payment for collaboration
+     * Verify escrow payment for collaboration.
      *
      * Verify payment callback from gateway and update collaboration status to ESCROWED.
      *
@@ -1169,7 +1169,7 @@ class CollaborationController extends BaseApiController
         $collaboration = Collaboration::where('uuid', $uuid)->firstOrFail();
 
         // Check if collaboration has a payment
-        if (! $collaboration->payment_id) {
+        if (!$collaboration->payment_id) {
             return $this->errorResponse('No payment initiated for this collaboration', 400);
         }
 
@@ -1183,7 +1183,7 @@ class CollaborationController extends BaseApiController
         // Verify payment with gateway
         $verified = $paymentService->verifyPayment($payment, $request->all());
 
-        if (! $verified) {
+        if (!$verified) {
             $payment->update(['status' => 'failed']);
 
             return $this->errorResponse('Payment verification failed', 400);
@@ -1192,13 +1192,13 @@ class CollaborationController extends BaseApiController
         return DB::transaction(function () use ($collaboration, $payment) {
             // Update payment status
             $payment->update([
-                'status' => 'completed',
+                'status'  => 'completed',
                 'paid_at' => now(),
             ]);
 
             // Update collaboration status
             $collaboration->update([
-                'status' => 'IN_PROGRESS',
+                'status'         => 'IN_PROGRESS',
                 'payment_status' => 'ESCROWED',
             ]);
 
@@ -1207,8 +1207,8 @@ class CollaborationController extends BaseApiController
 
             // Send notification to creator - payment secured
             $this->notificationService->notifyPaymentEscrowed($collaboration->creator, [
-                'uuid' => $collaboration->uuid,
-                'amount' => $collaboration->agreed_price,
+                'uuid'       => $collaboration->uuid,
+                'amount'     => $collaboration->agreed_price,
                 'brand_name' => $collaboration->brand->name,
             ], false);
 
@@ -1216,17 +1216,17 @@ class CollaborationController extends BaseApiController
             $brandUsers = $collaboration->brand->users()->get();
             foreach ($brandUsers as $brandUser) {
                 $this->notificationService->notifyPaymentEscrowed($brandUser, [
-                    'uuid' => $collaboration->uuid,
-                    'amount' => $collaboration->agreed_price,
+                    'uuid'         => $collaboration->uuid,
+                    'amount'       => $collaboration->agreed_price,
                     'creator_name' => $collaboration->creator->name,
                 ], true);
             }
 
             return $this->successResponse([
-                'payment_uuid' => $payment->uuid,
-                'status' => $payment->status,
+                'payment_uuid'         => $payment->uuid,
+                'status'               => $payment->status,
                 'collaboration_status' => $collaboration->status,
-                'payment_status' => $collaboration->payment_status,
+                'payment_status'       => $collaboration->payment_status,
             ], 'Payment verified successfully. Collaboration status updated to IN_PROGRESS.');
         });
     }

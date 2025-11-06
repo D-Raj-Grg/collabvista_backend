@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Validator;
 class BookmarkController extends Controller
 {
     /**
-     * Get bookmarked creators
+     * Get bookmarked creators.
      *
      * Get list of creators bookmarked by the authenticated brand user.
      *
@@ -58,12 +58,12 @@ class BookmarkController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $bookmarks,
+            'data'    => $bookmarks,
         ]);
     }
 
     /**
-     * Bookmark a creator
+     * Bookmark a creator.
      *
      * Add a creator to the authenticated brand user's bookmarks.
      *
@@ -99,7 +99,7 @@ class BookmarkController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Validation failed',
-                'errors' => $validator->errors(),
+                'errors'  => $validator->errors(),
             ], 422);
         }
 
@@ -108,7 +108,7 @@ class BookmarkController extends Controller
             ->where('user_type', 'CREATOR')
             ->first();
 
-        if (! $creator) {
+        if (!$creator) {
             return response()->json([
                 'success' => false,
                 'message' => 'Creator not found',
@@ -129,19 +129,19 @@ class BookmarkController extends Controller
 
         // Create bookmark
         $bookmark = CreatorBookmark::create([
-            'user_id' => $request->user()->id,
+            'user_id'    => $request->user()->id,
             'creator_id' => $creator->id,
         ]);
 
         return response()->json([
             'success' => true,
             'message' => 'Creator bookmarked successfully',
-            'data' => $bookmark,
+            'data'    => $bookmark,
         ], 201);
     }
 
     /**
-     * Remove bookmark
+     * Remove bookmark.
      *
      * Remove a creator from the authenticated brand user's bookmarks.
      *
@@ -163,7 +163,7 @@ class BookmarkController extends Controller
             ->where('user_type', 'CREATOR')
             ->first();
 
-        if (! $creator) {
+        if (!$creator) {
             return response()->json([
                 'success' => false,
                 'message' => 'Creator not found',
@@ -175,7 +175,7 @@ class BookmarkController extends Controller
             ->where('creator_id', $creator->id)
             ->first();
 
-        if (! $bookmark) {
+        if (!$bookmark) {
             return response()->json([
                 'success' => false,
                 'message' => 'Bookmark not found',
@@ -191,7 +191,7 @@ class BookmarkController extends Controller
     }
 
     /**
-     * Check if creator is bookmarked
+     * Check if creator is bookmarked.
      *
      * Check if a specific creator is bookmarked by the authenticated brand user.
      *
@@ -211,10 +211,10 @@ class BookmarkController extends Controller
             ->where('user_type', 'CREATOR')
             ->first();
 
-        if (! $creator) {
+        if (!$creator) {
             return response()->json([
                 'success' => true,
-                'data' => ['is_bookmarked' => false],
+                'data'    => ['is_bookmarked' => false],
             ]);
         }
 
@@ -225,7 +225,7 @@ class BookmarkController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => ['is_bookmarked' => $isBookmarked],
+            'data'    => ['is_bookmarked' => $isBookmarked],
         ]);
     }
 }

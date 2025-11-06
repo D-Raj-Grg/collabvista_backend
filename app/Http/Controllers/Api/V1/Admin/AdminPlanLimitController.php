@@ -17,7 +17,7 @@ use Illuminate\Http\Request;
 class AdminPlanLimitController extends BaseApiController
 {
     /**
-     * Get all limits for a plan
+     * Get all limits for a plan.
      *
      * List all feature limits configured for a specific plan.
      */
@@ -30,13 +30,13 @@ class AdminPlanLimitController extends BaseApiController
             ->keyBy('feature');
 
         return $this->successResponse([
-            'plan' => $plan,
+            'plan'   => $plan,
             'limits' => $limits,
         ]);
     }
 
     /**
-     * Bulk update plan limits
+     * Bulk update plan limits.
      *
      * Update all limits for a plan at once. This is the recommended way to update limits.
      *
@@ -47,7 +47,7 @@ class AdminPlanLimitController extends BaseApiController
         $plan = Plan::where('uuid', $planUuid)->firstOrFail();
 
         $validated = $request->validate([
-            'limits' => 'required|array',
+            'limits'   => 'required|array',
             'limits.*' => 'required|string',
         ]);
 
@@ -81,8 +81,8 @@ class AdminPlanLimitController extends BaseApiController
                     'feature' => $feature,
                 ],
                 [
-                    'value' => $value,
-                    'type' => $featureConfig->type,
+                    'value'          => $value,
+                    'type'           => $featureConfig->type,
                     'tracking_scope' => $featureConfig->tracking_scope,
                 ]
             );
@@ -91,13 +91,13 @@ class AdminPlanLimitController extends BaseApiController
         }
 
         return $this->successResponse([
-            'plan' => $plan,
+            'plan'   => $plan,
             'limits' => $updatedLimits,
         ], 'Plan limits updated successfully');
     }
 
     /**
-     * Add or update single limit
+     * Add or update single limit.
      *
      * Add or update a single feature limit for a plan.
      */
@@ -107,7 +107,7 @@ class AdminPlanLimitController extends BaseApiController
 
         $validated = $request->validate([
             'feature' => 'required|string|exists:plan_features,feature',
-            'value' => 'required|string',
+            'value'   => 'required|string',
         ]);
 
         // Get feature configuration
@@ -137,8 +137,8 @@ class AdminPlanLimitController extends BaseApiController
                 'feature' => $validated['feature'],
             ],
             [
-                'value' => $validated['value'],
-                'type' => $featureConfig->type,
+                'value'          => $validated['value'],
+                'type'           => $featureConfig->type,
                 'tracking_scope' => $featureConfig->tracking_scope,
             ]
         );
@@ -147,7 +147,7 @@ class AdminPlanLimitController extends BaseApiController
     }
 
     /**
-     * Remove limit from plan
+     * Remove limit from plan.
      *
      * Remove a specific feature limit from a plan.
      */
@@ -167,7 +167,7 @@ class AdminPlanLimitController extends BaseApiController
     }
 
     /**
-     * Copy limits from another plan
+     * Copy limits from another plan.
      *
      * Copy all feature limits from one plan to another.
      */
@@ -177,7 +177,7 @@ class AdminPlanLimitController extends BaseApiController
 
         $validated = $request->validate([
             'source_plan_uuid' => 'required|string|exists:plans,uuid',
-            'overwrite' => 'boolean',
+            'overwrite'        => 'boolean',
         ]);
 
         $sourcePlan = Plan::where('uuid', $validated['source_plan_uuid'])->firstOrFail();
@@ -202,8 +202,8 @@ class AdminPlanLimitController extends BaseApiController
                     'feature' => $sourceLimit->feature,
                 ],
                 [
-                    'value' => $sourceLimit->value,
-                    'type' => $sourceLimit->type,
+                    'value'          => $sourceLimit->value,
+                    'type'           => $sourceLimit->type,
                     'tracking_scope' => $sourceLimit->tracking_scope,
                 ]
             );
@@ -212,13 +212,13 @@ class AdminPlanLimitController extends BaseApiController
         }
 
         return $this->successResponse([
-            'plan' => $plan->load('limits'),
+            'plan'         => $plan->load('limits'),
             'copied_count' => $copiedCount,
         ], "Copied {$copiedCount} limits from {$sourcePlan->name}");
     }
 
     /**
-     * Get comparison of limits across plans
+     * Get comparison of limits across plans.
      *
      * Compare feature limits across all plans or filtered by user_type.
      *
@@ -244,11 +244,11 @@ class AdminPlanLimitController extends BaseApiController
 
         foreach ($features as $feature) {
             $featureComparison = [
-                'feature' => $feature->feature,
-                'name' => $feature->name,
-                'type' => $feature->type,
+                'feature'  => $feature->feature,
+                'name'     => $feature->name,
+                'type'     => $feature->type,
                 'category' => $feature->category,
-                'plans' => [],
+                'plans'    => [],
             ];
 
             foreach ($plans as $plan) {
@@ -260,12 +260,12 @@ class AdminPlanLimitController extends BaseApiController
         }
 
         return $this->successResponse([
-            'plans' => $plans->map(fn($p) => [
-                'uuid' => $p->uuid,
-                'name' => $p->name,
-                'slug' => $p->slug,
+            'plans' => $plans->map(fn ($p) => [
+                'uuid'      => $p->uuid,
+                'name'      => $p->name,
+                'slug'      => $p->slug,
                 'user_type' => $p->user_type,
-                'price' => $p->price,
+                'price'     => $p->price,
             ]),
             'comparison' => $comparison,
         ]);

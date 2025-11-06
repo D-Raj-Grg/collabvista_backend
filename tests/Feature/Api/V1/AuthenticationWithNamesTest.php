@@ -14,9 +14,9 @@ describe('Registration with first_name and last_name', function (): void {
     test('user can register with first_name and last_name', function (): void {
         $userData = [
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'email' => 'john@bsf.io',
-            'password' => 'password123',
+            'last_name'  => 'Doe',
+            'email'      => 'john@bsf.io',
+            'password'   => 'password123',
         ];
 
         $response = $this->postJson("{$this->apiPrefix}/register", $userData);
@@ -36,10 +36,10 @@ describe('Registration with first_name and last_name', function (): void {
             ]);
 
         $this->assertDatabaseHas('users', [
-            'email' => 'john@bsf.io',
+            'email'      => 'john@bsf.io',
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'name' => 'John Doe',
+            'last_name'  => 'Doe',
+            'name'       => 'John Doe',
         ]);
 
         // Check that the name was auto-generated
@@ -51,11 +51,11 @@ describe('Registration with first_name and last_name', function (): void {
 
     test('user can register with custom name field', function (): void {
         $userData = [
-            'name' => 'Johnny D',
+            'name'       => 'Johnny D',
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'email' => 'johnny@bsf.io',
-            'password' => 'password123',
+            'last_name'  => 'Doe',
+            'email'      => 'johnny@bsf.io',
+            'password'   => 'password123',
         ];
 
         $response = $this->postJson("{$this->apiPrefix}/register", $userData);
@@ -63,18 +63,18 @@ describe('Registration with first_name and last_name', function (): void {
         $response->assertStatus(201);
 
         $this->assertDatabaseHas('users', [
-            'email' => 'johnny@bsf.io',
+            'email'      => 'johnny@bsf.io',
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'name' => 'Johnny D', // Should use provided name, not auto-generated
+            'last_name'  => 'Doe',
+            'name'       => 'Johnny D', // Should use provided name, not auto-generated
         ]);
     });
 
     test('registration fails without first_name', function (): void {
         $userData = [
             'last_name' => 'Doe',
-            'email' => 'john@bsf.io',
-            'password' => 'password123',
+            'email'     => 'john@bsf.io',
+            'password'  => 'password123',
         ];
 
         $response = $this->postJson("{$this->apiPrefix}/register", $userData);
@@ -86,8 +86,8 @@ describe('Registration with first_name and last_name', function (): void {
     test('registration fails without last_name', function (): void {
         $userData = [
             'first_name' => 'John',
-            'email' => 'john@bsf.io',
-            'password' => 'password123',
+            'email'      => 'john@bsf.io',
+            'password'   => 'password123',
         ];
 
         $response = $this->postJson("{$this->apiPrefix}/register", $userData);
@@ -101,8 +101,8 @@ describe('User data retrieval includes names', function (): void {
     test('authenticated user can retrieve profile with names', function (): void {
         $user = User::factory()->create([
             'first_name' => 'Jane',
-            'last_name' => 'Smith',
-            'name' => 'Jane Smith',
+            'last_name'  => 'Smith',
+            'name'       => 'Jane Smith',
         ]);
 
         Sanctum::actingAs($user);
@@ -112,12 +112,12 @@ describe('User data retrieval includes names', function (): void {
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
-                    'id' => $user->id,
-                    'name' => 'Jane Smith',
+                'data'    => [
+                    'id'         => $user->id,
+                    'name'       => 'Jane Smith',
                     'first_name' => 'Jane',
-                    'last_name' => 'Smith',
-                    'email' => $user->email,
+                    'last_name'  => 'Smith',
+                    'email'      => $user->email,
                 ],
             ]);
     });
@@ -126,15 +126,15 @@ describe('User data retrieval includes names', function (): void {
 describe('Token functionality with names', function (): void {
     test('login returns user with first_name and last_name', function (): void {
         $user = User::factory()->create([
-            'email' => 'jane@example.com',
-            'password' => bcrypt('password123'),
+            'email'      => 'jane@example.com',
+            'password'   => bcrypt('password123'),
             'first_name' => 'Jane',
-            'last_name' => 'Smith',
-            'name' => 'Jane Smith',
+            'last_name'  => 'Smith',
+            'name'       => 'Jane Smith',
         ]);
 
         $response = $this->postJson("{$this->apiPrefix}/login", [
-            'email' => 'jane@example.com',
+            'email'    => 'jane@example.com',
             'password' => 'password123',
         ]);
 

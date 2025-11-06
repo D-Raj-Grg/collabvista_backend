@@ -15,9 +15,9 @@ describe('Waitlist Join Endpoint', function (): void {
     test('can join waitlist with valid data', function (): void {
         $response = $this->postJson("{$this->apiPrefix}/waitlist/join", [
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'email' => 'john@example.com',
-            'metadata' => ['source' => 'landing_page'],
+            'last_name'  => 'Doe',
+            'email'      => 'john@example.com',
+            'metadata'   => ['source' => 'landing_page'],
         ]);
 
         $response->assertStatus(201)
@@ -34,10 +34,10 @@ describe('Waitlist Join Endpoint', function (): void {
             ]);
 
         $this->assertDatabaseHas('waitlists', [
-            'email' => 'john@example.com',
+            'email'      => 'john@example.com',
             'first_name' => 'John',
-            'last_name' => 'Doe',
-            'status' => 'pending',
+            'last_name'  => 'Doe',
+            'status'     => 'pending',
         ]);
     });
 
@@ -49,25 +49,25 @@ describe('Waitlist Join Endpoint', function (): void {
         $response->assertStatus(201);
 
         $this->assertDatabaseHas('waitlists', [
-            'email' => 'jane@example.com',
+            'email'      => 'jane@example.com',
             'first_name' => null,
-            'last_name' => null,
-            'status' => 'pending',
+            'last_name'  => null,
+            'status'     => 'pending',
         ]);
     });
 
     test('updates existing entry when email already exists', function (): void {
         Waitlist::create([
-            'email' => 'existing@example.com',
+            'email'      => 'existing@example.com',
             'first_name' => 'Old',
-            'metadata' => ['old' => 'data'],
+            'metadata'   => ['old' => 'data'],
         ]);
 
         $response = $this->postJson("{$this->apiPrefix}/waitlist/join", [
             'first_name' => 'New',
-            'last_name' => 'Name',
-            'email' => 'existing@example.com',
-            'metadata' => ['new' => 'data'],
+            'last_name'  => 'Name',
+            'email'      => 'existing@example.com',
+            'metadata'   => ['new' => 'data'],
         ]);
 
         $response->assertStatus(201);
@@ -99,7 +99,7 @@ describe('Waitlist Join Endpoint', function (): void {
     test('validates field lengths', function (): void {
         $response = $this->postJson("{$this->apiPrefix}/waitlist/join", [
             'first_name' => str_repeat('a', 101),
-            'email' => 'test@example.com',
+            'email'      => 'test@example.com',
         ]);
 
         $response->assertStatus(422)
@@ -170,9 +170,9 @@ describe('Waitlist Admin Endpoints', function (): void {
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
-                    'total' => 4,
-                    'pending' => 2,
+                'data'    => [
+                    'total'     => 4,
+                    'pending'   => 2,
                     'contacted' => 1,
                     'converted' => 1,
                 ],
@@ -202,18 +202,18 @@ describe('Waitlist Admin Endpoints', function (): void {
         $waitList2 = Waitlist::factory()->pending()->create();
 
         $response = $this->patchJson("{$this->apiPrefix}/waitlist/status", [
-            'uuids' => [$waitList1->uuid, $waitList2->uuid],
+            'uuids'  => [$waitList1->uuid, $waitList2->uuid],
             'action' => 'contact',
         ]);
 
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => ['updated_count' => 2],
+                'data'    => ['updated_count' => 2],
             ]);
 
         $this->assertDatabaseHas('waitlists', [
-            'uuid' => $waitList1->uuid,
+            'uuid'   => $waitList1->uuid,
             'status' => 'contacted',
         ]);
     });
@@ -222,14 +222,14 @@ describe('Waitlist Admin Endpoints', function (): void {
         $waitList = Waitlist::factory()->contacted()->create();
 
         $response = $this->patchJson("{$this->apiPrefix}/waitlist/status", [
-            'uuids' => [$waitList->uuid],
+            'uuids'  => [$waitList->uuid],
             'action' => 'convert',
         ]);
 
         $response->assertStatus(200);
 
         $this->assertDatabaseHas('waitlists', [
-            'uuid' => $waitList->uuid,
+            'uuid'   => $waitList->uuid,
             'status' => 'converted',
         ]);
     });
@@ -245,7 +245,7 @@ describe('Waitlist Admin Endpoints', function (): void {
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => ['deleted_count' => 2],
+                'data'    => ['deleted_count' => 2],
             ]);
 
         $this->assertDatabaseMissing('waitlists', ['uuid' => $waitList1->uuid]);
@@ -282,7 +282,7 @@ describe('Waitlist Admin Endpoints', function (): void {
 
     test('validates update status request', function (): void {
         $response = $this->patchJson("{$this->apiPrefix}/waitlist/status", [
-            'uuids' => [],
+            'uuids'  => [],
             'action' => 'invalid',
         ]);
 
@@ -313,11 +313,11 @@ describe('Waitlist Admin Endpoints', function (): void {
     test('can search waitlist entries', function (): void {
         Waitlist::factory()->create([
             'first_name' => 'John',
-            'email' => 'john@example.com',
+            'email'      => 'john@example.com',
         ]);
         Waitlist::factory()->create([
             'first_name' => 'Jane',
-            'email' => 'jane@example.com',
+            'email'      => 'jane@example.com',
         ]);
 
         $response = $this->getJson("{$this->apiPrefix}/waitlist?search=john");

@@ -12,7 +12,8 @@ use Illuminate\Queue\SerializesModels;
 
 class TrialExpirationWarningMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     /**
      * Create a new message instance.
@@ -43,8 +44,8 @@ class TrialExpirationWarningMail extends Mailable
         return new Content(
             markdown: 'emails.trial-expiration-warning',
             with: [
-                'user' => $this->user,
-                'organization' => $this->organization,
+                'user'          => $this->user,
+                'organization'  => $this->organization,
                 'daysRemaining' => $this->daysRemaining,
             ],
         );

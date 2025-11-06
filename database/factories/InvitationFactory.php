@@ -21,12 +21,12 @@ class InvitationFactory extends Factory
     {
         return [
             'workspace_id' => Workspace::factory(),
-            'email' => $this->faker->unique()->safeEmail(),
-            'role' => $this->faker->randomElement(['member', 'admin', 'owner']),
-            'status' => 'pending',
-            'message' => $this->faker->sentence(),
-            'inviter_id' => User::factory(),
-            'expires_at' => now()->addDays(7),
+            'email'        => $this->faker->unique()->safeEmail(),
+            'role'         => $this->faker->randomElement(['member', 'admin', 'owner']),
+            'status'       => 'pending',
+            'message'      => $this->faker->sentence(),
+            'inviter_id'   => User::factory(),
+            'expires_at'   => now()->addDays(7),
         ];
     }
 
@@ -86,7 +86,7 @@ class InvitationFactory extends Factory
     public function expired(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => 'pending',
+            'status'     => 'pending',
             'expires_at' => now()->subDays(1),
         ]);
     }
@@ -97,7 +97,7 @@ class InvitationFactory extends Factory
     public function accepted(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => 'accepted',
+            'status'      => 'accepted',
             'accepted_at' => now(),
         ]);
     }
@@ -108,7 +108,7 @@ class InvitationFactory extends Factory
     public function declined(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => 'declined',
+            'status'      => 'declined',
             'declined_at' => now(),
         ]);
     }

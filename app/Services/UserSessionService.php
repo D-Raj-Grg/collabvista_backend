@@ -97,11 +97,11 @@ class UserSessionService
 
         return [
             'organization' => [
-                'uuid' => $organization->uuid,
-                'name' => $organization->name,
-                'slug' => $organization->slug,
+                'uuid'     => $organization->uuid,
+                'name'     => $organization->name,
+                'slug'     => $organization->slug,
                 'is_owner' => $user->isOrganizationOwner($organization),
-                'plan' => $plan ? [
+                'plan'     => $plan ? [
                     'name' => $plan->name,
                     'slug' => $plan->slug,
                 ] : null,
@@ -129,10 +129,10 @@ class UserSessionService
 
         return [
             'workspace' => [
-                'uuid' => $workspace->uuid,
-                'name' => $workspace->name,
-                'slug' => $workspace->slug,
-                'role' => $user->getRoleInWorkspace($workspace)?->value,
+                'uuid'         => $workspace->uuid,
+                'name'         => $workspace->name,
+                'slug'         => $workspace->slug,
+                'role'         => $user->getRoleInWorkspace($workspace)?->value,
                 'organization' => [
                     'uuid' => $organization->uuid,
                     'name' => $organization->name,

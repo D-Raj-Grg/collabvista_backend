@@ -26,7 +26,7 @@ test('web 404 errors are handled differently than API 404 errors', function (): 
     $apiResponse = $this->getJson('/api/v1/non-existent-api-route');
     $apiResponse->assertStatus(404)
         ->assertJson([
-            'success' => false,
+            'success'    => false,
             'error_code' => 'HTTP_404',
         ]);
 });

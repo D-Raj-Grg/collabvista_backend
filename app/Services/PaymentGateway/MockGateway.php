@@ -5,41 +5,42 @@ namespace App\Services\PaymentGateway;
 class MockGateway implements PaymentGatewayInterface
 {
     /**
-     * Initiate a mock payment and return a success URL
+     * Initiate a mock payment and return a success URL.
      *
-     * @param  array<string, mixed>  $data
+     * @param array<string, mixed> $data
+     *
      * @return array{success: bool, payment_url?: string, transaction_id?: string, error?: string}
      */
     public function initiatePayment(array $data): array
     {
         try {
             // Generate a mock transaction ID
-            $transactionId = 'MOCK_'.uniqid().'_'.time();
+            $transactionId = 'MOCK_' . uniqid() . '_' . time();
 
             // Redirect directly to frontend success page (the page will verify with backend)
             $frontendBase = rtrim(config('app.frontend_url'), '/');
-            $paymentUrl = $frontendBase.'/payment/success?'.http_build_query([
-                'payment_uuid' => $data['order_id'],
+            $paymentUrl = $frontendBase . '/payment/success?' . http_build_query([
+                'payment_uuid'   => $data['order_id'],
                 'transaction_id' => $transactionId,
-                'amount' => $data['amount'],
-                'status' => 'success',
+                'amount'         => $data['amount'],
+                'status'         => 'success',
             ]);
 
             return [
-                'success' => true,
-                'payment_url' => $paymentUrl,
+                'success'        => true,
+                'payment_url'    => $paymentUrl,
                 'transaction_id' => $transactionId,
             ];
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'error' => 'Mock payment initiation failed: '.$e->getMessage(),
+                'error'   => 'Mock payment initiation failed: ' . $e->getMessage(),
             ];
         }
     }
 
     /**
-     * Verify mock payment - always returns success for testing
+     * Verify mock payment - always returns success for testing.
      *
      * @return array{success: bool, status?: string, transaction_id?: string, amount?: float, error?: string}
      */
@@ -55,21 +56,21 @@ class MockGateway implements PaymentGatewayInterface
 
             // For mock payments, we always return success
             return [
-                'success' => true,
-                'status' => 'completed',
+                'success'        => true,
+                'status'         => 'completed',
                 'transaction_id' => $transactionId,
-                'amount' => (float) $amount,
+                'amount'         => (float) $amount,
             ];
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'error' => 'Mock payment verification failed: '.$e->getMessage(),
+                'error'   => 'Mock payment verification failed: ' . $e->getMessage(),
             ];
         }
     }
 
     /**
-     * Get mock payment status - always returns completed
+     * Get mock payment status - always returns completed.
      */
     public function getPaymentStatus(string $transactionId): string
     {
@@ -77,7 +78,7 @@ class MockGateway implements PaymentGatewayInterface
     }
 
     /**
-     * Mock refund - always returns true for testing
+     * Mock refund - always returns true for testing.
      */
     public function refundPayment(string $transactionId, float $amount): bool
     {

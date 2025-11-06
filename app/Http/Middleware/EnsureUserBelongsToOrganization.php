@@ -12,16 +12,16 @@ class EnsureUserBelongsToOrganization
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response) $next
      */
     public function handle(Request $request, Closure $next, ?string $parameter = 'organization'): Response
     {
         $user = $request->user();
 
-        if (! $user) {
+        if (!$user) {
             return response()->json([
-                'success' => false,
-                'message' => 'Unauthenticated',
+                'success'    => false,
+                'message'    => 'Unauthenticated',
                 'error_code' => 'UNAUTHENTICATED',
             ], 401);
         }
@@ -29,10 +29,10 @@ class EnsureUserBelongsToOrganization
         // Get organization from route parameter
         $organizationUuid = $request->route($parameter);
 
-        if (! $organizationUuid) {
+        if (!$organizationUuid) {
             return response()->json([
-                'success' => false,
-                'message' => 'Organization not specified',
+                'success'    => false,
+                'message'    => 'Organization not specified',
                 'error_code' => 'ORGANIZATION_NOT_SPECIFIED',
             ], 400);
         }
@@ -40,10 +40,10 @@ class EnsureUserBelongsToOrganization
         // Find organization by UUID
         $organization = Organization::where('uuid', $organizationUuid)->first();
 
-        if (! $organization) {
+        if (!$organization) {
             return response()->json([
-                'success' => false,
-                'message' => 'Organization not found',
+                'success'    => false,
+                'message'    => 'Organization not found',
                 'error_code' => 'ORGANIZATION_NOT_FOUND',
             ], 404);
         }
@@ -52,10 +52,10 @@ class EnsureUserBelongsToOrganization
         $hasAccess = $user->ownsOrganization($organization) ||
                     $user->accessibleOrganizations()->where('organizations.id', $organization->id)->exists();
 
-        if (! $hasAccess) {
+        if (!$hasAccess) {
             return response()->json([
-                'success' => false,
-                'message' => 'Access denied to this organization',
+                'success'    => false,
+                'message'    => 'Access denied to this organization',
                 'error_code' => 'ORGANIZATION_ACCESS_DENIED',
             ], 403);
         }

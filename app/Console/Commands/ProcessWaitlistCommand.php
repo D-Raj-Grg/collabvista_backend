@@ -13,7 +13,7 @@ class ProcessWaitlistCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'waitlist:process-accounts 
+    protected $signature = 'waitlist:process-accounts
                             {--dry-run : Show what would be processed without actually creating accounts}
                             {--limit=50 : Maximum number of entries to process}';
 
@@ -23,7 +23,7 @@ class ProcessWaitlistCommand extends Command
      * @var string
      */
     protected $description = 'Create user accounts for waitlist entries that have not been converted yet
-    
+
     Examples:
     - php artisan waitlist:process-accounts --dry-run (see what would be processed)
     - php artisan waitlist:process-accounts --limit=10 (process max 10 entries)
@@ -51,7 +51,7 @@ class ProcessWaitlistCommand extends Command
             return Command::SUCCESS;
         }
 
-        $this->info("📋 Found {$waitlistEntries->count()} entries to process".($dryRun ? ' (DRY RUN)' : ''));
+        $this->info("📋 Found {$waitlistEntries->count()} entries to process" . ($dryRun ? ' (DRY RUN)' : ''));
 
         $successCount = 0;
         $errorCount = 0;
@@ -72,7 +72,6 @@ class ProcessWaitlistCommand extends Command
 
                 $this->line('   ✅ Account created successfully');
                 $successCount++;
-
             } catch (\Exception $e) {
                 $this->line("   ❌ Error: {$e->getMessage()}");
                 $errorCount++;

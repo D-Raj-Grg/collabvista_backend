@@ -18,14 +18,14 @@ class WorkspaceFactory extends Factory
      */
     public function definition(): array
     {
-        $name = $this->faker->words(2, true).' Workspace';
+        $name = $this->faker->words(2, true) . ' Workspace';
 
         return [
-            'name' => $name,
-            'slug' => str($name)->slug(),
-            'description' => $this->faker->sentence(),
+            'name'            => $name,
+            'slug'            => str($name)->slug(),
+            'description'     => $this->faker->sentence(),
             'organization_id' => Organization::factory(),
-            'settings' => [],
+            'settings'        => [],
         ];
     }
 

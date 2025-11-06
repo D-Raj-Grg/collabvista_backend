@@ -18,14 +18,15 @@ class PlanFeature extends Model
     ];
 
     protected $casts = [
-        'is_active' => 'boolean',
+        'is_active'     => 'boolean',
         'display_order' => 'integer',
     ];
 
     /**
      * Scope to get only active features.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<PlanFeature>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<PlanFeature> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<PlanFeature>
      */
     public function scopeActive(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
@@ -36,7 +37,8 @@ class PlanFeature extends Model
     /**
      * Scope to get features by category.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<PlanFeature>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<PlanFeature> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<PlanFeature>
      */
     public function scopeCategory(\Illuminate\Database\Eloquent\Builder $query, string $category): \Illuminate\Database\Eloquent\Builder

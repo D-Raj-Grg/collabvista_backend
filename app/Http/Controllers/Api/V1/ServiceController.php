@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 class ServiceController extends BaseApiController
 {
     /**
-     * List own services
+     * List own services.
      *
      * Get all services for the authenticated creator.
      *
@@ -79,7 +79,7 @@ class ServiceController extends BaseApiController
     }
 
     /**
-     * Create new service
+     * Create new service.
      *
      * Create a new service offering. Only creators can create services.
      *
@@ -123,36 +123,36 @@ class ServiceController extends BaseApiController
 
         // Validate request
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'required|string|max:2000',
-            'category' => 'nullable|string|max:100',
-            'platform' => 'nullable|string|in:TIKTOK,INSTAGRAM,YOUTUBE,FACEBOOK,TWITTER',
-            'deliverables' => 'nullable|array',
+            'title'          => 'required|string|max:255',
+            'description'    => 'required|string|max:2000',
+            'category'       => 'nullable|string|max:100',
+            'platform'       => 'nullable|string|in:TIKTOK,INSTAGRAM,YOUTUBE,FACEBOOK,TWITTER',
+            'deliverables'   => 'nullable|array',
             'deliverables.*' => 'string|max:255',
-            'price' => 'required|numeric|min:0',
-            'delivery_time' => 'required|integer|min:1',
-            'is_active' => 'nullable|boolean',
+            'price'          => 'required|numeric|min:0',
+            'delivery_time'  => 'required|integer|min:1',
+            'is_active'      => 'nullable|boolean',
         ]);
 
         // Create service
         $service = Service::create([
-            'creator_id' => auth()->id(),
-            'workspace_id' => $workspace->id,
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'category' => $validated['category'] ?? null,
-            'platform' => $validated['platform'] ?? null,
-            'deliverables' => $validated['deliverables'] ?? null,
-            'price' => $validated['price'],
+            'creator_id'    => auth()->id(),
+            'workspace_id'  => $workspace->id,
+            'title'         => $validated['title'],
+            'description'   => $validated['description'],
+            'category'      => $validated['category'] ?? null,
+            'platform'      => $validated['platform'] ?? null,
+            'deliverables'  => $validated['deliverables'] ?? null,
+            'price'         => $validated['price'],
             'delivery_time' => $validated['delivery_time'],
-            'is_active' => $validated['is_active'] ?? true,
+            'is_active'     => $validated['is_active'] ?? true,
         ]);
 
         return $this->createdResponse($service, 'Service created successfully');
     }
 
     /**
-     * Get single service
+     * Get single service.
      *
      * Retrieve details of a specific service.
      *
@@ -177,7 +177,7 @@ class ServiceController extends BaseApiController
     {
         $service = Service::where('uuid', $uuid)->first();
 
-        if (! $service) {
+        if (!$service) {
             return $this->notFoundResponse('Service not found');
         }
 
@@ -190,7 +190,7 @@ class ServiceController extends BaseApiController
     }
 
     /**
-     * Update service
+     * Update service.
      *
      * Update an existing service. Only the creator who owns the service can update it.
      *
@@ -219,7 +219,7 @@ class ServiceController extends BaseApiController
     {
         $service = Service::where('uuid', $uuid)->first();
 
-        if (! $service) {
+        if (!$service) {
             return $this->notFoundResponse('Service not found');
         }
 
@@ -230,15 +230,15 @@ class ServiceController extends BaseApiController
 
         // Validate request
         $validated = $request->validate([
-            'title' => 'sometimes|required|string|max:255',
-            'description' => 'sometimes|required|string|max:2000',
-            'category' => 'nullable|string|max:100',
-            'platform' => 'nullable|string|in:TIKTOK,INSTAGRAM,YOUTUBE,FACEBOOK,TWITTER',
-            'deliverables' => 'nullable|array',
+            'title'          => 'sometimes|required|string|max:255',
+            'description'    => 'sometimes|required|string|max:2000',
+            'category'       => 'nullable|string|max:100',
+            'platform'       => 'nullable|string|in:TIKTOK,INSTAGRAM,YOUTUBE,FACEBOOK,TWITTER',
+            'deliverables'   => 'nullable|array',
             'deliverables.*' => 'string|max:255',
-            'price' => 'sometimes|required|numeric|min:0',
-            'delivery_time' => 'sometimes|required|integer|min:1',
-            'is_active' => 'nullable|boolean',
+            'price'          => 'sometimes|required|numeric|min:0',
+            'delivery_time'  => 'sometimes|required|integer|min:1',
+            'is_active'      => 'nullable|boolean',
         ]);
 
         $service->update($validated);
@@ -247,7 +247,7 @@ class ServiceController extends BaseApiController
     }
 
     /**
-     * Delete service
+     * Delete service.
      *
      * Soft delete a service. Only the creator who owns the service can delete it.
      *
@@ -263,7 +263,7 @@ class ServiceController extends BaseApiController
     {
         $service = Service::where('uuid', $uuid)->first();
 
-        if (! $service) {
+        if (!$service) {
             return $this->notFoundResponse('Service not found');
         }
 
@@ -278,7 +278,7 @@ class ServiceController extends BaseApiController
     }
 
     /**
-     * Toggle service active status
+     * Toggle service active status.
      *
      * Activate or deactivate a service.
      *
@@ -297,7 +297,7 @@ class ServiceController extends BaseApiController
     {
         $service = Service::where('uuid', $uuid)->first();
 
-        if (! $service) {
+        if (!$service) {
             return $this->notFoundResponse('Service not found');
         }
 
@@ -306,7 +306,7 @@ class ServiceController extends BaseApiController
             return $this->forbiddenResponse('You do not have permission to update this service');
         }
 
-        $service->update(['is_active' => ! $service->is_active]);
+        $service->update(['is_active' => !$service->is_active]);
 
         return $this->successResponse($service, 'Service status updated successfully');
     }

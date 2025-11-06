@@ -24,9 +24,9 @@ class UserVerification extends Model
     ];
 
     protected $casts = [
-        'expires_at' => 'datetime',
+        'expires_at'  => 'datetime',
         'verified_at' => 'datetime',
-        'metadata' => 'array',
+        'metadata'    => 'array',
     ];
 
     /**
@@ -70,7 +70,7 @@ class UserVerification extends Model
      */
     public function isValid(): bool
     {
-        return ! $this->isExpired() && ! $this->verified_at;
+        return !$this->isExpired() && !$this->verified_at;
     }
 
     /**

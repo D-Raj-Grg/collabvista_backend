@@ -12,8 +12,8 @@ test('web status endpoint works', function (): void {
 
     $response->assertStatus(200)
         ->assertJson([
-            'status' => 'ok',
-            'service' => config('app.name').' API',
+            'status'  => 'ok',
+            'service' => config('app.name') . ' API',
         ]);
 })->skip('Web routes require APP_KEY - not needed for API-only app');
 

@@ -48,10 +48,10 @@ class InvitationMail extends Mailable implements ShouldQueue
         return new Content(
             view: 'emails.invitation',
             with: [
-                'invitation' => $this->invitation,
-                'acceptUrl' => $this->acceptUrl,
+                'invitation'   => $this->invitation,
+                'acceptUrl'    => $this->acceptUrl,
                 'organization' => $this->invitation->organization,
-                'inviter' => $this->invitation->inviter,
+                'inviter'      => $this->invitation->inviter,
             ],
         );
     }

@@ -8,11 +8,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @property Workspace $resource
- * @property string $uuid
- * @property string $name
- * @property string $slug
- * @property string|null $description
+ * @property Workspace                $resource
+ * @property string                   $uuid
+ * @property string                   $name
+ * @property string                   $slug
+ * @property string|null              $description
  * @property \App\Models\Organization $organization
  * @property-read int|null $users_count
  * @property-read (\Illuminate\Database\Eloquent\Relations\Pivot&object{role: string, joined_at: \Carbon\Carbon|null})|null $pivot
@@ -31,13 +31,13 @@ class WorkspaceResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'uuid' => $this->uuid,
-            'name' => $this->name,
-            'slug' => $this->slug,
-            'description' => $this->description,
-            'organization_id' => $this->organization->uuid,
+            'uuid'              => $this->uuid,
+            'name'              => $this->name,
+            'slug'              => $this->slug,
+            'description'       => $this->description,
+            'organization_id'   => $this->organization->uuid,
             'organization_name' => $this->organization->name,
-            'organization' => [
+            'organization'      => [
                 'uuid' => $this->organization->uuid,
                 'name' => $this->organization->name,
                 'slug' => $this->organization->slug,
@@ -56,7 +56,7 @@ class WorkspaceResource extends JsonResource
                 return $this->pivot?->role === WorkspaceRole::MANAGER->value;
             }),
             'members_count' => $this->when(isset($this->users_count), $this->users_count, fn () => $this->users()->count()),
-            'permissions' => $this->when($request->user() && $this->pivot, function () use ($request) {
+            'permissions'   => $this->when($request->user() && $this->pivot, function () use ($request) {
                 $user = $request->user();
                 /** @var Workspace $workspace */
                 $workspace = $this->resource;
@@ -72,8 +72,9 @@ class WorkspaceResource extends JsonResource
      * Get user permissions for the workspace.
      */
     /**
-     * @param  \App\Models\User  $user
-     * @param  Workspace  $workspace
+     * @param \App\Models\User $user
+     * @param Workspace        $workspace
+     *
      * @return array<string, bool>
      */
     private function getUserPermissions($user, $workspace): array

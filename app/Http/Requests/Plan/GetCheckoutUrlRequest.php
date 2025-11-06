@@ -23,9 +23,9 @@ class GetCheckoutUrlRequest extends FormRequest
     {
         return [
             'plan_slug' => 'required|string|max:255',
-            'source' => 'sometimes|string|max:255',
-            'coupon' => 'sometimes|nullable|string|max:255',
-            'aff' => 'sometimes|nullable|string|max:255',
+            'source'    => 'sometimes|string|max:255',
+            'coupon'    => 'sometimes|nullable|string|max:255',
+            'aff'       => 'sometimes|nullable|string|max:255',
         ];
     }
 
@@ -38,7 +38,7 @@ class GetCheckoutUrlRequest extends FormRequest
     {
         return [
             'plan_slug.required' => 'Plan slug is required',
-            'plan_slug.string' => 'Plan slug must be a string',
+            'plan_slug.string'   => 'Plan slug must be a string',
         ];
     }
 }

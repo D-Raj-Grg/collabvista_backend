@@ -49,17 +49,17 @@ class WorkspaceApiTest extends TestCase
         // Create workspaces
         $workspace1 = Workspace::factory()->create([
             'organization_id' => $org1->id,
-            'name' => 'Workspace 1',
+            'name'            => 'Workspace 1',
         ]);
 
         $workspace2 = Workspace::factory()->create([
             'organization_id' => $org2->id,
-            'name' => 'Workspace 2',
+            'name'            => 'Workspace 2',
         ]);
 
         $workspace3 = Workspace::factory()->create([
             'organization_id' => $org1->id,
-            'name' => 'Workspace 3',
+            'name'            => 'Workspace 3',
         ]);
 
         // Add user to workspaces and organizations
@@ -110,7 +110,7 @@ class WorkspaceApiTest extends TestCase
         $this->postJson("/api/v1/user/current-organization/{$organization->uuid}");
 
         $workspaceData = [
-            'name' => 'New Workspace',
+            'name'        => 'New Workspace',
             'description' => 'Workspace description',
         ];
 
@@ -120,8 +120,8 @@ class WorkspaceApiTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'message' => 'Workspace created successfully',
-                'data' => [
-                    'name' => 'New Workspace',
+                'data'    => [
+                    'name'        => 'New Workspace',
                     'description' => 'Workspace description',
                 ],
             ])
@@ -130,7 +130,7 @@ class WorkspaceApiTest extends TestCase
             ]);
 
         $this->assertDatabaseHas('workspaces', [
-            'name' => 'New Workspace',
+            'name'            => 'New Workspace',
             'organization_id' => $organization->id,
         ]);
     }
@@ -198,7 +198,7 @@ class WorkspaceApiTest extends TestCase
 
         $workspace = Workspace::factory()->create([
             'organization_id' => $organization->id,
-            'name' => 'Test Workspace',
+            'name'            => 'Test Workspace',
         ]);
 
         $workspace->users()->attach($user->id, ['role' => WorkspaceRole::VIEWER->value, 'joined_at' => now()]);
@@ -213,7 +213,7 @@ class WorkspaceApiTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
+                'data'    => [
                     'uuid' => $workspace->uuid,
                     'name' => 'Test Workspace',
                 ],
@@ -230,8 +230,8 @@ class WorkspaceApiTest extends TestCase
 
         $response->assertStatus(400)
             ->assertJson([
-                'success' => false,
-                'message' => 'Please select a workspace first. Use the user session endpoints to set your current workspace.',
+                'success'    => false,
+                'message'    => 'Please select a workspace first. Use the user session endpoints to set your current workspace.',
                 'error_code' => 'MISSING_WORKSPACE_CONTEXT',
             ]);
     }
@@ -247,7 +247,7 @@ class WorkspaceApiTest extends TestCase
 
         $workspace = Workspace::factory()->create([
             'organization_id' => $organization->id,
-            'name' => 'Old Name',
+            'name'            => 'Old Name',
         ]);
 
         $workspace->users()->attach($user->id, ['role' => WorkspaceRole::EDITOR->value, 'joined_at' => now()]);
@@ -258,7 +258,7 @@ class WorkspaceApiTest extends TestCase
         $this->postJson("/api/v1/user/current-workspace/{$workspace->uuid}");
 
         $updateData = [
-            'name' => 'Updated Name',
+            'name'        => 'Updated Name',
             'description' => 'Updated description',
         ];
 
@@ -268,14 +268,14 @@ class WorkspaceApiTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'message' => 'Workspace updated successfully',
-                'data' => [
-                    'name' => 'Updated Name',
+                'data'    => [
+                    'name'        => 'Updated Name',
                     'description' => 'Updated description',
                 ],
             ]);
 
         $this->assertDatabaseHas('workspaces', [
-            'id' => $workspace->id,
+            'id'   => $workspace->id,
             'name' => 'Updated Name',
         ]);
     }
@@ -342,8 +342,8 @@ class WorkspaceApiTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
-                    'message' => 'Workspace deleted successfully. Switched to '.$workspace2->name,
+                'data'    => [
+                    'message'        => 'Workspace deleted successfully. Switched to ' . $workspace2->name,
                     'next_workspace' => [
                         'uuid' => $workspace2->uuid,
                         'name' => $workspace2->name,
@@ -419,8 +419,8 @@ class WorkspaceApiTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
-                    'message' => 'Workspace deleted successfully. Switched to '.$workspace2->name,
+                'data'    => [
+                    'message'        => 'Workspace deleted successfully. Switched to ' . $workspace2->name,
                     'next_workspace' => [
                         'uuid' => $workspace2->uuid,
                         'name' => $workspace2->name,
@@ -459,7 +459,7 @@ class WorkspaceApiTest extends TestCase
 
         $response = $this->postJson('/api/v1/workspace/members', [
             'user_id' => $newMember->id,
-            'role' => WorkspaceRole::VIEWER->value,
+            'role'    => WorkspaceRole::VIEWER->value,
         ]);
 
         $response->assertStatus(200)
@@ -470,8 +470,8 @@ class WorkspaceApiTest extends TestCase
 
         $this->assertDatabaseHas('workspace_users', [
             'workspace_id' => $workspace->id,
-            'user_id' => $newMember->id,
-            'role' => WorkspaceRole::VIEWER->value,
+            'user_id'      => $newMember->id,
+            'role'         => WorkspaceRole::VIEWER->value,
         ]);
     }
 
@@ -502,7 +502,7 @@ class WorkspaceApiTest extends TestCase
 
         $response = $this->postJson('/api/v1/workspace/members', [
             'user_id' => $newMember->id,
-            'role' => WorkspaceRole::VIEWER->value,
+            'role'    => WorkspaceRole::VIEWER->value,
         ]);
 
         $response->assertStatus(403);
@@ -541,7 +541,7 @@ class WorkspaceApiTest extends TestCase
 
         $this->assertDatabaseMissing('workspace_users', [
             'workspace_id' => $workspace->id,
-            'user_id' => $member->id,
+            'user_id'      => $member->id,
         ]);
     }
 
@@ -608,8 +608,8 @@ class WorkspaceApiTest extends TestCase
 
         $this->assertDatabaseHas('workspace_users', [
             'workspace_id' => $workspace->id,
-            'user_id' => $member->id,
-            'role' => WorkspaceRole::EDITOR->value,
+            'user_id'      => $member->id,
+            'role'         => WorkspaceRole::EDITOR->value,
         ]);
     }
 
@@ -679,14 +679,14 @@ class WorkspaceApiTest extends TestCase
         // Verify role changes
         $this->assertDatabaseHas('workspace_users', [
             'workspace_id' => $workspace->id,
-            'user_id' => $newOwner->id,
-            'role' => WorkspaceRole::MANAGER->value,
+            'user_id'      => $newOwner->id,
+            'role'         => WorkspaceRole::MANAGER->value,
         ]);
 
         $this->assertDatabaseHas('workspace_users', [
             'workspace_id' => $workspace->id,
-            'user_id' => $currentOwner->id,
-            'role' => WorkspaceRole::EDITOR->value,
+            'user_id'      => $currentOwner->id,
+            'role'         => WorkspaceRole::EDITOR->value,
         ]);
     }
 
@@ -705,8 +705,8 @@ class WorkspaceApiTest extends TestCase
 
         $workspace = Workspace::factory()->create([
             'organization_id' => $organization->id,
-            'name' => 'Original Workspace',
-            'settings' => ['theme' => 'dark'],
+            'name'            => 'Original Workspace',
+            'settings'        => ['theme' => 'dark'],
         ]);
 
         $workspace->users()->attach($user->id, ['role' => WorkspaceRole::MANAGER->value, 'joined_at' => now()]);
@@ -724,7 +724,7 @@ class WorkspaceApiTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'message' => 'Workspace duplicated successfully',
-                'data' => [
+                'data'    => [
                     'name' => 'Duplicated Workspace',
                 ],
             ])
@@ -734,7 +734,7 @@ class WorkspaceApiTest extends TestCase
 
         // Verify duplication
         $this->assertDatabaseHas('workspaces', [
-            'name' => 'Duplicated Workspace',
+            'name'            => 'Duplicated Workspace',
             'organization_id' => $organization->id,
         ]);
     }
@@ -748,8 +748,8 @@ class WorkspaceApiTest extends TestCase
         $response = $this->getJson('/api/v1/workspace');
         $response->assertStatus(400)
             ->assertJson([
-                'success' => false,
-                'message' => 'Please select a workspace first. Use the user session endpoints to set your current workspace.',
+                'success'    => false,
+                'message'    => 'Please select a workspace first. Use the user session endpoints to set your current workspace.',
                 'error_code' => 'MISSING_WORKSPACE_CONTEXT',
             ]);
 
@@ -774,8 +774,8 @@ class WorkspaceApiTest extends TestCase
 
         $workspace = Workspace::factory()->create([
             'organization_id' => $organization->id,
-            'name' => 'Original Name',
-            'description' => 'Original Description',
+            'name'            => 'Original Name',
+            'description'     => 'Original Description',
         ]);
 
         $workspace->users()->attach($admin->id, ['role' => WorkspaceRole::EDITOR->value, 'joined_at' => now()]);
@@ -786,7 +786,7 @@ class WorkspaceApiTest extends TestCase
         $this->postJson("/api/v1/user/current-organization/{$organization->uuid}");
 
         $updateData = [
-            'name' => 'Updated Workspace Name',
+            'name'        => 'Updated Workspace Name',
             'description' => 'Updated description',
         ];
 
@@ -796,17 +796,17 @@ class WorkspaceApiTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'message' => 'Workspace updated successfully',
-                'data' => [
-                    'name' => 'Updated Workspace Name',
+                'data'    => [
+                    'name'        => 'Updated Workspace Name',
                     'description' => 'Updated description',
-                    'uuid' => $workspace->uuid,
+                    'uuid'        => $workspace->uuid,
                 ],
             ]);
 
         // Verify database was updated
         $this->assertDatabaseHas('workspaces', [
-            'id' => $workspace->id,
-            'name' => 'Updated Workspace Name',
+            'id'          => $workspace->id,
+            'name'        => 'Updated Workspace Name',
             'description' => 'Updated description',
         ]);
     }
@@ -822,7 +822,7 @@ class WorkspaceApiTest extends TestCase
 
         $workspace = Workspace::factory()->create([
             'organization_id' => $organization->id,
-            'name' => 'Original Name',
+            'name'            => 'Original Name',
         ]);
 
         $workspace->users()->attach($owner->id, ['role' => WorkspaceRole::MANAGER->value, 'joined_at' => now()]);
@@ -837,7 +837,7 @@ class WorkspaceApiTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
+                'data'    => [
                     'name' => 'Owner Updated Name',
                 ],
             ]);
@@ -861,7 +861,7 @@ class WorkspaceApiTest extends TestCase
         ]);
 
         $workspace->users()->attach([
-            $owner->id => ['role' => WorkspaceRole::MANAGER->value, 'joined_at' => now()],
+            $owner->id  => ['role' => WorkspaceRole::MANAGER->value, 'joined_at' => now()],
             $member->id => ['role' => WorkspaceRole::VIEWER->value, 'joined_at' => now()],
         ]);
 
@@ -890,12 +890,12 @@ class WorkspaceApiTest extends TestCase
 
         $workspace1 = Workspace::factory()->create([
             'organization_id' => $organization->id,
-            'name' => 'Workspace 1',
+            'name'            => 'Workspace 1',
         ]);
 
         $workspace2 = Workspace::factory()->create([
             'organization_id' => $organization->id,
-            'name' => 'Workspace 2',
+            'name'            => 'Workspace 2',
         ]);
 
         // Owner has access to both workspaces
@@ -915,8 +915,8 @@ class WorkspaceApiTest extends TestCase
 
         $response->assertStatus(403)
             ->assertJson([
-                'success' => false,
-                'message' => 'Access forbidden',
+                'success'    => false,
+                'message'    => 'Access forbidden',
                 'error_code' => 'HTTP_403',
             ]);
     }
@@ -975,8 +975,8 @@ class WorkspaceApiTest extends TestCase
 
         $response->assertStatus(400)
             ->assertJson([
-                'success' => false,
-                'message' => 'Please select an organization first. Use the user session endpoints to set your current organization.',
+                'success'    => false,
+                'message'    => 'Please select an organization first. Use the user session endpoints to set your current organization.',
                 'error_code' => 'MISSING_ORGANIZATION_CONTEXT',
             ]);
     }
@@ -1012,7 +1012,7 @@ class WorkspaceApiTest extends TestCase
         // Create organization owned by owner
         $organization = Organization::factory()->create([
             'owner_id' => $owner->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         // Add admin to organization
@@ -1029,7 +1029,7 @@ class WorkspaceApiTest extends TestCase
         // Set admin as current user and workspace context
         $admin->update([
             'current_organization_id' => $organization->id,
-            'current_workspace_id' => $workspace->id,
+            'current_workspace_id'    => $workspace->id,
         ]);
 
         Sanctum::actingAs($admin);
@@ -1081,41 +1081,41 @@ class WorkspaceApiTest extends TestCase
         // Create organization
         $organization = Organization::factory()->create([
             'owner_id' => $owner->id,
-            'plan_id' => $plan->id,
+            'plan_id'  => $plan->id,
         ]);
 
         // Create workspace
         $workspace = Workspace::factory()->create([
             'organization_id' => $organization->id,
-            'name' => 'Test Workspace',
+            'name'            => 'Test Workspace',
         ]);
 
         // Create another workspace
         $workspace2 = Workspace::factory()->create([
             'organization_id' => $organization->id,
-            'name' => 'Other Workspace',
+            'name'            => 'Other Workspace',
         ]);
 
         // Create pending invitations
 
         // 1. Admin invitation (should appear - has access to all workspaces)
         $adminInvitation = \App\Models\Invitation::create([
-            'organization_id' => $organization->id,
-            'email' => 'admin@test.com',
-            'role' => 'admin',
-            'status' => 'pending',
-            'expires_at' => now()->addDays(7),
+            'organization_id'       => $organization->id,
+            'email'                 => 'admin@test.com',
+            'role'                  => 'admin',
+            'status'                => 'pending',
+            'expires_at'            => now()->addDays(7),
             'workspace_assignments' => null,
-            'inviter_id' => $owner->id,
+            'inviter_id'            => $owner->id,
         ]);
 
         // 2. Member invitation with this workspace (should appear)
         $memberInvitation = \App\Models\Invitation::create([
-            'organization_id' => $organization->id,
-            'email' => 'member@test.com',
-            'role' => 'member',
-            'status' => 'pending',
-            'expires_at' => now()->addDays(7),
+            'organization_id'       => $organization->id,
+            'email'                 => 'member@test.com',
+            'role'                  => 'member',
+            'status'                => 'pending',
+            'expires_at'            => now()->addDays(7),
             'workspace_assignments' => [
                 ['workspace_id' => $workspace->uuid, 'role' => 'editor'],
             ],
@@ -1124,11 +1124,11 @@ class WorkspaceApiTest extends TestCase
 
         // 3. Member invitation with different workspace (should NOT appear)
         $otherInvitation = \App\Models\Invitation::create([
-            'organization_id' => $organization->id,
-            'email' => 'other@test.com',
-            'role' => 'member',
-            'status' => 'pending',
-            'expires_at' => now()->addDays(7),
+            'organization_id'       => $organization->id,
+            'email'                 => 'other@test.com',
+            'role'                  => 'member',
+            'status'                => 'pending',
+            'expires_at'            => now()->addDays(7),
             'workspace_assignments' => [
                 ['workspace_id' => $workspace2->uuid, 'role' => 'viewer'],
             ],
@@ -1138,7 +1138,7 @@ class WorkspaceApiTest extends TestCase
         // Set owner context
         $owner->update([
             'current_organization_id' => $organization->id,
-            'current_workspace_id' => $workspace->id,
+            'current_workspace_id'    => $workspace->id,
         ]);
 
         Sanctum::actingAs($owner);

@@ -31,7 +31,7 @@ class EsewaGateway implements PaymentGatewayInterface
     }
 
     /**
-     * @param  array{amount: float, order_id: string, product_name: string, customer_email?: string}  $data
+     * @param array{amount: float, order_id: string, product_name: string, customer_email?: string} $data
      */
     public function initiatePayment(array $data): array
     {
@@ -56,23 +56,23 @@ class EsewaGateway implements PaymentGatewayInterface
             // This provides better UX control on the frontend
             // Note: eSewa returns transaction_uuid in the 'data' parameter, so we don't append it to URLs
             $formParams = [
-                'amount' => (float) $amount,
-                'tax_amount' => (float) $taxAmount,
-                'total_amount' => (float) $totalAmount,
-                'transaction_uuid' => $orderId,
-                'product_code' => $this->merchantId,
-                'product_service_charge' => (float) $serviceCharge,
+                'amount'                  => (float) $amount,
+                'tax_amount'              => (float) $taxAmount,
+                'total_amount'            => (float) $totalAmount,
+                'transaction_uuid'        => $orderId,
+                'product_code'            => $this->merchantId,
+                'product_service_charge'  => (float) $serviceCharge,
                 'product_delivery_charge' => (float) $deliveryCharge,
-                'success_url' => $this->successUrl,
-                'failure_url' => $this->failureUrl,
-                'signed_field_names' => 'total_amount,transaction_uuid,product_code',
-                'signature' => $signature,
+                'success_url'             => $this->successUrl,
+                'failure_url'             => $this->failureUrl,
+                'signed_field_names'      => 'total_amount,transaction_uuid,product_code',
+                'signature'               => $signature,
             ];
 
             return [
-                'success' => true,
-                'payment_url' => $this->apiUrl, // eSewa form action URL
-                'form_params' => $formParams, // Form parameters for frontend
+                'success'        => true,
+                'payment_url'    => $this->apiUrl, // eSewa form action URL
+                'form_params'    => $formParams, // Form parameters for frontend
                 'transaction_id' => $orderId, // eSewa ref_id comes after payment
             ];
         } catch (Exception $e) {
@@ -83,15 +83,15 @@ class EsewaGateway implements PaymentGatewayInterface
 
             return [
                 'success' => false,
-                'error' => 'Failed to initiate eSewa payment',
+                'error'   => 'Failed to initiate eSewa payment',
             ];
         }
     }
 
     /**
-     * Verify payment with eSewa v2 API
+     * Verify payment with eSewa v2 API.
      *
-     * @param  array{total_amount?: string, transaction_uuid?: string, data?: string, refId?: string}  $additionalData
+     * @param array{total_amount?: string, transaction_uuid?: string, data?: string, refId?: string} $additionalData
      */
     public function verifyPayment(string $transactionId, array $additionalData = []): array
     {
@@ -113,17 +113,17 @@ class EsewaGateway implements PaymentGatewayInterface
                 }
             }
 
-            if (! $totalAmount) {
+            if (!$totalAmount) {
                 return [
                     'success' => false,
-                    'error' => 'Missing required verification parameter: total_amount',
+                    'error'   => 'Missing required verification parameter: total_amount',
                 ];
             }
 
             // Make verification request to eSewa v2 API
             $response = Http::get($this->verifyUrl, [
-                'product_code' => $this->merchantId,
-                'total_amount' => $totalAmount,
+                'product_code'     => $this->merchantId,
+                'total_amount'     => $totalAmount,
                 'transaction_uuid' => $transactionUuid,
             ]);
 
@@ -131,53 +131,52 @@ class EsewaGateway implements PaymentGatewayInterface
                 $responseData = $response->json();
 
                 Log::info('eSewa verification response', [
-                    'response' => $responseData,
+                    'response'         => $responseData,
                     'transaction_uuid' => $transactionUuid,
                 ]);
 
                 // Check if payment status is COMPLETE
                 if (isset($responseData['status']) && $responseData['status'] === 'COMPLETE') {
                     return [
-                        'success' => true,
-                        'status' => 'completed',
+                        'success'        => true,
+                        'status'         => 'completed',
                         'transaction_id' => $responseData['ref_id'] ?? $transactionUuid,
-                        'amount' => (float) $totalAmount,
+                        'amount'         => (float) $totalAmount,
                     ];
                 }
 
                 // Payment is pending or failed
                 Log::warning('eSewa payment not completed', [
                     'transaction_uuid' => $transactionUuid,
-                    'status' => $responseData['status'] ?? 'unknown',
+                    'status'           => $responseData['status'] ?? 'unknown',
                 ]);
 
                 return [
                     'success' => false,
-                    'error' => 'Payment status: '.($responseData['status'] ?? 'unknown'),
+                    'error'   => 'Payment status: ' . ($responseData['status'] ?? 'unknown'),
                 ];
             }
 
             Log::warning('eSewa payment verification failed', [
                 'transaction_uuid' => $transactionUuid,
-                'status_code' => $response->status(),
-                'response_body' => $response->body(),
+                'status_code'      => $response->status(),
+                'response_body'    => $response->body(),
             ]);
 
             return [
                 'success' => false,
-                'error' => 'Payment verification failed',
+                'error'   => 'Payment verification failed',
             ];
-
         } catch (Exception $e) {
             Log::error('eSewa payment verification error', [
-                'error' => $e->getMessage(),
+                'error'          => $e->getMessage(),
                 'transaction_id' => $transactionId,
-                'trace' => $e->getTraceAsString(),
+                'trace'          => $e->getTraceAsString(),
             ]);
 
             return [
                 'success' => false,
-                'error' => 'Payment verification failed',
+                'error'   => 'Payment verification failed',
             ];
         }
     }
@@ -195,7 +194,7 @@ class EsewaGateway implements PaymentGatewayInterface
         // Refunds must be processed manually
         Log::info('eSewa refund requested (manual processing required)', [
             'transaction_id' => $transactionId,
-            'amount' => $amount,
+            'amount'         => $amount,
         ]);
 
         return false;

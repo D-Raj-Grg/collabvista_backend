@@ -34,7 +34,7 @@ class PasswordResetMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Reset Your Password - '.config('app.name'),
+            subject: 'Reset Your Password - ' . config('app.name'),
         );
     }
 
@@ -47,8 +47,8 @@ class PasswordResetMail extends Mailable implements ShouldQueue
             view: 'emails.password-reset',
             with: [
                 'verification' => $this->verification,
-                'resetUrl' => $this->resetUrl,
-                'expiresAt' => $this->verification->expires_at,
+                'resetUrl'     => $this->resetUrl,
+                'expiresAt'    => $this->verification->expires_at,
             ],
         );
     }

@@ -12,7 +12,8 @@ class RateLimitHeaders
 {
     public function __construct(
         protected RateLimiter $limiter
-    ) {}
+    ) {
+    }
 
     /**
      * Handle an incoming request and add rate limit headers to the response.
@@ -21,7 +22,7 @@ class RateLimitHeaders
     {
         $response = $next($request);
 
-        if (! config('rate-limiting.headers.enabled', true)) {
+        if (!config('rate-limiting.headers.enabled', true)) {
             return $response;
         }
 
@@ -41,9 +42,9 @@ class RateLimitHeaders
         $headers = config('rate-limiting.headers');
 
         return $response->withHeaders([
-            $headers['limit'] => $maxAttempts,
+            $headers['limit']     => $maxAttempts,
             $headers['remaining'] => max(0, $remainingAttempts),
-            $headers['reset'] => $resetTime,
+            $headers['reset']     => $resetTime,
         ] + ($retryAfter > 0 ? [$headers['retry_after'] => $retryAfter] : []));
     }
 
@@ -55,14 +56,14 @@ class RateLimitHeaders
         $user = $request->user();
 
         if ($user && $user->currentOrganization) {
-            $key = 'org:'.$user->currentOrganization->id;
+            $key = 'org:' . $user->currentOrganization->id;
         } elseif ($user) {
-            $key = 'user:'.$user->id;
+            $key = 'user:' . $user->id;
         } else {
-            $key = 'ip:'.$request->ip();
+            $key = 'ip:' . $request->ip();
         }
 
-        return $limiterName.':'.$key;
+        return $limiterName . ':' . $key;
     }
 
     /**
@@ -104,7 +105,7 @@ class RateLimitHeaders
      */
     protected function getRetryAfter(string $key): int
     {
-        $retryAfter = Cache::get($key.':timer');
+        $retryAfter = Cache::get($key . ':timer');
 
         if ($retryAfter && $retryAfter instanceof \DateTime) {
             return max(0, $retryAfter->getTimestamp() - time());
@@ -118,7 +119,7 @@ class RateLimitHeaders
      */
     protected function getResetTime(string $key): int
     {
-        $retryAfter = Cache::get($key.':timer');
+        $retryAfter = Cache::get($key . ':timer');
 
         if ($retryAfter && $retryAfter instanceof \DateTime) {
             return $retryAfter->getTimestamp();
@@ -138,7 +139,7 @@ class RateLimitHeaders
         // Map paths to their corresponding rate limiters
         $pathMappings = [
             'api/v1/invitations' => 'invitations',
-            'api/v1/analytics' => 'analytics',
+            'api/v1/analytics'   => 'analytics',
         ];
 
         // Check for exact matches first

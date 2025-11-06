@@ -12,7 +12,8 @@ use Illuminate\Queue\SerializesModels;
 
 class EmailVerificationMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     /**
      * Create a new message instance.
@@ -39,14 +40,14 @@ class EmailVerificationMail extends Mailable
      */
     public function content(): Content
     {
-        $verificationUrl = config('app.frontend_url', config('app.url')).'/verify-email?token='.$this->verification->token;
+        $verificationUrl = config('app.frontend_url', config('app.url')) . '/verify-email?token=' . $this->verification->token;
 
         return new Content(
             markdown: 'emails.email-verification',
             with: [
-                'user' => $this->user,
+                'user'            => $this->user,
                 'verificationUrl' => $verificationUrl,
-                'expiresIn' => '48 hours',
+                'expiresIn'       => '48 hours',
             ],
         );
     }

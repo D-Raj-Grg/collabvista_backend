@@ -9,7 +9,7 @@ use App\Models\Workspace;
 
 /**
  * Trait for handling all user permissions (workspace, connection, organization)
- * Following Laravel industry standards with clean separation
+ * Following Laravel industry standards with clean separation.
  */
 trait HasPermissions
 {
@@ -90,7 +90,7 @@ trait HasPermissions
         }
 
         $role = $this->getRoleInWorkspace($workspace);
-        if (! $role) {
+        if (!$role) {
             return false;
         }
 
@@ -126,12 +126,12 @@ trait HasPermissions
     /**
      * Check if the user has one of the specified roles in a workspace.
      *
-     * @param  array<string>  $roles
+     * @param array<string> $roles
      */
     public function hasWorkspaceRole(Workspace $workspace, array $roles): bool
     {
         $userRole = $this->getRoleInWorkspace($workspace);
-        if (! $userRole) {
+        if (!$userRole) {
             return false;
         }
 
@@ -170,28 +170,28 @@ trait HasPermissions
         $organization = $workspace->organization;
         if ($this->isOrganizationAdmin($organization)) {
             return [
-                'can_invite_users' => true,
-                'can_remove_users' => true,
+                'can_invite_users'      => true,
+                'can_remove_users'      => true,
                 'can_change_user_roles' => true,
-                'can_manage_settings' => true,
-                'can_delete_workspace' => true,
-                'can_update_workspace' => true,
-                'can_view_audit_logs' => true,
+                'can_manage_settings'   => true,
+                'can_delete_workspace'  => true,
+                'can_update_workspace'  => true,
+                'can_view_audit_logs'   => true,
             ];
         }
 
         // Check user's role in workspace
         $role = $this->getRoleInWorkspace($workspace);
 
-        if (! $role) {
+        if (!$role) {
             return [
-                'can_invite_users' => false,
-                'can_remove_users' => false,
+                'can_invite_users'      => false,
+                'can_remove_users'      => false,
                 'can_change_user_roles' => false,
-                'can_manage_settings' => false,
-                'can_delete_workspace' => false,
-                'can_update_workspace' => false,
-                'can_view_audit_logs' => false,
+                'can_manage_settings'   => false,
+                'can_delete_workspace'  => false,
+                'can_update_workspace'  => false,
+                'can_view_audit_logs'   => false,
             ];
         }
 
@@ -199,13 +199,13 @@ trait HasPermissions
         $permissions = config("workspace-permissions.{$role->value}", []);
 
         return [
-            'can_invite_users' => in_array('workspace.invite_users', $permissions),
-            'can_remove_users' => in_array('workspace.remove_users', $permissions),
+            'can_invite_users'      => in_array('workspace.invite_users', $permissions),
+            'can_remove_users'      => in_array('workspace.remove_users', $permissions),
             'can_change_user_roles' => in_array('workspace.change_user_roles', $permissions),
-            'can_manage_settings' => in_array('workspace.manage_settings', $permissions),
-            'can_delete_workspace' => in_array('workspace.delete', $permissions),
-            'can_update_workspace' => in_array('workspace.update', $permissions),
-            'can_view_audit_logs' => in_array('workspace.view_audit_logs', $permissions),
+            'can_manage_settings'   => in_array('workspace.manage_settings', $permissions),
+            'can_delete_workspace'  => in_array('workspace.delete', $permissions),
+            'can_update_workspace'  => in_array('workspace.update', $permissions),
+            'can_view_audit_logs'   => in_array('workspace.view_audit_logs', $permissions),
         ];
     }
 
@@ -224,26 +224,26 @@ trait HasPermissions
         $orgRole = $this->getOrganizationRole($organization);
         if ($orgRole && in_array($orgRole, [OrganizationRole::OWNER, OrganizationRole::ADMIN])) {
             return [
-                'can_create_workspaces' => true,
-                'can_edit_any_workspace' => true,
+                'can_create_workspaces'    => true,
+                'can_edit_any_workspace'   => true,
                 'can_delete_any_workspace' => true,
-                'can_manage_organization' => true,
-                'can_manage_billing' => true,
-                'can_transfer_ownership' => true,
-                'can_view_all_workspaces' => true,
-                'can_create_organization' => $canCreateOrganization,
+                'can_manage_organization'  => true,
+                'can_manage_billing'       => true,
+                'can_transfer_ownership'   => true,
+                'can_view_all_workspaces'  => true,
+                'can_create_organization'  => $canCreateOrganization,
             ];
         }
 
         return [
-            'can_create_workspaces' => false,
-            'can_edit_any_workspace' => false,
+            'can_create_workspaces'    => false,
+            'can_edit_any_workspace'   => false,
             'can_delete_any_workspace' => false,
-            'can_manage_organization' => false,
-            'can_manage_billing' => false,
-            'can_transfer_ownership' => false,
-            'can_view_all_workspaces' => false,
-            'can_create_organization' => $canCreateOrganization,
+            'can_manage_organization'  => false,
+            'can_manage_billing'       => false,
+            'can_transfer_ownership'   => false,
+            'can_view_all_workspaces'  => false,
+            'can_create_organization'  => $canCreateOrganization,
         ];
     }
 
@@ -255,7 +255,7 @@ trait HasPermissions
     {
         // Count how many free plan organizations the user owns
         $freeOrgCount = $this->ownedOrganizations()
-            ->whereHas('plans', function ($query) {
+            ->whereHas('plans', function ($query): void {
                 $query->where('slug', 'free')
                     ->where('status', 'active')
                     ->where('is_revoked', false);

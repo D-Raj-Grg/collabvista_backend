@@ -15,7 +15,7 @@ enum PaymentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::PENDING => 'Pending',
+            self::PENDING  => 'Pending',
             self::ESCROWED => 'Escrowed',
             self::RELEASED => 'Released',
             self::REFUNDED => 'Refunded',
@@ -28,7 +28,7 @@ enum PaymentStatus: string
     public function badgeColor(): string
     {
         return match ($this) {
-            self::PENDING => 'yellow',
+            self::PENDING  => 'yellow',
             self::ESCROWED => 'blue',
             self::RELEASED => 'green',
             self::REFUNDED => 'gray',

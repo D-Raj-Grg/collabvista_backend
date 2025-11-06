@@ -26,22 +26,22 @@ class WorkspaceService
      * Create a new workspace.
      */
     /**
-     * @param  array<string, mixed>  $data
+     * @param array<string, mixed> $data
      */
     public function create(Organization $organization, User $creator, array $data): Workspace
     {
         return DB::transaction(function () use ($organization, $creator, $data) {
             $workspace = Workspace::create([
-                'name' => $data['name'],
-                'description' => $data['description'] ?? null,
+                'name'            => $data['name'],
+                'description'     => $data['description'] ?? null,
                 'organization_id' => $organization->id,
-                'uuid' => Str::uuid(),
-                'settings' => $data['settings'] ?? [],
+                'uuid'            => Str::uuid(),
+                'settings'        => $data['settings'] ?? [],
             ]);
 
             // Add creator as manager of the workspace
             $workspace->users()->attach($creator->id, [
-                'role' => WorkspaceRole::MANAGER->value,
+                'role'      => WorkspaceRole::MANAGER->value,
                 'joined_at' => now(),
             ]);
 
@@ -56,15 +56,15 @@ class WorkspaceService
      * Update a workspace.
      */
     /**
-     * @param  array<string, mixed>  $data
+     * @param array<string, mixed> $data
      */
     public function update(Workspace $workspace, array $data): Workspace
     {
         $workspace->update([
-            'name' => $data['name'] ?? $workspace->name,
-            'slug' => $data['slug'] ?? $workspace->slug,
+            'name'        => $data['name'] ?? $workspace->name,
+            'slug'        => $data['slug'] ?? $workspace->slug,
             'description' => $data['description'] ?? $workspace->description,
-            'settings' => array_merge($workspace->settings, $data['settings'] ?? []),
+            'settings'    => array_merge($workspace->settings, $data['settings'] ?? []),
         ]);
 
         return $workspace->fresh();
@@ -121,9 +121,9 @@ class WorkspaceService
 
             return match ($role) {
                 WorkspaceRole::MANAGER->value => 3,
-                WorkspaceRole::EDITOR->value => 2,
-                WorkspaceRole::VIEWER->value => 1,
-                default => 0
+                WorkspaceRole::EDITOR->value  => 2,
+                WorkspaceRole::VIEWER->value  => 1,
+                default                       => 0
             };
         })->first();
 
@@ -187,12 +187,12 @@ class WorkspaceService
             // Ensure user is also a member of the parent organization
             /** @var \App\Models\Organization $organization */
             $organization = $workspace->organization;
-            if (! $organization->hasUser($user)) {
+            if (!$organization->hasUser($user)) {
                 $organization->addUser($user, OrganizationRole::MEMBER);
             }
 
             $workspace->users()->attach($user->id, [
-                'role' => $role->value,
+                'role'      => $role->value,
                 'joined_at' => now(),
             ]);
 
@@ -223,7 +223,7 @@ class WorkspaceService
      */
     public function changeUserRole(Workspace $workspace, User $user, WorkspaceRole $newRole): bool
     {
-        if (! $user->belongsToWorkspace($workspace)) {
+        if (!$user->belongsToWorkspace($workspace)) {
             throw WorkspaceException::memberNotFound();
         }
 
@@ -263,22 +263,22 @@ class WorkspaceService
             ->get();
 
         // Combine and set properties
-        /** @phpstan-ignore-next-line */
+        /* @phpstan-ignore-next-line */
         return $directMembers->concat($orgAdminsOwners)->map(function ($user) use ($workspace) {
             /** @phpstan-ignore-next-line */
             $isOrgAdmin = $user->isOrganizationAdmin($workspace->organization);
 
-            /** @phpstan-ignore-next-line */
+            /* @phpstan-ignore-next-line */
             $user->effective_role = $isOrgAdmin ? WorkspaceRole::MANAGER->value : $user->pivot->role;
-            /** @phpstan-ignore-next-line */
+            /* @phpstan-ignore-next-line */
             $user->is_org_admin_access = $isOrgAdmin;
-            /** @phpstan-ignore-next-line */
+            /* @phpstan-ignore-next-line */
             $user->joined_at = $user->pivot->joined_at;
-            /** @phpstan-ignore-next-line */
+            /* @phpstan-ignore-next-line */
             $user->invited_by = $user->pivot->invited_by;
 
             // Add organization role
-            /** @phpstan-ignore-next-line */
+            /* @phpstan-ignore-next-line */
             $user->organization_role = $user->getOrganizationRole($workspace->organization)?->value;
 
             return $user;
@@ -328,7 +328,7 @@ class WorkspaceService
     public function getMembersWithInvitations(Workspace $workspace): array
     {
         return [
-            'current_members' => $this->getMembers($workspace),
+            'current_members'     => $this->getMembers($workspace),
             'pending_invitations' => $this->getPendingInvitationsForWorkspace($workspace),
         ];
     }
@@ -338,11 +338,11 @@ class WorkspaceService
      */
     public function transferOwnership(Workspace $workspace, User $currentOwner, User $newOwner): bool
     {
-        if (! $currentOwner->hasRoleInWorkspace($workspace, WorkspaceRole::MANAGER)) {
+        if (!$currentOwner->hasRoleInWorkspace($workspace, WorkspaceRole::MANAGER)) {
             throw WorkspaceException::transferRequiresAccess();
         }
 
-        if (! $newOwner->belongsToWorkspace($workspace)) {
+        if (!$newOwner->belongsToWorkspace($workspace)) {
             throw WorkspaceException::transferRequiresAccess();
         }
 
@@ -374,7 +374,7 @@ class WorkspaceService
 
             return [
                 'members' => [
-                    'current' => $currentMembers,
+                    'current'            => $currentMembers,
                     'organization_limit' => $orgLimits['members'],
                 ],
                 'features_available' => $orgLimits['features'],
@@ -384,7 +384,7 @@ class WorkspaceService
         // Return basic metrics if organization service not available
         return [
             'members' => [
-                'current' => $currentMembers,
+                'current'            => $currentMembers,
                 'organization_limit' => null,
             ],
             'features_available' => [],
@@ -395,7 +395,7 @@ class WorkspaceService
      * Duplicate a workspace.
      */
     /**
-     * @param  array<string, mixed>  $data
+     * @param array<string, mixed> $data
      */
     public function duplicate(Workspace $workspace, User $user, array $data): Workspace
     {
@@ -404,10 +404,10 @@ class WorkspaceService
                 $workspace->organization,
                 $user,
                 [
-                    'name' => $data['name'],
-                    'slug' => $data['slug'] ?? null, // Will be auto-generated by create method
+                    'name'        => $data['name'],
+                    'slug'        => $data['slug'] ?? null, // Will be auto-generated by create method
                     'description' => $data['description'] ?? $workspace->description,
-                    'settings' => $workspace->settings,
+                    'settings'    => $workspace->settings,
                 ]
             );
 

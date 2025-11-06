@@ -21,7 +21,7 @@ class InvitationSecurityTest extends TestCase
         $this->invitationService = app(InvitationService::class);
     }
 
-    public function test_organization_member_cannot_invite_admin()
+    public function test_organization_member_cannot_invite_admin(): void
     {
         $organization = Organization::factory()->create();
         $owner = User::factory()->create();
@@ -46,7 +46,7 @@ class InvitationSecurityTest extends TestCase
         );
     }
 
-    public function test_organization_member_cannot_invite_owner()
+    public function test_organization_member_cannot_invite_owner(): void
     {
         $organization = Organization::factory()->create();
         $owner = User::factory()->create();
@@ -71,14 +71,14 @@ class InvitationSecurityTest extends TestCase
         );
     }
 
-    public function test_organization_member_can_invite_other_member()
+    public function test_organization_member_can_invite_other_member(): void
     {
         $organization = Organization::factory()->create();
         $owner = User::factory()->create();
         $member = User::factory()->create();
 
         $workspace = $organization->workspaces()->create([
-            'name' => 'Test Workspace',
+            'name'        => 'Test Workspace',
             'description' => 'Test workspace',
         ]);
 
@@ -103,7 +103,7 @@ class InvitationSecurityTest extends TestCase
         $this->assertEquals('newmember@example.com', $invitation->email);
     }
 
-    public function test_organization_admin_can_invite_admin()
+    public function test_organization_admin_can_invite_admin(): void
     {
         $organization = Organization::factory()->create();
         $owner = User::factory()->create();
@@ -130,7 +130,7 @@ class InvitationSecurityTest extends TestCase
         $this->assertEquals('newadmin@example.com', $invitation->email);
     }
 
-    public function test_organization_owner_can_invite_owner()
+    public function test_organization_owner_can_invite_owner(): void
     {
         $organization = Organization::factory()->create();
         $owner = User::factory()->create();

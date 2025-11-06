@@ -12,7 +12,7 @@ class WebSocketListenerService
     /**
      * Connect a user to a session for WebSocket listening
      * Note: Each session can only have one user
-     * Security: Prevents session hijacking by refusing to overwrite existing mappings
+     * Security: Prevents session hijacking by refusing to overwrite existing mappings.
      */
     public function connectUser(string $sessionId, int $userId): bool
     {
@@ -29,7 +29,7 @@ class WebSocketListenerService
     }
 
     /**
-     * Disconnect a user from a session
+     * Disconnect a user from a session.
      */
     public function disconnectUser(string $sessionId, int $userId): bool
     {
@@ -45,7 +45,7 @@ class WebSocketListenerService
     }
 
     /**
-     * Remove a session from active WebSocket listeners
+     * Remove a session from active WebSocket listeners.
      */
     public function disconnect(string $sessionId): bool
     {
@@ -55,7 +55,7 @@ class WebSocketListenerService
     }
 
     /**
-     * Check if a session has an active WebSocket listener
+     * Check if a session has an active WebSocket listener.
      */
     public function hasActiveListeners(string $sessionId): bool
     {
@@ -65,13 +65,13 @@ class WebSocketListenerService
     }
 
     /**
-     * Check if we should broadcast an event based on user permissions
+     * Check if we should broadcast an event based on user permissions.
      */
     public function shouldBroadcastEvent(string $sessionId): bool
     {
         $userId = $this->getListeningUser($sessionId);
 
-        if (! $userId) {
+        if (!$userId) {
             return false;
         }
 
@@ -80,7 +80,7 @@ class WebSocketListenerService
     }
 
     /**
-     * Get the user ID listening to a session
+     * Get the user ID listening to a session.
      */
     public function getListeningUser(string $sessionId): ?int
     {
@@ -90,11 +90,11 @@ class WebSocketListenerService
     }
 
     /**
-     * Get the expiration time for a session's listeners
+     * Get the expiration time for a session's listeners.
      */
     public function getExpirationTime(string $sessionId): ?string
     {
-        if (! $this->hasActiveListeners($sessionId)) {
+        if (!$this->hasActiveListeners($sessionId)) {
             return null;
         }
 
@@ -103,7 +103,7 @@ class WebSocketListenerService
     }
 
     /**
-     * Get cache TTL in seconds
+     * Get cache TTL in seconds.
      */
     public function getCacheTTL(): int
     {
@@ -111,7 +111,7 @@ class WebSocketListenerService
     }
 
     /**
-     * Generate cache key for session
+     * Generate cache key for session.
      */
     private function getCacheKey(string $sessionId): string
     {

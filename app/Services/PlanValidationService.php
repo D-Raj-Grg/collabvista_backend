@@ -6,7 +6,7 @@ use App\Models\Organization;
 use App\Models\Workspace;
 
 /**
- * BOILERPLATE: Plan Validation Service
+ * BOILERPLATE: Plan Validation Service.
  *
  * This service validates features and resources against plan limits.
  * Customize the validation methods to match your SaaS features and limits.
@@ -19,13 +19,14 @@ class PlanValidationService
      * Example method for validating your custom SaaS features against plan limits.
      * Replace this with your own feature validation logic.
      *
-     * @param  array<string, mixed>  $data
+     * @param array<string, mixed> $data
+     *
      * @return array{message: string, code: string}|null Returns error details if invalid, null if valid
      */
     public function validateCustomFeatureLimits(array $data, Workspace $workspace): ?array
     {
         $organization = $workspace->organization;
-        if (! $organization instanceof Organization) {
+        if (!$organization instanceof Organization) {
             return null;
         }
 
@@ -53,14 +54,14 @@ class PlanValidationService
     public function validateConnectionLimits(Workspace $workspace): ?array
     {
         $organization = $workspace->organization;
-        if (! $organization instanceof Organization) {
+        if (!$organization instanceof Organization) {
             return null;
         }
 
-        if (! $organization->canUse('connections_per_workspace', 1, $workspace)) {
+        if (!$organization->canUse('connections_per_workspace', 1, $workspace)) {
             return [
                 'message' => 'Connection limit reached for your current plan',
-                'code' => 'CONNECTION_LIMIT_EXCEEDED',
+                'code'    => 'CONNECTION_LIMIT_EXCEEDED',
             ];
         }
 
@@ -70,26 +71,27 @@ class PlanValidationService
     /**
      * Validate team member limits for organization.
      *
-     * @param  int  $newMemberCount  Number of new members being added
+     * @param int $newMemberCount Number of new members being added
+     *
      * @return array{message: string, code: string}|null Returns error details if invalid, null if valid
      */
     public function validateTeamMemberLimits(Workspace $workspace, int $newMemberCount): ?array
     {
         $organization = $workspace->organization;
-        if (! $organization instanceof Organization) {
+        if (!$organization instanceof Organization) {
             return null;
         }
 
         // team_members is organization-scoped, so check at org level
         $currentUsage = $organization->getCurrentUsage('team_members');
 
-        if (! $organization->canUse('team_members', $newMemberCount)) {
+        if (!$organization->canUse('team_members', $newMemberCount)) {
             $limit = $organization->getLimit('team_members');
             $available = max(0, ($limit === -1 ? PHP_INT_MAX : $limit) - $currentUsage);
 
             return [
                 'message' => "Team member limit reached. Your plan allows {$limit} members. You can invite {$available} more member(s).",
-                'code' => 'TEAM_MEMBER_LIMIT_EXCEEDED',
+                'code'    => 'TEAM_MEMBER_LIMIT_EXCEEDED',
             ];
         }
 
@@ -105,13 +107,13 @@ class PlanValidationService
     {
         return [
             'connections_per_workspace' => [
-                'limit' => $organization->getLimit('connections_per_workspace'),
-                'current' => $workspace ? $organization->getCurrentUsage('connections_per_workspace', $workspace) : 0,
+                'limit'     => $organization->getLimit('connections_per_workspace'),
+                'current'   => $workspace ? $organization->getCurrentUsage('connections_per_workspace', $workspace) : 0,
                 'remaining' => $workspace ? $organization->getRemainingUsage('connections_per_workspace', $workspace) : null,
             ],
             'team_members' => [
-                'limit' => $organization->getLimit('team_members'),
-                'current' => $organization->getCurrentUsage('team_members'),
+                'limit'     => $organization->getLimit('team_members'),
+                'current'   => $organization->getCurrentUsage('team_members'),
                 'remaining' => $organization->getRemainingUsage('team_members'),
             ],
             // BOILERPLATE: Add your custom feature limits here

@@ -22,7 +22,7 @@ class DuplicateWorkspaceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
+            'name'         => 'required|string|max:255',
             'copy_members' => 'boolean',
         ];
     }
@@ -35,9 +35,9 @@ class DuplicateWorkspaceRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Workspace name is required.',
-            'name.string' => 'Workspace name must be a string.',
-            'name.max' => 'Workspace name cannot exceed 255 characters.',
+            'name.required'        => 'Workspace name is required.',
+            'name.string'          => 'Workspace name must be a string.',
+            'name.max'             => 'Workspace name cannot exceed 255 characters.',
             'copy_members.boolean' => 'Copy members must be true or false.',
         ];
     }

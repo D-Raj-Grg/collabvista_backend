@@ -14,8 +14,8 @@ enum OrganizationRole: string
     public function label(): string
     {
         return match ($this) {
-            self::OWNER => 'Owner',
-            self::ADMIN => 'Administrator',
+            self::OWNER  => 'Owner',
+            self::ADMIN  => 'Administrator',
             self::MEMBER => 'Member',
         };
     }
@@ -26,8 +26,8 @@ enum OrganizationRole: string
     public function level(): int
     {
         return match ($this) {
-            self::OWNER => 100,
-            self::ADMIN => 50,
+            self::OWNER  => 100,
+            self::ADMIN  => 50,
             self::MEMBER => 10,
         };
     }
@@ -106,8 +106,8 @@ enum OrganizationRole: string
     public function assignableRoles(): array
     {
         return match ($this) {
-            self::OWNER => [self::ADMIN, self::MEMBER],
-            self::ADMIN => [self::MEMBER],
+            self::OWNER  => [self::ADMIN, self::MEMBER],
+            self::ADMIN  => [self::MEMBER],
             self::MEMBER => [],
         };
     }

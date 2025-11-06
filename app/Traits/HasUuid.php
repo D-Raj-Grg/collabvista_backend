@@ -35,7 +35,8 @@ trait HasUuid
     /**
      * Scope a query to only include models with the given UUID.
      *
-     * @param  Builder<Model>  $query
+     * @param Builder<Model> $query
+     *
      * @return Builder<Model>
      */
     public function scopeByUuid(Builder $query, string $uuid): Builder
@@ -50,7 +51,7 @@ trait HasUuid
      */
     public static function findByUuid(string $uuid): ?self
     {
-        /** @var static|null */
+        /* @var static|null */
         return static::where('uuid', $uuid)->first();
     }
 
@@ -61,7 +62,7 @@ trait HasUuid
      */
     public static function findByUuidOrFail(string $uuid): self
     {
-        /** @var static */
+        /* @var static */
         return static::where('uuid', $uuid)->firstOrFail();
     }
 }

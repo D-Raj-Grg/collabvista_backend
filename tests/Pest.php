@@ -13,7 +13,7 @@
 
 pest()->extend(Tests\TestCase::class)
     ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
-    ->beforeEach(function () {
+    ->beforeEach(function (): void {
         // Seed essential data for pricing plan system
         $this->artisan('db:seed', ['--class' => 'PlanSeeder']);
         $this->artisan('db:seed', ['--class' => 'PlanFeaturesSeeder']);
@@ -22,7 +22,7 @@ pest()->extend(Tests\TestCase::class)
 
 pest()->extend(Tests\TestCase::class)
     ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
-    ->beforeEach(function () {
+    ->beforeEach(function (): void {
         // Seed essential data for pricing plan system
         $this->artisan('db:seed', ['--class' => 'PlanSeeder']);
         $this->artisan('db:seed', ['--class' => 'PlanFeaturesSeeder']);

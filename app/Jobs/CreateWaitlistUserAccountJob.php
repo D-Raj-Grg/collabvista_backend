@@ -21,7 +21,10 @@ use Illuminate\Support\Str;
 
 class CreateWaitlistUserAccountJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     public function __construct(
         public Waitlist $waitlist
@@ -41,14 +44,14 @@ class CreateWaitlistUserAccountJob implements ShouldQueue
         $randomPassword = Str::random(12);
 
         try {
-            DB::transaction(function () use ($randomPassword) {
+            DB::transaction(function () use ($randomPassword): void {
                 // Create user
                 $user = User::create([
-                    'name' => 'Hello There',
+                    'name'       => 'Hello There',
                     'first_name' => 'Hello',
-                    'last_name' => 'There',
-                    'email' => $this->waitlist->email,
-                    'password' => Hash::make($randomPassword),
+                    'last_name'  => 'There',
+                    'email'      => $this->waitlist->email,
+                    'password'   => Hash::make($randomPassword),
                 ]);
 
                 // Auto-verify email (set after creation since it's not fillable)
@@ -62,9 +65,9 @@ class CreateWaitlistUserAccountJob implements ShouldQueue
                 $workspaceService = app(WorkspaceService::class);
 
                 $organization = $organizationService->create($user, [
-                    'name' => "Hello There's Organization",
+                    'name'           => "Hello There's Organization",
                     'workspace_name' => "Hello There's Workspace",
-                    'plan_id' => $defaultPlanId,
+                    'plan_id'        => $defaultPlanId,
                 ]);
 
                 $workspaceService->create($organization, $user, [
@@ -81,16 +84,16 @@ class CreateWaitlistUserAccountJob implements ShouldQueue
                 );
 
                 Log::info('Waitlist user account created with auto-verified email', [
-                    'waitlist_id' => $this->waitlist->id,
-                    'user_id' => $user->id,
-                    'email' => $this->waitlist->email,
+                    'waitlist_id'    => $this->waitlist->id,
+                    'user_id'        => $user->id,
+                    'email'          => $this->waitlist->email,
                     'email_verified' => true,
                 ]);
             });
         } catch (\Exception $e) {
             Log::error('Exception creating waitlist user account', [
                 'waitlist_id' => $this->waitlist->id,
-                'error' => $e->getMessage(),
+                'error'       => $e->getMessage(),
             ]);
 
             // Re-throw to mark job as failed

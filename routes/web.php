@@ -20,16 +20,16 @@ Route::get('/', function () {
 
 // Serve screenshots with proper caching and security
 Route::get('/storage/screenshots/{filename}', function ($filename) {
-    $path = storage_path('app/public/screenshots/'.$filename);
+    $path = storage_path('app/public/screenshots/' . $filename);
 
-    if (! file_exists($path)) {
+    if (!file_exists($path)) {
         abort(404);
     }
 
     return response()->file($path, [
-        'Content-Type' => mime_content_type($path),
+        'Content-Type'  => mime_content_type($path),
         'Cache-Control' => 'public, max-age=31536000', // 1 year cache
-        'ETag' => md5_file($path),
+        'ETag'          => md5_file($path),
     ]);
 })->where('filename', '.*');
 
@@ -41,10 +41,10 @@ Route::get('/storage/screenshots/{filename}', function ($filename) {
 // Health check for web (different from API health check)
 Route::get('/status', function () {
     return response()->json([
-        'status' => 'ok',
-        'service' => config('app.name').' API',
+        'status'  => 'ok',
+        'service' => config('app.name') . ' API',
         // 'environment' => app()->environment(),
         'timestamp' => now()->toIso8601String(),
-        'version' => config('app.version', '1.0.0'),
+        'version'   => config('app.version', '1.0.0'),
     ]);
 })->name('status');

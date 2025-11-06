@@ -11,7 +11,9 @@ use Illuminate\Queue\SerializesModels;
 
 class NotificationSent implements ShouldBroadcastNow
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
+    use Dispatchable;
+    use InteractsWithSockets;
+    use SerializesModels;
 
     /**
      * Create a new event instance.
@@ -21,8 +23,8 @@ class NotificationSent implements ShouldBroadcastNow
     ) {
         \Log::info('[NotificationSent Event] Constructor called', [
             'user_id' => $notification->user_id,
-            'channel' => 'user.'.$notification->user_id,
-            'event' => 'notification.sent',
+            'channel' => 'user.' . $notification->user_id,
+            'event'   => 'notification.sent',
         ]);
     }
 
@@ -34,7 +36,7 @@ class NotificationSent implements ShouldBroadcastNow
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('user.'.$this->notification->user_id),
+            new PrivateChannel('user.' . $this->notification->user_id),
         ];
     }
 
@@ -53,13 +55,13 @@ class NotificationSent implements ShouldBroadcastNow
     {
         return [
             'notification' => [
-                'uuid' => $this->notification->uuid,
-                'type' => $this->notification->type,
-                'title' => $this->notification->title,
-                'message' => $this->notification->message,
-                'data' => $this->notification->data,
+                'uuid'       => $this->notification->uuid,
+                'type'       => $this->notification->type,
+                'title'      => $this->notification->title,
+                'message'    => $this->notification->message,
+                'data'       => $this->notification->data,
                 'action_url' => $this->notification->action_url,
-                'is_read' => $this->notification->is_read,
+                'is_read'    => $this->notification->is_read,
                 'created_at' => $this->notification->created_at->toIso8601String(),
             ],
         ];

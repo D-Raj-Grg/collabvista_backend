@@ -33,12 +33,12 @@ class TrialFunctionalityTest extends TestCase
     }
 
     #[Test]
-    public function new_organization_with_free_plan_gets_trial_dates()
+    public function new_organization_with_free_plan_gets_trial_dates(): void
     {
         // Create organization through service (simulates registration)
         $organizationService = app(\App\Services\OrganizationService::class);
         $organization = $organizationService->create($this->user, [
-            'name' => 'Test Organization',
+            'name'    => 'Test Organization',
             'plan_id' => $this->freePlan->id,
         ]);
 
@@ -55,12 +55,12 @@ class TrialFunctionalityTest extends TestCase
     }
 
     #[Test]
-    public function organization_is_in_trial_returns_true_during_trial()
+    public function organization_is_in_trial_returns_true_during_trial(): void
     {
         $organization = Organization::factory()->create();
         $organization->attachPlan($this->freePlan, [
             'trial_start' => now()->subDays(2),
-            'trial_end' => now()->addDays(5),
+            'trial_end'   => now()->addDays(5),
         ]);
 
         $this->assertTrue($organization->isInTrial());
@@ -68,12 +68,12 @@ class TrialFunctionalityTest extends TestCase
     }
 
     #[Test]
-    public function organization_is_in_trial_returns_false_after_expiration()
+    public function organization_is_in_trial_returns_false_after_expiration(): void
     {
         $organization = Organization::factory()->create();
         $organization->attachPlan($this->freePlan, [
             'trial_start' => now()->subDays(10),
-            'trial_end' => now()->subDays(3),
+            'trial_end'   => now()->subDays(3),
         ]);
 
         $this->assertFalse($organization->isInTrial());
@@ -81,13 +81,13 @@ class TrialFunctionalityTest extends TestCase
     }
 
     #[Test]
-    public function get_trial_days_remaining_returns_correct_value()
+    public function get_trial_days_remaining_returns_correct_value(): void
     {
         $organization = Organization::factory()->create();
         $trialEnd = now()->addDays(5)->startOfDay();
         $organization->attachPlan($this->freePlan, [
             'trial_start' => now()->subDays(2),
-            'trial_end' => $trialEnd,
+            'trial_end'   => $trialEnd,
         ]);
 
         $daysRemaining = $organization->getTrialDaysRemaining();
@@ -98,13 +98,13 @@ class TrialFunctionalityTest extends TestCase
     }
 
     #[Test]
-    public function get_trial_end_date_returns_correct_date()
+    public function get_trial_end_date_returns_correct_date(): void
     {
         $trialEnd = now()->addDays(7);
         $organization = Organization::factory()->create();
         $organization->attachPlan($this->freePlan, [
             'trial_start' => now(),
-            'trial_end' => $trialEnd,
+            'trial_end'   => $trialEnd,
         ]);
 
         $returnedDate = $organization->getTrialEndDate();
@@ -114,7 +114,7 @@ class TrialFunctionalityTest extends TestCase
     }
 
     #[Test]
-    public function expire_trial_plans_command_expires_trials()
+    public function expire_trial_plans_command_expires_trials(): void
     {
         // Create organization with expired trial
         $organization = Organization::factory()->create();
@@ -122,15 +122,15 @@ class TrialFunctionalityTest extends TestCase
         // Manually create organization plan to ensure it's created
         $organizationPlan = OrganizationPlan::create([
             'organization_id' => $organization->id,
-            'plan_id' => $this->freePlan->id,
-            'user_id' => $organization->owner_id,
-            'status' => 'active',
-            'is_revoked' => false,
-            'trial_start' => now()->subDays(10),
-            'trial_end' => now()->subHours(1), // Expired 1 hour ago
-            'started_at' => now()->subDays(10),
-            'quantity' => 1,
-            'billing_cycle' => 'monthly',
+            'plan_id'         => $this->freePlan->id,
+            'user_id'         => $organization->owner_id,
+            'status'          => 'active',
+            'is_revoked'      => false,
+            'trial_start'     => now()->subDays(10),
+            'trial_end'       => now()->subHours(1), // Expired 1 hour ago
+            'started_at'      => now()->subDays(10),
+            'quantity'        => 1,
+            'billing_cycle'   => 'monthly',
         ]);
 
         $planId = $organizationPlan->id;
@@ -150,7 +150,7 @@ class TrialFunctionalityTest extends TestCase
     }
 
     #[Test]
-    public function expire_trial_plans_command_does_not_expire_active_trials()
+    public function expire_trial_plans_command_does_not_expire_active_trials(): void
     {
         // Create organization with active trial
         $organization = Organization::factory()->create();
@@ -158,15 +158,15 @@ class TrialFunctionalityTest extends TestCase
         // Manually create organization plan to ensure it's created
         $organizationPlan = OrganizationPlan::create([
             'organization_id' => $organization->id,
-            'plan_id' => $this->freePlan->id,
-            'user_id' => $organization->owner_id,
-            'status' => 'active',
-            'is_revoked' => false,
-            'trial_start' => now()->subDays(2),
-            'trial_end' => now()->addDays(5), // Still active
-            'started_at' => now()->subDays(2),
-            'quantity' => 1,
-            'billing_cycle' => 'monthly',
+            'plan_id'         => $this->freePlan->id,
+            'user_id'         => $organization->owner_id,
+            'status'          => 'active',
+            'is_revoked'      => false,
+            'trial_start'     => now()->subDays(2),
+            'trial_end'       => now()->addDays(5), // Still active
+            'started_at'      => now()->subDays(2),
+            'quantity'        => 1,
+            'billing_cycle'   => 'monthly',
         ]);
 
         $planId = $organizationPlan->id;
@@ -182,13 +182,13 @@ class TrialFunctionalityTest extends TestCase
     }
 
     #[Test]
-    public function me_endpoint_includes_trial_status()
+    public function me_endpoint_includes_trial_status(): void
     {
         // Create organization with active trial
         $organization = Organization::factory()->create();
         $organization->attachPlan($this->freePlan, [
             'trial_start' => now()->subDays(2),
-            'trial_end' => now()->addDays(5),
+            'trial_end'   => now()->addDays(5),
         ]);
 
         // Create workspace
@@ -199,12 +199,12 @@ class TrialFunctionalityTest extends TestCase
         // Set user context
         $this->user->update([
             'current_organization_id' => $organization->id,
-            'current_workspace_id' => $workspace->id,
+            'current_workspace_id'    => $workspace->id,
         ]);
 
         // Add user to organization
         $organization->users()->attach($this->user->id, [
-            'role' => 'owner',
+            'role'      => 'owner',
             'joined_at' => now(),
         ]);
 
@@ -243,21 +243,21 @@ class TrialFunctionalityTest extends TestCase
     }
 
     #[Test]
-    public function expired_trial_returns_plan_data_with_expired_status()
+    public function expired_trial_returns_plan_data_with_expired_status(): void
     {
         // Create organization with expired trial
         $organization = Organization::factory()->create();
         $organization->attachPlan($this->freePlan, [
             'trial_start' => now()->subDays(10),
-            'trial_end' => now()->subDays(3),
+            'trial_end'   => now()->subDays(3),
         ]);
 
         // Expire the plan
         $organizationPlan = $organization->organizationPlans()->first();
         $organizationPlan->update([
-            'status' => 'expired',
+            'status'     => 'expired',
             'is_revoked' => true,
-            'ends_at' => now()->subDays(3),
+            'ends_at'    => now()->subDays(3),
         ]);
 
         // Create workspace
@@ -268,12 +268,12 @@ class TrialFunctionalityTest extends TestCase
         // Set user context
         $this->user->update([
             'current_organization_id' => $organization->id,
-            'current_workspace_id' => $workspace->id,
+            'current_workspace_id'    => $workspace->id,
         ]);
 
         // Add user to organization
         $organization->users()->attach($this->user->id, [
-            'role' => 'owner',
+            'role'      => 'owner',
             'joined_at' => now(),
         ]);
 
@@ -297,14 +297,14 @@ class TrialFunctionalityTest extends TestCase
     }
 
     #[Test]
-    public function organizations_without_trial_dates_are_not_expired()
+    public function organizations_without_trial_dates_are_not_expired(): void
     {
         // Create organization with free plan but no trial dates (grandfathered)
         $organization = Organization::factory()->create();
         $organization->attachPlan($this->freePlan, [
             'trial_start' => null,
-            'trial_end' => null,
-            'status' => 'active',
+            'trial_end'   => null,
+            'status'      => 'active',
         ]);
 
         // Verify it's not in trial and not expired
@@ -320,18 +320,18 @@ class TrialFunctionalityTest extends TestCase
     }
 
     #[Test]
-    public function paid_plans_do_not_get_trial_dates()
+    public function paid_plans_do_not_get_trial_dates(): void
     {
         $paidPlan = Plan::where('slug', 'starter-yearly')->first();
 
-        if (! $paidPlan) {
+        if (!$paidPlan) {
             $this->markTestSkipped('Starter plan not found');
         }
 
         // Create organization through service
         $organizationService = app(\App\Services\OrganizationService::class);
         $organization = $organizationService->create($this->user, [
-            'name' => 'Test Organization',
+            'name'    => 'Test Organization',
             'plan_id' => $paidPlan->id,
         ]);
 
@@ -344,7 +344,7 @@ class TrialFunctionalityTest extends TestCase
     }
 
     #[Test]
-    public function trial_warning_command_finds_expiring_trials()
+    public function trial_warning_command_finds_expiring_trials(): void
     {
         // Create organization with trial expiring exactly 2 days from now
         // The command checks for trials expiring on a specific date (2 days from now)
@@ -352,8 +352,8 @@ class TrialFunctionalityTest extends TestCase
         $organization = Organization::factory()->create();
         $organization->attachPlan($this->freePlan, [
             'trial_start' => now()->subDays(5),
-            'trial_end' => now()->addDays(2)->setTime(12, 0, 0),
-            'status' => 'active',
+            'trial_end'   => now()->addDays(2)->setTime(12, 0, 0),
+            'status'      => 'active',
         ]);
 
         // Run the command in dry-run mode
@@ -372,36 +372,36 @@ class TrialFunctionalityTest extends TestCase
     }
 
     #[Test]
-    public function has_active_plan_returns_true_during_trial()
+    public function has_active_plan_returns_true_during_trial(): void
     {
         $organization = Organization::factory()->create();
         $organization->attachPlan($this->freePlan, [
             'trial_start' => now()->subDays(2),
-            'trial_end' => now()->addDays(5),
-            'status' => 'active',
+            'trial_end'   => now()->addDays(5),
+            'status'      => 'active',
         ]);
 
         $this->assertTrue($organization->hasActivePlan());
     }
 
     #[Test]
-    public function has_active_plan_returns_false_after_expiration()
+    public function has_active_plan_returns_false_after_expiration(): void
     {
         $organization = Organization::factory()->create();
 
         // Create expired plan
         OrganizationPlan::create([
             'organization_id' => $organization->id,
-            'plan_id' => $this->freePlan->id,
-            'user_id' => $organization->owner_id,
-            'status' => 'expired',
-            'is_revoked' => true,
-            'trial_start' => now()->subDays(10),
-            'trial_end' => now()->subDays(3),
-            'started_at' => now()->subDays(10),
-            'ends_at' => now()->subDays(3),
-            'quantity' => 1,
-            'billing_cycle' => 'monthly',
+            'plan_id'         => $this->freePlan->id,
+            'user_id'         => $organization->owner_id,
+            'status'          => 'expired',
+            'is_revoked'      => true,
+            'trial_start'     => now()->subDays(10),
+            'trial_end'       => now()->subDays(3),
+            'started_at'      => now()->subDays(10),
+            'ends_at'         => now()->subDays(3),
+            'quantity'        => 1,
+            'billing_cycle'   => 'monthly',
         ]);
 
         $this->assertFalse($organization->hasActivePlan());

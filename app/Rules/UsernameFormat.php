@@ -12,24 +12,28 @@ class UsernameFormat implements ValidationRule
         // Length: 3-30 characters
         if (strlen($value) < 3 || strlen($value) > 30) {
             $fail('Username must be between 3 and 30 characters.');
+
             return;
         }
 
         // Format: alphanumeric + underscores only, must start with letter/number
         if (!preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_]*$/', $value)) {
             $fail('Username can only contain letters, numbers, and underscores, and must start with a letter or number.');
+
             return;
         }
 
         // No consecutive underscores
         if (str_contains($value, '__')) {
             $fail('Username cannot contain consecutive underscores.');
+
             return;
         }
 
         // No ending with underscore
         if (str_ends_with($value, '_')) {
             $fail('Username cannot end with an underscore.');
+
             return;
         }
 
@@ -43,6 +47,7 @@ class UsernameFormat implements ValidationRule
 
         if (in_array(strtolower($value), $reserved)) {
             $fail('This username is reserved and cannot be used.');
+
             return;
         }
     }

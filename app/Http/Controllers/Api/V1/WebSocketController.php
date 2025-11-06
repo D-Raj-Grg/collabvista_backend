@@ -12,10 +12,11 @@ class WebSocketController extends BaseApiController
 {
     public function __construct(
         private readonly WebSocketListenerService $webSocketService
-    ) {}
+    ) {
+    }
 
     /**
-     * Mark a session as having active WebSocket listeners
+     * Mark a session as having active WebSocket listeners.
      */
     public function connect(Request $request): JsonResponse
     {
@@ -30,27 +31,27 @@ class WebSocketController extends BaseApiController
         $sessionId = $request->input('session_id');
         $user = $request->user();
 
-        if (! $user) {
+        if (!$user) {
             return $this->errorResponse('User not authenticated', 401);
         }
 
         // Connect the authenticated user to this session
         $connected = $this->webSocketService->connectUser($sessionId, $user->id);
 
-        if (! $connected) {
+        if (!$connected) {
             return $this->errorResponse('Session is already owned by another user', 409);
         }
 
         return $this->successResponse([
             'session_id' => $sessionId,
-            'status' => 'connected',
+            'status'     => 'connected',
             'expires_at' => $this->webSocketService->getExpirationTime($sessionId),
-            'user_id' => $user->id,
+            'user_id'    => $user->id,
         ], 'WebSocket listener registered successfully');
     }
 
     /**
-     * Remove a session from active WebSocket listeners
+     * Remove a session from active WebSocket listeners.
      */
     public function disconnect(Request $request): JsonResponse
     {
@@ -65,7 +66,7 @@ class WebSocketController extends BaseApiController
         $sessionId = $request->input('session_id');
         $user = $request->user();
 
-        if (! $user) {
+        if (!$user) {
             return $this->errorResponse('User not authenticated', 401);
         }
 
@@ -74,8 +75,8 @@ class WebSocketController extends BaseApiController
 
         return $this->successResponse([
             'session_id' => $sessionId,
-            'status' => 'disconnected',
-            'user_id' => $user->id,
+            'status'     => 'disconnected',
+            'user_id'    => $user->id,
         ], 'WebSocket listener removed successfully');
     }
 }

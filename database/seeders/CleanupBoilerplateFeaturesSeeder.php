@@ -9,12 +9,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Remove old boilerplate features that aren't relevant to CollabVista
+ * Remove old boilerplate features that aren't relevant to CollabVista.
  */
 class CleanupBoilerplateFeaturesSeeder extends Seeder
 {
     /**
-     * Old boilerplate features to remove
+     * Old boilerplate features to remove.
      */
     private array $boilerplateFeaturesToRemove = [
         'connections_per_workspace',
@@ -26,7 +26,7 @@ class CleanupBoilerplateFeaturesSeeder extends Seeder
 
     public function run(): void
     {
-        DB::transaction(function () {
+        DB::transaction(function (): void {
             $this->info('🧹 Cleaning up old boilerplate features...');
 
             // 1. Remove limits for these features from all plans
@@ -52,7 +52,7 @@ class CleanupBoilerplateFeaturesSeeder extends Seeder
     }
 
     /**
-     * Helper to output colored info
+     * Helper to output colored info.
      */
     private function info(string $message): void
     {

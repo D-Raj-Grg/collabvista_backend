@@ -14,10 +14,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * @property int $id
- * @property string $uuid
- * @property int $organization_id
- * @property string $name
+ * @property int                 $id
+ * @property string              $uuid
+ * @property int                 $organization_id
+ * @property string              $name
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  */
@@ -129,8 +129,8 @@ class Workspace extends Model
         $roleValue = $role instanceof WorkspaceRole ? $role->value : $role;
 
         $this->users()->attach($user->id, [
-            'role' => $roleValue,
-            'joined_at' => now(),
+            'role'       => $roleValue,
+            'joined_at'  => now(),
             'invited_by' => $invitedBy?->id,
         ]);
     }
@@ -192,7 +192,7 @@ class Workspace extends Model
         $organization = $this->organization;
 
         // If no organization, cannot determine if it's safe to delete
-        if (! $organization) {
+        if (!$organization) {
             return false;
         }
 

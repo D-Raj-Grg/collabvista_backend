@@ -19,15 +19,15 @@ class WorkspaceSettingFactory extends Factory
     {
         return [
             'workspace_id' => Workspace::factory(),
-            'settings' => [
-                'default_traffic_split' => 50,
-                'auto_stop_enabled' => false,
-                'minimum_sample_size' => 100,
-                'confidence_level' => 95,
-                'timezone' => 'UTC',
+            'settings'     => [
+                'default_traffic_split'    => 50,
+                'auto_stop_enabled'        => false,
+                'minimum_sample_size'      => 100,
+                'confidence_level'         => 95,
+                'timezone'                 => 'UTC',
                 'notification_preferences' => [
-                    'member_joined' => true,
-                    'member_left' => true,
+                    'member_joined'     => true,
+                    'member_left'       => true,
                     'workspace_updated' => true,
                     'important_updates' => true,
                 ],

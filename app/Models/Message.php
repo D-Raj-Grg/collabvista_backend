@@ -9,14 +9,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * @property int $id
- * @property string $uuid
- * @property int $collaboration_id
- * @property int|null $sender_id
- * @property int|null $receiver_id
- * @property bool $is_system
- * @property string $message
- * @property array|null $attachments
+ * @property int                 $id
+ * @property string              $uuid
+ * @property int                 $collaboration_id
+ * @property int|null            $sender_id
+ * @property int|null            $receiver_id
+ * @property bool                $is_system
+ * @property string              $message
+ * @property array|null          $attachments
  * @property \Carbon\Carbon|null $read_at
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
@@ -39,9 +39,9 @@ class Message extends Model
     ];
 
     protected $casts = [
-        'is_system' => 'boolean',
+        'is_system'   => 'boolean',
         'attachments' => 'array',
-        'read_at' => 'datetime',
+        'read_at'     => 'datetime',
     ];
 
     protected $hidden = [
@@ -122,7 +122,7 @@ class Message extends Model
      */
     public function isRead(): bool
     {
-        return ! is_null($this->read_at);
+        return !is_null($this->read_at);
     }
 
     /**

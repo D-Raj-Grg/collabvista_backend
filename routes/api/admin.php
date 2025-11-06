@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AdminAuditController;
 use App\Http\Controllers\Api\V1\Admin\AdminCollaborationController;
 use App\Http\Controllers\Api\V1\Admin\AdminFeatureController;
 use App\Http\Controllers\Api\V1\Admin\AdminMetricsController;
+use App\Http\Controllers\Api\V1\Admin\AdminModerationController;
 use App\Http\Controllers\Api\V1\Admin\AdminPaymentController;
 use App\Http\Controllers\Api\V1\Admin\AdminPlanController;
 use App\Http\Controllers\Api\V1\Admin\AdminPlanLimitController;
@@ -15,12 +17,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | Routes for admin platform (admin.collabvista.com)
-| All routes require authentication + admin middleware
+| All routes require authentication + admin middleware + audit logging
 |
 */
 
-Route::middleware(['auth:sanctum', 'admin', 'App\Http\Middleware\RateLimitHeaders'])->group(function (): void {
-
+Route::middleware(['auth:sanctum', 'admin', 'App\Http\Middleware\RateLimitHeaders', 'App\Http\Middleware\LogAdminAction'])->group(function (): void {
     // User Management
     Route::middleware('throttle:api')->group(function (): void {
         Route::get('/users', [AdminUserController::class, 'index']);
@@ -34,6 +35,7 @@ Route::middleware(['auth:sanctum', 'admin', 'App\Http\Middleware\RateLimitHeader
     // Payment Management
     Route::middleware('throttle:api')->group(function (): void {
         Route::get('/payments', [AdminPaymentController::class, 'index']);
+        Route::get('/payments/analytics', [AdminPaymentController::class, 'analytics']);
         Route::get('/payments/{uuid}', [AdminPaymentController::class, 'show']);
         Route::post('/payments/{uuid}/refund', [AdminPaymentController::class, 'refund']);
 
@@ -48,10 +50,19 @@ Route::middleware(['auth:sanctum', 'admin', 'App\Http\Middleware\RateLimitHeader
     // Collaboration Management & Dispute Resolution
     Route::middleware('throttle:api')->group(function (): void {
         Route::get('/collaborations', [AdminCollaborationController::class, 'index']);
-        Route::get('/collaborations/{uuid}', [AdminCollaborationController::class, 'show']);
         Route::get('/collaborations/disputed', [AdminCollaborationController::class, 'disputed']);
+        Route::get('/collaborations/{uuid}', [AdminCollaborationController::class, 'show']);
         Route::post('/collaborations/{uuid}/resolve', [AdminCollaborationController::class, 'resolve']);
         Route::post('/collaborations/{uuid}/cancel', [AdminCollaborationController::class, 'cancel']);
+
+        // Dispute Enhancements
+        Route::get('/collaborations/{uuid}/timeline', [AdminCollaborationController::class, 'timeline']);
+        Route::post('/collaborations/{uuid}/evidence/upload', [AdminCollaborationController::class, 'uploadEvidence']);
+        Route::get('/collaborations/{uuid}/evidence', [AdminCollaborationController::class, 'listEvidence']);
+        Route::get('/collaborations/{uuid}/evidence/{evidenceUuid}/download', [AdminCollaborationController::class, 'downloadEvidence']);
+        Route::get('/resolution-templates', [AdminCollaborationController::class, 'getResolutionTemplates']);
+        Route::post('/collaborations/{uuid}/templates/{templateUuid}/apply', [AdminCollaborationController::class, 'applyTemplate']);
+        Route::get('/disputes/analytics', [AdminCollaborationController::class, 'analytics']);
     });
 
     // Platform Metrics & Analytics
@@ -95,5 +106,22 @@ Route::middleware(['auth:sanctum', 'admin', 'App\Http\Middleware\RateLimitHeader
         Route::delete('/plans/{uuid}/limits/{feature}', [AdminPlanLimitController::class, 'destroy']);
         Route::post('/plans/{uuid}/limits/copy', [AdminPlanLimitController::class, 'copy']);
         Route::get('/plans/limits/compare', [AdminPlanLimitController::class, 'compare']);
+    });
+
+    // Content Moderation
+    Route::middleware('throttle:api')->group(function (): void {
+        Route::get('/reports', [AdminModerationController::class, 'index']);
+        Route::get('/reports/{uuid}', [AdminModerationController::class, 'show']);
+        Route::post('/reports/{uuid}/review', [AdminModerationController::class, 'review']);
+        Route::post('/users/{uuid}/warn', [AdminModerationController::class, 'warnUser']);
+        Route::get('/users/{uuid}/warnings', [AdminModerationController::class, 'userWarnings']);
+        Route::get('/moderation/analytics', [AdminModerationController::class, 'analytics']);
+    });
+
+    // Audit Logs
+    Route::middleware('throttle:api')->group(function (): void {
+        Route::get('/audit-logs', [AdminAuditController::class, 'index']);
+        Route::get('/audit-logs/{uuid}', [AdminAuditController::class, 'show']);
+        Route::get('/users/{uuid}/audit-logs', [AdminAuditController::class, 'userActions']);
     });
 });

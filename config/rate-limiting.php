@@ -14,28 +14,28 @@ return [
     'limits' => [
         // Authentication endpoints
         'auth' => [
-            'attempts' => 5,
+            'attempts'      => 5,
             'decay_minutes' => 1,
         ],
 
         'password-reset' => [
-            'attempts' => 3,
+            'attempts'      => 3,
             'decay_minutes' => 60,
         ],
 
         // General API endpoints
         'api' => [
-            'attempts' => 500,
+            'attempts'      => 500,
             'decay_minutes' => 1,
         ],
 
         'invitations' => [
-            'attempts' => 20,
+            'attempts'      => 20,
             'decay_minutes' => 1,
         ],
 
         'workspace_settings' => [
-            'attempts' => 30,
+            'attempts'      => 30,
             'decay_minutes' => 1,
         ],
     ],
@@ -52,11 +52,11 @@ return [
     */
 
     'plan_multipliers' => [
-        'free' => 1,
-        'starter' => 2,
+        'free'         => 1,
+        'starter'      => 2,
         'professional' => 5,
-        'enterprise' => 10,
-        'unlimited' => PHP_INT_MAX, // Effectively no limit
+        'enterprise'   => 10,
+        'unlimited'    => PHP_INT_MAX, // Effectively no limit
     ],
 
     /*
@@ -69,11 +69,11 @@ return [
     */
 
     'headers' => [
-        'enabled' => true,
-        'remaining' => 'X-RateLimit-Remaining',
-        'limit' => 'X-RateLimit-Limit',
+        'enabled'     => true,
+        'remaining'   => 'X-RateLimit-Remaining',
+        'limit'       => 'X-RateLimit-Limit',
         'retry_after' => 'X-RateLimit-Retry-After',
-        'reset' => 'X-RateLimit-Reset',
+        'reset'       => 'X-RateLimit-Reset',
     ],
 
     /*
@@ -86,7 +86,7 @@ return [
     */
 
     'cache' => [
-        'store' => env('RATE_LIMIT_CACHE_STORE', 'redis'),
+        'store'  => env('RATE_LIMIT_CACHE_STORE', 'redis'),
         'prefix' => 'rate_limit',
     ],
 
@@ -100,7 +100,7 @@ return [
     */
 
     'response' => [
-        'message' => 'Too many requests. Please try again later.',
+        'message'    => 'Too many requests. Please try again later.',
         'error_code' => 'RATE_LIMIT_EXCEEDED',
     ],
 ];

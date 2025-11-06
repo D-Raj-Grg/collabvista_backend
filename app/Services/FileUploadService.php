@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * File Upload Service
+ * File Upload Service.
  *
  * Handles file uploads using Laravel Storage facade for future-proof cloud migration.
  *
@@ -25,7 +25,7 @@ use Illuminate\Support\Str;
 class FileUploadService
 {
     /**
-     * Maximum file sizes in KB
+     * Maximum file sizes in KB.
      */
     private const MAX_IMAGE_SIZE = 5120; // 5MB
 
@@ -34,7 +34,7 @@ class FileUploadService
     private const MAX_VIDEO_SIZE = 102400; // 100MB
 
     /**
-     * Allowed file types
+     * Allowed file types.
      */
     private const ALLOWED_IMAGE_TYPES = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
@@ -43,15 +43,16 @@ class FileUploadService
     private const ALLOWED_VIDEO_TYPES = ['mp4', 'mov', 'avi', 'wmv', 'flv', 'webm'];
 
     /**
-     * Upload an image file
+     * Upload an image file.
      *
-     * @param  UploadedFile  $file  The uploaded file
-     * @param  string  $userType  User type: 'creator', 'brand', 'collaboration'
-     * @param  int|string  $userId  User ID or Organization ID
-     * @param  string  $category  File category: 'profile', 'portfolio', 'briefs', 'deliverables'
-     * @return array{path: string, url: string, filename: string, size: int, mime_type: string}
+     * @param UploadedFile $file     The uploaded file
+     * @param string       $userType User type: 'creator', 'brand', 'collaboration'
+     * @param int|string   $userId   User ID or Organization ID
+     * @param string       $category File category: 'profile', 'portfolio', 'briefs', 'deliverables'
      *
      * @throws \InvalidArgumentException
+     *
+     * @return array{path: string, url: string, filename: string, size: int, mime_type: string}
      */
     public function uploadImage(UploadedFile $file, string $userType, int|string $userId, string $category): array
     {
@@ -61,15 +62,16 @@ class FileUploadService
     }
 
     /**
-     * Upload a document file
+     * Upload a document file.
      *
-     * @param  UploadedFile  $file  The uploaded file
-     * @param  string  $userType  User type: 'creator', 'brand', 'collaboration'
-     * @param  int|string  $userId  User ID or Organization ID
-     * @param  string  $category  File category: 'briefs', 'contracts', 'documents'
-     * @return array{path: string, url: string, filename: string, size: int, mime_type: string}
+     * @param UploadedFile $file     The uploaded file
+     * @param string       $userType User type: 'creator', 'brand', 'collaboration'
+     * @param int|string   $userId   User ID or Organization ID
+     * @param string       $category File category: 'briefs', 'contracts', 'documents'
      *
      * @throws \InvalidArgumentException
+     *
+     * @return array{path: string, url: string, filename: string, size: int, mime_type: string}
      */
     public function uploadDocument(UploadedFile $file, string $userType, int|string $userId, string $category): array
     {
@@ -79,15 +81,16 @@ class FileUploadService
     }
 
     /**
-     * Upload a video file
+     * Upload a video file.
      *
-     * @param  UploadedFile  $file  The uploaded file
-     * @param  string  $userType  User type: 'creator', 'brand', 'collaboration'
-     * @param  int|string  $userId  User ID or Organization ID
-     * @param  string  $category  File category: 'portfolio', 'deliverables'
-     * @return array{path: string, url: string, filename: string, size: int, mime_type: string}
+     * @param UploadedFile $file     The uploaded file
+     * @param string       $userType User type: 'creator', 'brand', 'collaboration'
+     * @param int|string   $userId   User ID or Organization ID
+     * @param string       $category File category: 'portfolio', 'deliverables'
      *
      * @throws \InvalidArgumentException
+     *
+     * @return array{path: string, url: string, filename: string, size: int, mime_type: string}
      */
     public function uploadVideo(UploadedFile $file, string $userType, int|string $userId, string $category): array
     {
@@ -97,9 +100,9 @@ class FileUploadService
     }
 
     /**
-     * Delete a file
+     * Delete a file.
      *
-     * @param  string  $path  Relative path to the file (as stored in database)
+     * @param string $path Relative path to the file (as stored in database)
      */
     public function deleteFile(string $path): bool
     {
@@ -111,9 +114,9 @@ class FileUploadService
     }
 
     /**
-     * Get public URL for a file
+     * Get public URL for a file.
      *
-     * @param  string  $path  Relative path to the file
+     * @param string $path Relative path to the file
      */
     public function getUrl(string $path): string
     {
@@ -121,13 +124,14 @@ class FileUploadService
     }
 
     /**
-     * Store file with organized folder structure
+     * Store file with organized folder structure.
      *
-     * @param  UploadedFile  $file  The uploaded file
-     * @param  string  $userType  User type: 'creators', 'brands', 'collaborations'
-     * @param  int|string  $userId  User ID or Organization ID
-     * @param  string  $category  File category
-     * @param  string  $fileType  File type for validation
+     * @param UploadedFile $file     The uploaded file
+     * @param string       $userType User type: 'creators', 'brands', 'collaborations'
+     * @param int|string   $userId   User ID or Organization ID
+     * @param string       $category File category
+     * @param string       $fileType File type for validation
+     *
      * @return array{path: string, url: string, filename: string, size: int, mime_type: string}
      */
     private function storeFile(UploadedFile $file, string $userType, int|string $userId, string $category, string $fileType): array
@@ -138,7 +142,7 @@ class FileUploadService
         // Generate unique filename: UUID + timestamp + sanitized original name
         $extension = $file->getClientOriginalExtension();
         $originalName = $this->sanitizeFilename($file->getClientOriginalName());
-        $uniqueFilename = Str::uuid().'_'.time().'_'.$originalName;
+        $uniqueFilename = Str::uuid() . '_' . time() . '_' . $originalName;
 
         // Build folder path: uploads/{user_type}/{user_id}/{category}/
         $folderPath = "uploads/{$userTypeFolder}/{$userId}/{$category}";
@@ -147,17 +151,17 @@ class FileUploadService
         $path = Storage::disk('public')->putFileAs($folderPath, $file, $uniqueFilename);
 
         return [
-            'path' => $path, // Store this in database for future reference
-            'url' => Storage::disk('public')->url($path), // Public URL
-            'filename' => $uniqueFilename,
+            'path'              => $path, // Store this in database for future reference
+            'url'               => Storage::disk('public')->url($path), // Public URL
+            'filename'          => $uniqueFilename,
             'original_filename' => $file->getClientOriginalName(),
-            'size' => $file->getSize(),
-            'mime_type' => $file->getMimeType(),
+            'size'              => $file->getSize(),
+            'mime_type'         => $file->getMimeType(),
         ];
     }
 
     /**
-     * Validate image file
+     * Validate image file.
      *
      * @throws \InvalidArgumentException
      */
@@ -165,24 +169,24 @@ class FileUploadService
     {
         // Check file size
         if ($file->getSize() > self::MAX_IMAGE_SIZE * 1024) {
-            throw new \InvalidArgumentException('Image file size exceeds '.self::MAX_IMAGE_SIZE / 1024 .'MB limit');
+            throw new \InvalidArgumentException('Image file size exceeds ' . self::MAX_IMAGE_SIZE / 1024 . 'MB limit');
         }
 
         // Check file extension
         $extension = strtolower($file->getClientOriginalExtension());
-        if (! in_array($extension, self::ALLOWED_IMAGE_TYPES)) {
-            throw new \InvalidArgumentException('Invalid image type. Allowed: '.implode(', ', self::ALLOWED_IMAGE_TYPES));
+        if (!in_array($extension, self::ALLOWED_IMAGE_TYPES)) {
+            throw new \InvalidArgumentException('Invalid image type. Allowed: ' . implode(', ', self::ALLOWED_IMAGE_TYPES));
         }
 
         // Check mime type
         $mimeType = $file->getMimeType();
-        if (! str_starts_with($mimeType, 'image/')) {
+        if (!str_starts_with($mimeType, 'image/')) {
             throw new \InvalidArgumentException('File is not a valid image');
         }
     }
 
     /**
-     * Validate document file
+     * Validate document file.
      *
      * @throws \InvalidArgumentException
      */
@@ -190,18 +194,18 @@ class FileUploadService
     {
         // Check file size
         if ($file->getSize() > self::MAX_DOCUMENT_SIZE * 1024) {
-            throw new \InvalidArgumentException('Document file size exceeds '.self::MAX_DOCUMENT_SIZE / 1024 .'MB limit');
+            throw new \InvalidArgumentException('Document file size exceeds ' . self::MAX_DOCUMENT_SIZE / 1024 . 'MB limit');
         }
 
         // Check file extension
         $extension = strtolower($file->getClientOriginalExtension());
-        if (! in_array($extension, self::ALLOWED_DOCUMENT_TYPES)) {
-            throw new \InvalidArgumentException('Invalid document type. Allowed: '.implode(', ', self::ALLOWED_DOCUMENT_TYPES));
+        if (!in_array($extension, self::ALLOWED_DOCUMENT_TYPES)) {
+            throw new \InvalidArgumentException('Invalid document type. Allowed: ' . implode(', ', self::ALLOWED_DOCUMENT_TYPES));
         }
     }
 
     /**
-     * Validate video file
+     * Validate video file.
      *
      * @throws \InvalidArgumentException
      */
@@ -209,37 +213,37 @@ class FileUploadService
     {
         // Check file size
         if ($file->getSize() > self::MAX_VIDEO_SIZE * 1024) {
-            throw new \InvalidArgumentException('Video file size exceeds '.self::MAX_VIDEO_SIZE / 1024 .'MB limit');
+            throw new \InvalidArgumentException('Video file size exceeds ' . self::MAX_VIDEO_SIZE / 1024 . 'MB limit');
         }
 
         // Check file extension
         $extension = strtolower($file->getClientOriginalExtension());
-        if (! in_array($extension, self::ALLOWED_VIDEO_TYPES)) {
-            throw new \InvalidArgumentException('Invalid video type. Allowed: '.implode(', ', self::ALLOWED_VIDEO_TYPES));
+        if (!in_array($extension, self::ALLOWED_VIDEO_TYPES)) {
+            throw new \InvalidArgumentException('Invalid video type. Allowed: ' . implode(', ', self::ALLOWED_VIDEO_TYPES));
         }
 
         // Check mime type
         $mimeType = $file->getMimeType();
-        if (! str_starts_with($mimeType, 'video/')) {
+        if (!str_starts_with($mimeType, 'video/')) {
             throw new \InvalidArgumentException('File is not a valid video');
         }
     }
 
     /**
-     * Normalize user type to plural folder name
+     * Normalize user type to plural folder name.
      */
     private function normalizeUserType(string $userType): string
     {
         return match (strtolower($userType)) {
-            'creator' => 'creators',
-            'brand' => 'brands',
+            'creator'       => 'creators',
+            'brand'         => 'brands',
             'collaboration' => 'collaborations',
-            default => throw new \InvalidArgumentException("Invalid user type: {$userType}"),
+            default         => throw new \InvalidArgumentException("Invalid user type: {$userType}"),
         };
     }
 
     /**
-     * Sanitize filename by removing special characters
+     * Sanitize filename by removing special characters.
      */
     private function sanitizeFilename(string $filename): string
     {
@@ -253,6 +257,6 @@ class FileUploadService
         // Limit length to 50 characters
         $sanitized = Str::limit($sanitized, 50, '');
 
-        return $sanitized.'.'.$extension;
+        return $sanitized . '.' . $extension;
     }
 }

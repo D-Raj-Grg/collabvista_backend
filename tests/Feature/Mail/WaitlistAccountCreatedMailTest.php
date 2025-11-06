@@ -9,16 +9,16 @@ uses(RefreshDatabase::class);
 
 test('waitlist account created email can be rendered', function (): void {
     $waitlist = Waitlist::factory()->create([
-        'email' => 'test@example.com',
+        'email'      => 'test@example.com',
         'first_name' => 'John',
-        'last_name' => 'Doe',
+        'last_name'  => 'Doe',
     ]);
 
     $password = 'temp123password';
 
     $mail = new WaitlistAccountCreatedMail($waitlist, $password);
 
-    expect($mail->envelope()->subject)->toBe('Your '.config('app.name').' Account is Ready!');
+    expect($mail->envelope()->subject)->toBe('Your ' . config('app.name') . ' Account is Ready!');
     expect($mail->waitlist->email)->toBe('test@example.com');
     expect($mail->password)->toBe($password);
 });

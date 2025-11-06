@@ -21,7 +21,7 @@ class WorkspaceObserver
         }
 
         Log::info('Workspace created - consumed plan feature', [
-            'workspace_uuid' => $workspace->uuid,
+            'workspace_uuid'  => $workspace->uuid,
             'organization_id' => $workspace->organization_id,
         ]);
     }
@@ -39,7 +39,7 @@ class WorkspaceObserver
         }
 
         Log::info('Workspace deleted - unconsumed plan feature', [
-            'workspace_uuid' => $workspace->uuid,
+            'workspace_uuid'  => $workspace->uuid,
             'organization_id' => $workspace->organization_id,
         ]);
     }

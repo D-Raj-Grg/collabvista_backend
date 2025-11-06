@@ -17,7 +17,7 @@ class OrganizationUserService
     /**
      * Invite a user to an organization with optional workspace assignments.
      *
-     * @param  array<int, array{workspace_id: int, role: string, capabilities?: array<string, mixed>}>  $workspaces  Array of ['workspace_id' => x, 'role' => WorkspaceRole, 'capabilities' => []]
+     * @param array<int, array{workspace_id: int, role: string, capabilities?: array<string, mixed>}> $workspaces Array of ['workspace_id' => x, 'role' => WorkspaceRole, 'capabilities' => []]
      */
     public function inviteToOrganization(
         Organization $organization,
@@ -36,7 +36,7 @@ class OrganizationUserService
         }
 
         // Create invitation with organization context
-        $invitation = new Invitation;
+        $invitation = new Invitation();
         $invitation->organization_id = $organization->id;
         $invitation->email = $email;
         $invitation->role = $role->value;
@@ -49,8 +49,8 @@ class OrganizationUserService
 
         Log::info('Organization invitation created', [
             'organization_id' => $organization->id,
-            'email' => $email,
-            'role' => $role->value,
+            'email'           => $email,
+            'role'            => $role->value,
             'workspace_count' => count($workspaces),
         ]);
 
@@ -67,7 +67,7 @@ class OrganizationUserService
             ->valid()
             ->firstOrFail();
 
-        DB::transaction(function () use ($invitation, $user) {
+        DB::transaction(function () use ($invitation, $user): void {
             // Add user to organization
             /** @var Organization $organization */
             $organization = Organization::findOrFail($invitation->organization_id);
@@ -80,7 +80,7 @@ class OrganizationUserService
             // If admin/owner, they get implicit access to all workspaces
             if ($orgUser->hasImplicitWorkspaceAccess()) {
                 Log::info('User has implicit workspace access as org admin/owner', [
-                    'user_id' => $user->id,
+                    'user_id'         => $user->id,
                     'organization_id' => $organization->id,
                 ]);
             } else {
@@ -97,7 +97,7 @@ class OrganizationUserService
                         );
 
                         // Add capabilities if specified
-                        if (! empty($assignment['capabilities'])) {
+                        if (!empty($assignment['capabilities'])) {
                             $workspaceUser = $workspace->users()
                                 ->where('user_id', $user->id)
                                 ->first();
@@ -133,7 +133,7 @@ class OrganizationUserService
             $removed = $organization->removeUser($user);
 
             Log::info('User removed from organization', [
-                'user_id' => $user->id,
+                'user_id'         => $user->id,
                 'organization_id' => $organization->id,
             ]);
 
@@ -158,9 +158,9 @@ class OrganizationUserService
 
         if ($updated) {
             Log::info('Organization user role updated', [
-                'user_id' => $user->id,
+                'user_id'         => $user->id,
                 'organization_id' => $organization->id,
-                'new_role' => $newRole->value,
+                'new_role'        => $newRole->value,
             ]);
         }
 
@@ -170,7 +170,7 @@ class OrganizationUserService
     /**
      * Assign a user to workspaces within an organization.
      *
-     * @param  array<int, array{workspace_id: int, role?: string, capabilities?: array<string, mixed>}>  $workspaces
+     * @param array<int, array{workspace_id: int, role?: string, capabilities?: array<string, mixed>}> $workspaces
      */
     public function assignToWorkspaces(
         Organization $organization,
@@ -178,26 +178,26 @@ class OrganizationUserService
         array $workspaces
     ): void {
         // Verify user is an organization member
-        if (! $organization->hasUser($user)) {
+        if (!$organization->hasUser($user)) {
             throw new \Exception('User must be an organization member');
         }
 
         // If user is admin/owner, they already have implicit access
         if ($organization->isUserAdmin($user)) {
             Log::warning('Attempted to assign workspaces to org admin/owner', [
-                'user_id' => $user->id,
+                'user_id'         => $user->id,
                 'organization_id' => $organization->id,
             ]);
 
             return;
         }
 
-        DB::transaction(function () use ($organization, $user, $workspaces) {
+        DB::transaction(function () use ($organization, $user, $workspaces): void {
             foreach ($workspaces as $workspaceData) {
                 /** @var Workspace|null $workspace */
                 $workspace = Workspace::find($workspaceData['workspace_id']);
 
-                if (! $workspace || $workspace->organization_id !== $organization->id) {
+                if (!$workspace || $workspace->organization_id !== $organization->id) {
                     continue;
                 }
 
@@ -215,7 +215,7 @@ class OrganizationUserService
                 }
 
                 // Update capabilities if provided
-                if (! empty($workspaceData['capabilities'])) {
+                if (!empty($workspaceData['capabilities'])) {
                     $workspaceUser = $workspace->users()
                         ->where('user_id', $user->id)
                         ->first();
@@ -239,11 +239,11 @@ class OrganizationUserService
             ->get()
             ->map(function ($orgUser) {
                 return [
-                    'user' => $orgUser->user,
-                    'role' => $orgUser->role,
+                    'user'         => $orgUser->user,
+                    'role'         => $orgUser->role,
                     'capabilities' => $orgUser->capabilities,
-                    'joined_at' => $orgUser->joined_at,
-                    'invited_by' => $orgUser->inviter,
+                    'joined_at'    => $orgUser->joined_at,
+                    'invited_by'   => $orgUser->inviter,
                 ];
             });
     }
@@ -268,13 +268,13 @@ class OrganizationUserService
         User $currentOwner,
         User $newOwner
     ): bool {
-        if (! $organization->isOwnedBy($currentOwner)) {
+        if (!$organization->isOwnedBy($currentOwner)) {
             throw new \Exception('Only the current owner can transfer ownership');
         }
 
         return DB::transaction(function () use ($organization, $currentOwner, $newOwner) {
             // Validate new owner is already an organization member
-            if (! $organization->hasUser($newOwner)) {
+            if (!$organization->hasUser($newOwner)) {
                 throw new \Exception('New owner must be a member of the organization');
             }
 
@@ -289,8 +289,8 @@ class OrganizationUserService
 
             Log::info('Organization ownership transferred', [
                 'organization_id' => $organization->id,
-                'from_user_id' => $currentOwner->id,
-                'to_user_id' => $newOwner->id,
+                'from_user_id'    => $currentOwner->id,
+                'to_user_id'      => $newOwner->id,
             ]);
 
             return true;

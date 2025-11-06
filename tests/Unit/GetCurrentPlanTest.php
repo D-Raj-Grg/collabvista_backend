@@ -22,7 +22,7 @@ class GetCurrentPlanTest extends TestCase
     }
 
     #[Test]
-    public function returns_highest_priority_plan_regardless_of_order()
+    public function returns_highest_priority_plan_regardless_of_order(): void
     {
         $organization = Organization::factory()->create();
 
@@ -48,7 +48,7 @@ class GetCurrentPlanTest extends TestCase
     }
 
     #[Test]
-    public function returns_highest_priority_plan_among_multiple_plans()
+    public function returns_highest_priority_plan_among_multiple_plans(): void
     {
         $organization = Organization::factory()->create();
 
@@ -74,7 +74,7 @@ class GetCurrentPlanTest extends TestCase
     }
 
     #[Test]
-    public function returns_null_when_no_active_plans()
+    public function returns_null_when_no_active_plans(): void
     {
         $organization = Organization::factory()->create();
 
@@ -90,7 +90,7 @@ class GetCurrentPlanTest extends TestCase
     }
 
     #[Test]
-    public function respects_active_status_filter()
+    public function respects_active_status_filter(): void
     {
         $organization = Organization::factory()->create();
 
@@ -116,7 +116,7 @@ class GetCurrentPlanTest extends TestCase
     }
 
     #[Test]
-    public function respects_revoked_status_filter()
+    public function respects_revoked_status_filter(): void
     {
         $organization = Organization::factory()->create();
 
@@ -142,7 +142,7 @@ class GetCurrentPlanTest extends TestCase
     }
 
     #[Test]
-    public function respects_date_range_filters()
+    public function respects_date_range_filters(): void
     {
         $organization = Organization::factory()->create();
 
@@ -159,13 +159,13 @@ class GetCurrentPlanTest extends TestCase
         // Attach business plan with past end date (expired)
         $organization->attachPlan($business, [
             'started_at' => now()->subDays(30),
-            'ends_at' => now()->subDays(5),
+            'ends_at'    => now()->subDays(5),
         ]);
 
         // Attach starter with current date range
         $organization->attachPlan($starter, [
             'started_at' => now()->subDays(10),
-            'ends_at' => null,
+            'ends_at'    => null,
         ]);
 
         $currentPlan = $organization->getCurrentPlan();
@@ -175,7 +175,7 @@ class GetCurrentPlanTest extends TestCase
     }
 
     #[Test]
-    public function cache_is_properly_invalidated_after_attaching_plans()
+    public function cache_is_properly_invalidated_after_attaching_plans(): void
     {
         $organization = Organization::factory()->create();
 
@@ -205,7 +205,7 @@ class GetCurrentPlanTest extends TestCase
     }
 
     #[Test]
-    public function complex_scenario_with_multiple_plans()
+    public function complex_scenario_with_multiple_plans(): void
     {
         $organization = Organization::factory()->create();
 
@@ -234,7 +234,7 @@ class GetCurrentPlanTest extends TestCase
     }
 
     #[Test]
-    public function performance_test_with_many_plans()
+    public function performance_test_with_many_plans(): void
     {
         $organization = Organization::factory()->create();
 
@@ -248,7 +248,7 @@ class GetCurrentPlanTest extends TestCase
         for ($i = 1; $i <= 50; $i++) {
             $plan = Plan::factory()->create([
                 'priority' => 1000 + $i,
-                'slug' => "plan-{$i}",
+                'slug'     => "plan-{$i}",
             ]);
             $organization->attachPlan($plan);
         }

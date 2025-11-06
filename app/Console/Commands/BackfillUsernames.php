@@ -9,6 +9,7 @@ use Illuminate\Console\Command;
 class BackfillUsernames extends Command
 {
     protected $signature = 'users:backfill-usernames {--dry-run : Run without making changes}';
+
     protected $description = 'Generate usernames for existing users without one';
 
     public function __construct(private UsernameService $usernameService)
@@ -25,6 +26,7 @@ class BackfillUsernames extends Command
 
         if ($count === 0) {
             $this->info('All users already have usernames!');
+
             return 0;
         }
 

@@ -19,10 +19,11 @@ class BillingService
 {
     public function __construct(
         protected CurrencyService $currencyService
-    ) {}
+    ) {
+    }
 
     /**
-     * Get the appropriate payment gateway
+     * Get the appropriate payment gateway.
      */
     public function getGateway(string $gateway): PaymentGatewayInterface
     {
@@ -32,15 +33,15 @@ class BillingService
         }
 
         return match ($gateway) {
-            'esewa' => new EsewaGateway,
-            'khalti' => new KhaltiGateway,
-            'mock' => new MockGateway,
-            default => throw new Exception('Invalid payment gateway: '.$gateway),
+            'esewa'  => new EsewaGateway(),
+            'khalti' => new KhaltiGateway(),
+            'mock'   => new MockGateway(),
+            default  => throw new Exception('Invalid payment gateway: ' . $gateway),
         };
     }
 
     /**
-     * Initiate a payment for a plan
+     * Initiate a payment for a plan.
      *
      * @return array{success: bool, payment?: Payment, payment_url?: string, error?: string}
      */
@@ -54,10 +55,10 @@ class BillingService
             // Get the plan
             $plan = Plan::where('slug', $planSlug)->first();
 
-            if (! $plan) {
+            if (!$plan) {
                 return [
                     'success' => false,
-                    'error' => 'Plan not found',
+                    'error'   => 'Plan not found',
                 ];
             }
 
@@ -65,31 +66,31 @@ class BillingService
             if ($plan->isFree()) {
                 return [
                     'success' => false,
-                    'error' => 'Cannot process payment for free plan',
+                    'error'   => 'Cannot process payment for free plan',
                 ];
             }
 
             // Validate gateway supports plan currency
-            if (! $this->currencyService->gatewaySupportsCurrency($gateway, $plan->currency)) {
+            if (!$this->currencyService->gatewaySupportsCurrency($gateway, $plan->currency)) {
                 return [
                     'success' => false,
-                    'error' => "Payment gateway {$gateway} does not support {$plan->currency}",
+                    'error'   => "Payment gateway {$gateway} does not support {$plan->currency}",
                 ];
             }
 
             // Create payment record
             $payment = Payment::create([
                 'organization_id' => $organization->id,
-                'user_id' => $user->id,
-                'gateway' => $gateway,
-                'amount' => $plan->price,
-                'currency' => $plan->currency,
-                'status' => 'pending',
-                'metadata' => [
-                    'plan_slug' => $planSlug,
-                    'plan_name' => $plan->name,
+                'user_id'         => $user->id,
+                'gateway'         => $gateway,
+                'amount'          => $plan->price,
+                'currency'        => $plan->currency,
+                'status'          => 'pending',
+                'metadata'        => [
+                    'plan_slug'          => $planSlug,
+                    'plan_name'          => $plan->name,
                     'plan_billing_cycle' => $plan->billing_cycle,
-                    'plan_market' => $plan->market,
+                    'plan_market'        => $plan->market,
                 ],
             ]);
 
@@ -98,22 +99,22 @@ class BillingService
 
             // Initiate payment
             $result = $gatewayService->initiatePayment([
-                'amount' => $plan->price,
-                'order_id' => $payment->uuid,
-                'product_name' => $plan->name.' - '.$plan->billing_cycle.' subscription',
+                'amount'         => $plan->price,
+                'order_id'       => $payment->uuid,
+                'product_name'   => $plan->name . ' - ' . $plan->billing_cycle . ' subscription',
                 'customer_email' => $user->email,
-                'customer_name' => $user->name,
+                'customer_name'  => $user->name,
             ]);
 
-            if (! $result['success']) {
+            if (!$result['success']) {
                 $payment->update([
                     'status' => 'failed',
-                    'notes' => $result['error'] ?? 'Payment initiation failed',
+                    'notes'  => $result['error'] ?? 'Payment initiation failed',
                 ]);
 
                 return [
                     'success' => false,
-                    'error' => $result['error'] ?? 'Payment initiation failed',
+                    'error'   => $result['error'] ?? 'Payment initiation failed',
                 ];
             }
 
@@ -125,30 +126,29 @@ class BillingService
             }
 
             return [
-                'success' => true,
-                'payment' => $payment,
+                'success'     => true,
+                'payment'     => $payment,
                 'payment_url' => $result['payment_url'] ?? null,
                 'form_params' => $result['form_params'] ?? null,
             ];
-
         } catch (Exception $e) {
             Log::error('Payment initiation failed', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-                'user_id' => $user->id,
+                'error'           => $e->getMessage(),
+                'trace'           => $e->getTraceAsString(),
+                'user_id'         => $user->id,
                 'organization_id' => $organization->id,
-                'plan_slug' => $planSlug,
+                'plan_slug'       => $planSlug,
             ]);
 
             return [
                 'success' => false,
-                'error' => 'Failed to initiate payment',
+                'error'   => 'Failed to initiate payment',
             ];
         }
     }
 
     /**
-     * Verify payment and attach plan to organization
+     * Verify payment and attach plan to organization.
      *
      * @return array{success: bool, organization_plan?: OrganizationPlan, error?: string}
      */
@@ -159,7 +159,7 @@ class BillingService
             if ($payment->status === 'completed') {
                 return [
                     'success' => false,
-                    'error' => 'Payment already processed',
+                    'error'   => 'Payment already processed',
                 ];
             }
 
@@ -169,8 +169,8 @@ class BillingService
             // For eSewa, inject total_amount and transaction_uuid from payment record
             // This is needed because eSewa may not send these in callback
             if ($payment->gateway === 'esewa') {
-                $verificationData['total_amount'] = $verificationData['total_amount'] ?? $payment->amount;
-                $verificationData['transaction_uuid'] = $verificationData['transaction_uuid'] ?? $payment->uuid;
+                $verificationData['total_amount'] ??= $payment->amount;
+                $verificationData['transaction_uuid'] ??= $payment->uuid;
             }
 
             // Verify payment with gateway
@@ -179,57 +179,56 @@ class BillingService
                 $verificationData
             );
 
-            if (! $verificationResult['success']) {
+            if (!$verificationResult['success']) {
                 $payment->update([
-                    'status' => 'failed',
-                    'notes' => $verificationResult['error'] ?? 'Payment verification failed',
+                    'status'           => 'failed',
+                    'notes'            => $verificationResult['error'] ?? 'Payment verification failed',
                     'gateway_response' => $verificationData,
                 ]);
 
                 return [
                     'success' => false,
-                    'error' => $verificationResult['error'] ?? 'Payment verification failed',
+                    'error'   => $verificationResult['error'] ?? 'Payment verification failed',
                 ];
             }
 
             // Update payment status
             $payment->update([
-                'status' => 'completed',
+                'status'                 => 'completed',
                 'gateway_transaction_id' => $verificationResult['transaction_id'] ?? $payment->gateway_transaction_id,
-                'gateway_response' => $verificationData,
+                'gateway_response'       => $verificationData,
             ]);
 
             // Attach plan to organization
             $result = $this->attachPlanAfterPayment($payment);
 
-            if (! $result['success']) {
+            if (!$result['success']) {
                 return [
                     'success' => false,
-                    'error' => $result['error'] ?? 'Failed to attach plan',
+                    'error'   => $result['error'] ?? 'Failed to attach plan',
                 ];
             }
 
             return [
-                'success' => true,
+                'success'           => true,
                 'organization_plan' => $result['organization_plan'],
             ];
-
         } catch (Exception $e) {
             Log::error('Payment verification failed', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'error'      => $e->getMessage(),
+                'trace'      => $e->getTraceAsString(),
                 'payment_id' => $payment->id,
             ]);
 
             return [
                 'success' => false,
-                'error' => 'Payment verification failed',
+                'error'   => 'Payment verification failed',
             ];
         }
     }
 
     /**
-     * Attach plan to organization after successful payment
+     * Attach plan to organization after successful payment.
      *
      * @return array{success: bool, organization_plan?: OrganizationPlan, error?: string}
      */
@@ -239,19 +238,19 @@ class BillingService
             $organization = $payment->organization;
             $planSlug = $payment->metadata['plan_slug'] ?? null;
 
-            if (! $planSlug) {
+            if (!$planSlug) {
                 return [
                     'success' => false,
-                    'error' => 'Plan slug not found in payment metadata',
+                    'error'   => 'Plan slug not found in payment metadata',
                 ];
             }
 
             $plan = Plan::where('slug', $planSlug)->first();
 
-            if (! $plan) {
+            if (!$plan) {
                 return [
                     'success' => false,
-                    'error' => 'Plan not found',
+                    'error'   => 'Plan not found',
                 ];
             }
 
@@ -259,18 +258,18 @@ class BillingService
             $organizationPlan = DB::transaction(function () use ($organization, $plan, $payment) {
                 // Attach plan to organization
                 $orgPlan = $organization->attachPlan($plan, [
-                    'user_id' => $payment->user_id,
-                    'status' => 'active',
-                    'started_at' => now(),
-                    'ends_at' => null, // Set based on billing cycle if needed
-                    'billing_cycle' => $plan->billing_cycle,
-                    'charging_price' => $payment->amount,
-                    'charging_currency' => $payment->currency,
-                    'payment_gateway' => $payment->gateway,
+                    'user_id'                => $payment->user_id,
+                    'status'                 => 'active',
+                    'started_at'             => now(),
+                    'ends_at'                => null, // Set based on billing cycle if needed
+                    'billing_cycle'          => $plan->billing_cycle,
+                    'charging_price'         => $payment->amount,
+                    'charging_currency'      => $payment->currency,
+                    'payment_gateway'        => $payment->gateway,
                     'gateway_transaction_id' => $payment->gateway_transaction_id,
-                    'metadata' => [
+                    'metadata'               => [
                         'payment_uuid' => $payment->uuid,
-                        'is_paid' => true,
+                        'is_paid'      => true,
                     ],
                 ]);
 
@@ -283,20 +282,19 @@ class BillingService
             });
 
             return [
-                'success' => true,
+                'success'           => true,
                 'organization_plan' => $organizationPlan,
             ];
-
         } catch (Exception $e) {
             Log::error('Failed to attach plan after payment', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'error'      => $e->getMessage(),
+                'trace'      => $e->getTraceAsString(),
                 'payment_id' => $payment->id,
             ]);
 
             return [
                 'success' => false,
-                'error' => 'Failed to attach plan',
+                'error'   => 'Failed to attach plan',
             ];
         }
     }

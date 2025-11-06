@@ -37,7 +37,7 @@ class OrganizationController extends BaseApiController
     }
 
     /**
-     * List all organizations
+     * List all organizations.
      *
      * Returns all organizations accessible to the authenticated user.
      *
@@ -65,7 +65,7 @@ class OrganizationController extends BaseApiController
     }
 
     /**
-     * Create a new organization
+     * Create a new organization.
      *
      * Creates a new organization with a default workspace. The authenticated user becomes the organization owner.
      *
@@ -117,7 +117,7 @@ class OrganizationController extends BaseApiController
         $user = $request->user();
         $organization = $user->currentOrganization;
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->notFoundResponse('No organization selected');
         }
 
@@ -135,7 +135,7 @@ class OrganizationController extends BaseApiController
         $user = $request->user();
         $organization = $user->currentOrganization;
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->notFoundResponse('No organization selected');
         }
 
@@ -155,7 +155,7 @@ class OrganizationController extends BaseApiController
         $user = $request->user();
         $organization = $user->currentOrganization;
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->notFoundResponse('No organization selected');
         }
 
@@ -175,7 +175,7 @@ class OrganizationController extends BaseApiController
         $user = $request->user();
         $organization = $user->currentOrganization;
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->notFoundResponse('No organization selected');
         }
 
@@ -202,7 +202,7 @@ class OrganizationController extends BaseApiController
         $user = $request->user();
         $organization = $user->currentOrganization;
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->notFoundResponse('No organization selected');
         }
 
@@ -222,7 +222,7 @@ class OrganizationController extends BaseApiController
         $user = $request->user();
         $organization = $user->currentOrganization;
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->notFoundResponse('No organization selected');
         }
 
@@ -231,11 +231,11 @@ class OrganizationController extends BaseApiController
         $data = $this->organizationService->getMembersWithInvitations($organization);
 
         return $this->successResponse([
-            'current_members' => OrganizationMemberResource::collection($data['current_members']),
+            'current_members'     => OrganizationMemberResource::collection($data['current_members']),
             'pending_invitations' => PendingInvitationResource::collection($data['pending_invitations']),
-            'summary' => [
-                'total_current_members' => $data['current_members']->count(),
-                'total_pending_invitations' => $data['pending_invitations']->count(),
+            'summary'             => [
+                'total_current_members'           => $data['current_members']->count(),
+                'total_pending_invitations'       => $data['pending_invitations']->count(),
                 'total_members_including_pending' => $data['current_members']->count() + $data['pending_invitations']->count(),
             ],
         ]);
@@ -250,14 +250,14 @@ class OrganizationController extends BaseApiController
         $currentUser = $request->user();
         $organization = $currentUser->currentOrganization;
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->notFoundResponse('No organization selected');
         }
 
         $this->authorize('removeUsers', $organization);
 
         // SECURITY: Verify the user belongs to the current organization
-        if (! $organization->users()->where('user_id', $user->id)->exists()) {
+        if (!$organization->users()->where('user_id', $user->id)->exists()) {
             return $this->notFoundResponse('User is not a member of this organization');
         }
 
@@ -265,7 +265,7 @@ class OrganizationController extends BaseApiController
             $this->organizationService->removeMember($organization, $user, $currentUser);
 
             return $this->successResponse([
-                'message' => 'Member removed successfully',
+                'message'           => 'Member removed successfully',
                 'removed_user_uuid' => $user->uuid,
             ]);
         } catch (\Exception $e) {
@@ -282,14 +282,14 @@ class OrganizationController extends BaseApiController
         $currentUser = $request->user();
         $organization = $currentUser->currentOrganization;
 
-        if (! $organization) {
+        if (!$organization) {
             return $this->notFoundResponse('No organization selected');
         }
 
         $this->authorize('removeUsers', $organization); // Same permission as removal
 
         // SECURITY: Verify the user belongs to the current organization
-        if (! $organization->users()->where('user_id', $user->id)->exists()) {
+        if (!$organization->users()->where('user_id', $user->id)->exists()) {
             return $this->notFoundResponse('User is not a member of this organization');
         }
 
@@ -301,10 +301,10 @@ class OrganizationController extends BaseApiController
             $this->organizationService->changeMemberRole($organization, $user, $newRole, $currentUser, $workspaceAssignments);
 
             return $this->successResponse([
-                'message' => 'Member role updated successfully',
-                'user_uuid' => $user->uuid,
-                'new_role' => $newRole->value,
-                'workspace_assignments_updated' => ! empty($workspaceAssignments),
+                'message'                       => 'Member role updated successfully',
+                'user_uuid'                     => $user->uuid,
+                'new_role'                      => $newRole->value,
+                'workspace_assignments_updated' => !empty($workspaceAssignments),
             ]);
         } catch (\Exception $e) {
             return $this->errorResponse($e->getMessage());

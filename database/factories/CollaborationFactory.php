@@ -23,24 +23,24 @@ class CollaborationFactory extends Factory
         $paymentStatuses = ['PENDING', 'ESCROWED', 'RELEASED', 'REFUNDED'];
 
         return [
-            'campaign_id' => fake()->boolean(70) ? Campaign::factory() : null,
-            'creator_id' => User::factory()->create(['user_type' => 'CREATOR']),
-            'brand_id' => Organization::factory(),
-            'service_id' => null, // Can be linked manually if needed
-            'brief' => fake()->paragraph(3),
-            'deliverables' => null, // Populated after status becomes DELIVERED
-            'agreed_price' => fake()->numberBetween(5000, 100000),
-            'deadline' => fake()->dateTimeBetween('now', '+2 months'),
-            'status' => fake()->randomElement($statuses),
-            'payment_status' => fake()->randomElement($paymentStatuses),
-            'payment_id' => null,
+            'campaign_id'       => fake()->boolean(70) ? Campaign::factory() : null,
+            'creator_id'        => User::factory()->create(['user_type' => 'CREATOR']),
+            'brand_id'          => Organization::factory(),
+            'service_id'        => null, // Can be linked manually if needed
+            'brief'             => fake()->paragraph(3),
+            'deliverables'      => null, // Populated after status becomes DELIVERED
+            'agreed_price'      => fake()->numberBetween(5000, 100000),
+            'deadline'          => fake()->dateTimeBetween('now', '+2 months'),
+            'status'            => fake()->randomElement($statuses),
+            'payment_status'    => fake()->randomElement($paymentStatuses),
+            'payment_id'        => null,
             'allowed_revisions' => fake()->randomElement([1, 2, 3]),
-            'revision_count' => 0,
-            'creator_rating' => null,
-            'brand_rating' => null,
-            'creator_review' => null,
-            'brand_review' => null,
-            'admin_notes' => null,
+            'revision_count'    => 0,
+            'creator_rating'    => null,
+            'brand_rating'      => null,
+            'creator_review'    => null,
+            'brand_review'      => null,
+            'admin_notes'       => null,
         ];
     }
 
@@ -50,7 +50,7 @@ class CollaborationFactory extends Factory
     public function pending(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => 'PENDING',
+            'status'         => 'PENDING',
             'payment_status' => 'PENDING',
         ]);
     }
@@ -61,7 +61,7 @@ class CollaborationFactory extends Factory
     public function accepted(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => 'ACCEPTED',
+            'status'         => 'ACCEPTED',
             'payment_status' => 'PENDING',
         ]);
     }
@@ -72,12 +72,12 @@ class CollaborationFactory extends Factory
     public function completed(): static
     {
         return $this->state(fn (array $attributes) => [
-            'status' => 'COMPLETED',
+            'status'         => 'COMPLETED',
             'payment_status' => 'RELEASED',
             'creator_rating' => fake()->numberBetween(4, 5),
-            'brand_rating' => fake()->numberBetween(4, 5),
+            'brand_rating'   => fake()->numberBetween(4, 5),
             'creator_review' => fake()->optional()->sentence(10),
-            'brand_review' => fake()->optional()->sentence(10),
+            'brand_review'   => fake()->optional()->sentence(10),
         ]);
     }
 }

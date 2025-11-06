@@ -9,18 +9,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * @property int $id
- * @property string $uuid
- * @property int $creator_id
- * @property int $workspace_id
- * @property string $title
- * @property string $description
- * @property string|null $category
- * @property string|null $platform
- * @property array|null $deliverables
- * @property float $price
- * @property int $delivery_time
- * @property bool $is_active
+ * @property int                 $id
+ * @property string              $uuid
+ * @property int                 $creator_id
+ * @property int                 $workspace_id
+ * @property string              $title
+ * @property string              $description
+ * @property string|null         $category
+ * @property string|null         $platform
+ * @property array|null          $deliverables
+ * @property float               $price
+ * @property int                 $delivery_time
+ * @property bool                $is_active
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property \Carbon\Carbon|null $deleted_at
@@ -45,10 +45,10 @@ class Service extends Model
     ];
 
     protected $casts = [
-        'deliverables' => 'array',
-        'price' => 'decimal:2',
+        'deliverables'  => 'array',
+        'price'         => 'decimal:2',
         'delivery_time' => 'integer',
-        'is_active' => 'boolean',
+        'is_active'     => 'boolean',
     ];
 
     protected $hidden = [

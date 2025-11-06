@@ -22,10 +22,10 @@ class UpdateWorkspaceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'sometimes|required|string|max:255',
-            'slug' => 'nullable|string|max:255|alpha_dash',
+            'name'        => 'sometimes|required|string|max:255',
+            'slug'        => 'nullable|string|max:255|alpha_dash',
             'description' => 'nullable|string|max:1000',
-            'settings' => 'nullable|array',
+            'settings'    => 'nullable|array',
         ];
     }
 
@@ -37,8 +37,8 @@ class UpdateWorkspaceRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Workspace name is required',
-            'name.max' => 'Workspace name cannot exceed 255 characters',
+            'name.required'   => 'Workspace name is required',
+            'name.max'        => 'Workspace name cannot exceed 255 characters',
             'slug.alpha_dash' => 'Workspace slug can only contain letters, numbers, dashes, and underscores',
         ];
     }

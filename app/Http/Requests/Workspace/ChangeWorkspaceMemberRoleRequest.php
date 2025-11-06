@@ -23,7 +23,7 @@ class ChangeWorkspaceMemberRoleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role' => 'required|in:'.implode(',', WorkspaceRole::values()),
+            'role' => 'required|in:' . implode(',', WorkspaceRole::values()),
         ];
     }
 
@@ -36,7 +36,7 @@ class ChangeWorkspaceMemberRoleRequest extends FormRequest
     {
         return [
             'role.required' => 'Role is required.',
-            'role.in' => 'Role must be one of: '.implode(', ', WorkspaceRole::values()).'.',
+            'role.in'       => 'Role must be one of: ' . implode(', ', WorkspaceRole::values()) . '.',
         ];
     }
 }

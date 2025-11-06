@@ -23,9 +23,9 @@ class WalletTransaction extends Model
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
+        'amount'        => 'decimal:2',
         'balance_after' => 'decimal:2',
-        'metadata' => 'array',
+        'metadata'      => 'array',
     ];
 
     /**
@@ -47,8 +47,9 @@ class WalletTransaction extends Model
     /**
      * Scope to filter by transaction type.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @param  string  $type  'CREDIT' or 'DEBIT'
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param string                                $type  'CREDIT' or 'DEBIT'
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeOfType($query, string $type)
@@ -59,7 +60,8 @@ class WalletTransaction extends Model
     /**
      * Scope to filter credit transactions.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeCredits($query)
@@ -70,7 +72,8 @@ class WalletTransaction extends Model
     /**
      * Scope to filter debit transactions.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeDebits($query)

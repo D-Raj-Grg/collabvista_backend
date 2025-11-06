@@ -11,7 +11,8 @@ use Illuminate\Queue\SerializesModels;
 
 class WelcomeMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     /**
      * Create a new message instance.
@@ -37,7 +38,6 @@ class WelcomeMail extends Mailable
      */
     public function content(): Content
     {
-
         return new Content(
             markdown: 'emails.welcome',
             with: [

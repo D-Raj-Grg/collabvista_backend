@@ -7,7 +7,7 @@ use App\Models\User;
 use App\Models\Workspace;
 use Laravel\Sanctum\Sanctum;
 
-test('cannot remove member from different workspace', function () {
+test('cannot remove member from different workspace', function (): void {
     // Create two separate organizations with workspaces
     $owner1 = User::factory()->create(['name' => 'Owner 1']);
     $owner2 = User::factory()->create(['name' => 'Owner 2']);
@@ -17,22 +17,22 @@ test('cannot remove member from different workspace', function () {
 
     $organization1 = Organization::factory()->create([
         'owner_id' => $owner1->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     $organization2 = Organization::factory()->create([
         'owner_id' => $owner2->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     $workspace1 = Workspace::factory()->create([
         'organization_id' => $organization1->id,
-        'name' => 'Workspace 1',
+        'name'            => 'Workspace 1',
     ]);
 
     $workspace2 = Workspace::factory()->create([
         'organization_id' => $organization2->id,
-        'name' => 'Workspace 2',
+        'name'            => 'Workspace 2',
     ]);
 
     // Add members to their respective workspaces
@@ -42,7 +42,7 @@ test('cannot remove member from different workspace', function () {
     // Set owner1 with workspace1 as current
     $owner1->update([
         'current_organization_id' => $organization1->id,
-        'current_workspace_id' => $workspace1->id,
+        'current_workspace_id'    => $workspace1->id,
     ]);
     Sanctum::actingAs($owner1);
 
@@ -56,7 +56,7 @@ test('cannot remove member from different workspace', function () {
     expect($workspace2->users()->where('user_id', $member2->id)->exists())->toBeTrue();
 });
 
-test('cannot change role of member from different workspace', function () {
+test('cannot change role of member from different workspace', function (): void {
     // Create two separate organizations with workspaces
     $owner1 = User::factory()->create(['name' => 'Owner 1']);
     $owner2 = User::factory()->create(['name' => 'Owner 2']);
@@ -66,22 +66,22 @@ test('cannot change role of member from different workspace', function () {
 
     $organization1 = Organization::factory()->create([
         'owner_id' => $owner1->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     $organization2 = Organization::factory()->create([
         'owner_id' => $owner2->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     $workspace1 = Workspace::factory()->create([
         'organization_id' => $organization1->id,
-        'name' => 'Workspace 1',
+        'name'            => 'Workspace 1',
     ]);
 
     $workspace2 = Workspace::factory()->create([
         'organization_id' => $organization2->id,
-        'name' => 'Workspace 2',
+        'name'            => 'Workspace 2',
     ]);
 
     // Add members to their respective workspaces
@@ -91,7 +91,7 @@ test('cannot change role of member from different workspace', function () {
     // Set owner1 with workspace1 as current
     $owner1->update([
         'current_organization_id' => $organization1->id,
-        'current_workspace_id' => $workspace1->id,
+        'current_workspace_id'    => $workspace1->id,
     ]);
     Sanctum::actingAs($owner1);
 
@@ -108,7 +108,7 @@ test('cannot change role of member from different workspace', function () {
     expect($member2Role)->toBe('editor');
 });
 
-test('can remove and change roles of members in same workspace', function () {
+test('can remove and change roles of members in same workspace', function (): void {
     // Create organization with workspace
     $owner = User::factory()->create(['name' => 'Owner']);
     $member = User::factory()->create(['name' => 'Member']);
@@ -116,12 +116,12 @@ test('can remove and change roles of members in same workspace', function () {
 
     $organization = Organization::factory()->create([
         'owner_id' => $owner->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     $workspace = Workspace::factory()->create([
         'organization_id' => $organization->id,
-        'name' => 'Test Workspace',
+        'name'            => 'Test Workspace',
     ]);
 
     // Add member to workspace
@@ -130,7 +130,7 @@ test('can remove and change roles of members in same workspace', function () {
     // Set owner with workspace as current
     $owner->update([
         'current_organization_id' => $organization->id,
-        'current_workspace_id' => $workspace->id,
+        'current_workspace_id'    => $workspace->id,
     ]);
     Sanctum::actingAs($owner);
 

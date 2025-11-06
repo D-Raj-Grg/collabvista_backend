@@ -24,7 +24,7 @@ class Notification extends Model
     ];
 
     protected $casts = [
-        'data' => 'array',
+        'data'    => 'array',
         'is_read' => 'boolean',
         'read_at' => 'datetime',
     ];
@@ -33,12 +33,12 @@ class Notification extends Model
         'id',
     ];
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
-        static::creating(function ($notification) {
-            if (! $notification->uuid) {
+        static::creating(function ($notification): void {
+            if (!$notification->uuid) {
                 $notification->uuid = (string) Str::uuid();
             }
         });
@@ -81,7 +81,7 @@ class Notification extends Model
      */
     public function markAsRead(): void
     {
-        if (! $this->is_read) {
+        if (!$this->is_read) {
             $this->update([
                 'is_read' => true,
                 'read_at' => now(),

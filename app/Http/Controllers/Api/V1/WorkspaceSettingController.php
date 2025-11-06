@@ -20,7 +20,7 @@ class WorkspaceSettingController extends BaseApiController
         /** @var \App\Models\Workspace|null $workspace */
         $workspace = $user->currentWorkspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             return $this->notFoundResponse('No workspace selected');
         }
 
@@ -36,8 +36,8 @@ class WorkspaceSettingController extends BaseApiController
 
             $responseData = [
                 'workspace_uuid' => $workspace->uuid,
-                'settings' => $settings->settings ?? [],
-                'plan_limits' => [
+                'settings'       => $settings->settings ?? [],
+                'plan_limits'    => [
                     'max_data_retention_days' => $maxDataRetentionDays,
                 ],
             ];
@@ -65,7 +65,7 @@ class WorkspaceSettingController extends BaseApiController
         /** @var \App\Models\Workspace|null $workspace */
         $workspace = $user->currentWorkspace;
 
-        if (! $workspace) {
+        if (!$workspace) {
             return $this->notFoundResponse('No workspace selected');
         }
 
@@ -95,8 +95,8 @@ class WorkspaceSettingController extends BaseApiController
 
             return $this->successResponse([
                 'workspace_uuid' => $workspace->uuid,
-                'settings' => $settings->settings,
-                'plan_limits' => [
+                'settings'       => $settings->settings,
+                'plan_limits'    => [
                     'max_data_retention_days' => $maxDataRetentionDays,
                 ],
                 'created_at' => $settings->created_at,

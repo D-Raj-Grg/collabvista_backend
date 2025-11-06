@@ -7,15 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * @property int $id
- * @property int $organization_id
- * @property int $user_id
+ * @property int                         $id
+ * @property int                         $organization_id
+ * @property int                         $user_id
  * @property \App\Enums\OrganizationRole $role
- * @property array<string, mixed>|null $capabilities
- * @property int|null $invited_by
- * @property \Carbon\Carbon|null $joined_at
- * @property \Carbon\Carbon|null $created_at
- * @property \Carbon\Carbon|null $updated_at
+ * @property array<string, mixed>|null   $capabilities
+ * @property int|null                    $invited_by
+ * @property \Carbon\Carbon|null         $joined_at
+ * @property \Carbon\Carbon|null         $created_at
+ * @property \Carbon\Carbon|null         $updated_at
  * @property-read Organization $organization
  * @property-read User $user
  * @property-read User|null $inviter
@@ -33,8 +33,8 @@ class OrganizationUser extends Model
 
     protected $casts = [
         'capabilities' => 'array',
-        'joined_at' => 'datetime',
-        'role' => OrganizationRole::class,
+        'joined_at'    => 'datetime',
+        'role'         => OrganizationRole::class,
     ];
 
     /**
@@ -144,7 +144,7 @@ class OrganizationUser extends Model
      */
     public function hasCapability(string $capability): bool
     {
-        if (! $this->capabilities) {
+        if (!$this->capabilities) {
             return false;
         }
 
@@ -158,7 +158,7 @@ class OrganizationUser extends Model
     {
         $capabilities = $this->capabilities ?? [];
 
-        if (! in_array($capability, $capabilities)) {
+        if (!in_array($capability, $capabilities)) {
             $capabilities[] = $capability;
             $this->update(['capabilities' => $capabilities]);
         }
@@ -169,7 +169,7 @@ class OrganizationUser extends Model
      */
     public function removeCapability(string $capability): void
     {
-        if (! $this->capabilities) {
+        if (!$this->capabilities) {
             return;
         }
 
@@ -188,7 +188,7 @@ class OrganizationUser extends Model
     /**
      * Check if the user can change another user's role.
      */
-    public function canChangeUserRole(OrganizationUser $targetUser): bool
+    public function canChangeUserRole(self $targetUser): bool
     {
         // Can't change your own role
         if ($this->user_id === $targetUser->user_id) {
@@ -196,18 +196,18 @@ class OrganizationUser extends Model
         }
 
         // Only owners can change roles
-        if (! $this->isOwner()) {
+        if (!$this->isOwner()) {
             return false;
         }
 
         // Owners can change any role except other owners
-        return ! $targetUser->isOwner();
+        return !$targetUser->isOwner();
     }
 
     /**
      * Check if the user can remove another user.
      */
-    public function canRemoveUser(OrganizationUser $targetUser): bool
+    public function canRemoveUser(self $targetUser): bool
     {
         // Can't remove yourself
         if ($this->user_id === $targetUser->user_id) {
@@ -216,7 +216,7 @@ class OrganizationUser extends Model
 
         // Owners can remove anyone except other owners
         if ($this->isOwner()) {
-            return ! $targetUser->isOwner();
+            return !$targetUser->isOwner();
         }
 
         // Admins can remove members only
@@ -230,7 +230,8 @@ class OrganizationUser extends Model
     /**
      * Scope to get users with specific role.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<OrganizationUser>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<OrganizationUser> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<OrganizationUser>
      */
     public function scopeWithRole($query, OrganizationRole $role)
@@ -241,7 +242,8 @@ class OrganizationUser extends Model
     /**
      * Scope to get owner users.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<OrganizationUser>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<OrganizationUser> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<OrganizationUser>
      */
     public function scopeOwners($query)
@@ -252,7 +254,8 @@ class OrganizationUser extends Model
     /**
      * Scope to get admin users.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<OrganizationUser>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<OrganizationUser> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<OrganizationUser>
      */
     public function scopeAdmins($query)
@@ -263,7 +266,8 @@ class OrganizationUser extends Model
     /**
      * Scope to get member users.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<OrganizationUser>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<OrganizationUser> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<OrganizationUser>
      */
     public function scopeMembers($query)
@@ -274,7 +278,8 @@ class OrganizationUser extends Model
     /**
      * Scope to get users who can manage the organization.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<OrganizationUser>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<OrganizationUser> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<OrganizationUser>
      */
     public function scopeManagers($query)

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Cleanup Orphaned Files Job
+ * Cleanup Orphaned Files Job.
  *
  * Removes uploaded files that are not linked to any database record after 24 hours.
  * This prevents storage bloat from abandoned uploads (e.g., user uploads file but never saves the form).
@@ -62,7 +62,7 @@ class CleanupOrphanedFilesJob implements ShouldQueue
     }
 
     /**
-     * Check if file is referenced in any database table
+     * Check if file is referenced in any database table.
      */
     private function isFileReferenced(string $filePath): bool
     {

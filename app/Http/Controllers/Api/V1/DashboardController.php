@@ -13,7 +13,8 @@ class DashboardController extends BaseApiController
 {
     public function __construct(
         private readonly DashboardService $dashboardService
-    ) {}
+    ) {
+    }
 
     /**
      * Display the dashboard.

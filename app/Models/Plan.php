@@ -29,11 +29,11 @@ class Plan extends Model
     ];
 
     protected $casts = [
-        'price' => 'decimal:2',
-        'priority' => 'integer',
+        'price'     => 'decimal:2',
+        'priority'  => 'integer',
         'max_price' => 'decimal:2',
         'is_active' => 'boolean',
-        'prices' => 'array',
+        'prices'    => 'array',
     ];
 
     protected $hidden = [
@@ -71,10 +71,10 @@ class Plan extends Model
     /**
      * Convert a raw limit value to validated integer.
      *
-     * @param  string  $value  Raw limit value from database
-     * @param  string  $type  Feature type (limit, boolean, etc.)
-     * @param  string  $feature  Feature name for logging
-     * @param  array<string, mixed>  $context  Additional logging context
+     * @param string               $value   Raw limit value from database
+     * @param string               $type    Feature type (limit, boolean, etc.)
+     * @param string               $feature Feature name for logging
+     * @param array<string, mixed> $context Additional logging context
      */
     public static function parseLimit(string $value, string $type, string $feature, array $context = []): ?int
     {
@@ -89,11 +89,11 @@ class Plan extends Model
         }
 
         // Validate numeric value
-        if (! is_numeric($value)) {
+        if (!is_numeric($value)) {
             // Log error for invalid data
             logger()->error('Invalid non-numeric value in plan_limits', array_merge([
                 'feature' => $feature,
-                'value' => $value,
+                'value'   => $value,
             ], $context));
 
             return null;
@@ -113,7 +113,7 @@ class Plan extends Model
     {
         $planLimit = $this->getPlanLimitRecord($resource);
 
-        if (! $planLimit) {
+        if (!$planLimit) {
             return null;
         }
 
@@ -192,7 +192,7 @@ class Plan extends Model
     }
 
     /**
-     * Get price in a specific currency
+     * Get price in a specific currency.
      */
     public function getPriceInCurrency(string $currency): float
     {
@@ -208,7 +208,7 @@ class Plan extends Model
     }
 
     /**
-     * Get formatted price in a specific currency
+     * Get formatted price in a specific currency.
      */
     public function getFormattedPriceInCurrency(string $currency): string
     {
@@ -223,7 +223,7 @@ class Plan extends Model
     }
 
     /**
-     * Scope to filter plans by market
+     * Scope to filter plans by market.
      */
     public function scopeMarket($query, string $market)
     {
@@ -231,7 +231,7 @@ class Plan extends Model
     }
 
     /**
-     * Scope to filter plans by currency
+     * Scope to filter plans by currency.
      */
     public function scopeCurrency($query, string $currency)
     {
@@ -239,13 +239,13 @@ class Plan extends Model
     }
 
     /**
-     * Scope to filter plans by user type
+     * Scope to filter plans by user type.
      */
     public function scopeUserType($query, string $userType)
     {
-        return $query->where(function ($q) use ($userType) {
+        return $query->where(function ($q) use ($userType): void {
             $q->where('user_type', $userType)
-              ->orWhere('user_type', 'GLOBAL');
+                ->orWhere('user_type', 'GLOBAL');
         });
     }
 }

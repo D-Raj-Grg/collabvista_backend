@@ -4,14 +4,13 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Run the migrations.
      */
     public function up(): void
     {
-        Schema::table('organizations', function (Blueprint $table) {
+        Schema::table('organizations', function (Blueprint $table): void {
             $table->string('currency', 3)->default('NPR')->after('settings');
             $table->string('market', 50)->default('nepal')->after('currency')->index();
         });
@@ -22,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('organizations', function (Blueprint $table) {
+        Schema::table('organizations', function (Blueprint $table): void {
             $table->dropColumn(['currency', 'market']);
         });
     }

@@ -16,11 +16,11 @@ enum PayoutStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::PENDING => 'Pending Approval',
-            self::APPROVED => 'Approved',
+            self::PENDING    => 'Pending Approval',
+            self::APPROVED   => 'Approved',
             self::PROCESSING => 'Processing',
-            self::COMPLETED => 'Completed',
-            self::REJECTED => 'Rejected',
+            self::COMPLETED  => 'Completed',
+            self::REJECTED   => 'Rejected',
         };
     }
 
@@ -30,11 +30,11 @@ enum PayoutStatus: string
     public function badgeColor(): string
     {
         return match ($this) {
-            self::PENDING => 'yellow',
-            self::APPROVED => 'blue',
+            self::PENDING    => 'yellow',
+            self::APPROVED   => 'blue',
             self::PROCESSING => 'indigo',
-            self::COMPLETED => 'green',
-            self::REJECTED => 'red',
+            self::COMPLETED  => 'green',
+            self::REJECTED   => 'red',
         };
     }
 

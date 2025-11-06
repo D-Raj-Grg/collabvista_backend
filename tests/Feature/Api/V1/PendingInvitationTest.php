@@ -23,16 +23,16 @@ test('invitations received endpoint returns pending organization invitations', f
     $plan = Plan::where('slug', 'free')->first();
     $organization = Organization::factory()->create([
         'owner_id' => $inviter->id,
-        'plan_id' => $plan->id,
+        'plan_id'  => $plan->id,
     ]);
 
     // Create a pending organization invitation for the invitee
     $invitation = Invitation::factory()->create([
-        'email' => 'invitee2@example.com',
+        'email'           => 'invitee2@example.com',
         'organization_id' => $organization->id,
-        'inviter_id' => $inviter->id,
-        'role' => OrganizationRole::MEMBER->value,
-        'status' => 'pending',
+        'inviter_id'      => $inviter->id,
+        'role'            => OrganizationRole::MEMBER->value,
+        'status'          => 'pending',
     ]);
 
     // Authenticate as the invitee

@@ -30,10 +30,10 @@ class RegistrationPlanTest extends TestCase
         Queue::fake();
 
         $data = [
-            'first_name' => 'Test',
-            'last_name' => 'User',
-            'email' => 'test@bsf.io',
-            'password' => 'password123',
+            'first_name'            => 'Test',
+            'last_name'             => 'User',
+            'email'                 => 'test@bsf.io',
+            'password'              => 'password123',
             'password_confirmation' => 'password123',
         ];
 
@@ -77,10 +77,10 @@ class RegistrationPlanTest extends TestCase
         config(['constants.default_org_plan_slug' => null]);
 
         $data = [
-            'first_name' => 'Test',
-            'last_name' => 'User',
-            'email' => 'fallback@bsf.io',
-            'password' => 'password123',
+            'first_name'            => 'Test',
+            'last_name'             => 'User',
+            'email'                 => 'fallback@bsf.io',
+            'password'              => 'password123',
             'password_confirmation' => 'password123',
         ];
 

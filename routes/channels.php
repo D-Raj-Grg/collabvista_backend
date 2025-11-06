@@ -10,17 +10,17 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 
 Broadcast::channel('custom.{sessionId}', function ($user, $sessionId) {
     // Only allow authenticated users
-    if (! $user) {
+    if (!$user) {
         return false;
     }
 
     // Store the user-session mapping for permission checks during broadcasting
     // This also prevents session hijacking by refusing to overwrite existing mappings
     $webSocketService = app(WebSocketListenerService::class);
-    $connected = $webSocketService->connectUser($sessionId, $user->id);
+
+    return $webSocketService->connectUser($sessionId, $user->id);
 
     // Only allow connection if session is available or already owned by this user
-    return $connected;
 });
 
 /*
@@ -38,20 +38,20 @@ Broadcast::channel('user.{userId}', function ($user, $userId) {
 Broadcast::channel('collaboration.{collaborationId}', function ($user, $collaborationId) {
     $collaboration = Collaboration::find($collaborationId);
 
-    if (! $collaboration) {
+    if (!$collaboration) {
         return false;
     }
 
     // Check if user is the creator
     if ($user->user_type === 'CREATOR' && $collaboration->creator_id === $user->id) {
-        return ['id' => $user->id, 'name' => $user->first_name.' '.$user->last_name];
+        return ['id' => $user->id, 'name' => $user->first_name . ' ' . $user->last_name];
     }
 
     // Check if user belongs to the brand organization
     if ($user->user_type === 'BRAND') {
         $organizationIds = $user->accessibleOrganizations()->pluck('id');
         if ($organizationIds->contains($collaboration->brand_id)) {
-            return ['id' => $user->id, 'name' => $user->first_name.' '.$user->last_name];
+            return ['id' => $user->id, 'name' => $user->first_name . ' ' . $user->last_name];
         }
     }
 
@@ -70,7 +70,7 @@ Broadcast::channel('conversation.{ids}', function ($user, $ids) {
 
     // Check if current user is one of the participants
     if (in_array($user->id, array_map('intval', $userIds))) {
-        return ['id' => $user->id, 'name' => $user->first_name.' '.$user->last_name];
+        return ['id' => $user->id, 'name' => $user->first_name . ' ' . $user->last_name];
     }
 
     return false;

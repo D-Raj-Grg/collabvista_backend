@@ -18,18 +18,18 @@ class PendingInvitationResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'uuid' => null, // Invitations don't have user UUID yet
-            'name' => null, // Will be filled when user accepts
-            'first_name' => null,
-            'last_name' => null,
-            'email' => $this->email,
+            'uuid'              => null, // Invitations don't have user UUID yet
+            'name'              => null, // Will be filled when user accepts
+            'first_name'        => null,
+            'last_name'         => null,
+            'email'             => $this->email,
             'email_verified_at' => null, // Not applicable for pending invitations
-            'created_at' => $this->created_at?->toIso8601String(),
-            'updated_at' => $this->updated_at?->toIso8601String(),
+            'created_at'        => $this->created_at?->toIso8601String(),
+            'updated_at'        => $this->updated_at?->toIso8601String(),
 
             // Workspace membership data (from invitation)
-            'role' => $this->role,
-            'joined_at' => null, // Not joined yet
+            'role'                => $this->role,
+            'joined_at'           => null, // Not joined yet
             'is_org_admin_access' => in_array($this->role, ['admin', 'owner']),
 
             // Organization membership data
@@ -37,21 +37,21 @@ class PendingInvitationResource extends JsonResource
 
             // Invitation-specific data
             'invitation_status' => $this->status,
-            'invitation_uuid' => $this->uuid,
-            'expires_at' => $this->expires_at->toIso8601String(),
-            'message' => $this->message,
-            'invited_by' => $this->whenLoaded('inviter', function () {
+            'invitation_uuid'   => $this->uuid,
+            'expires_at'        => $this->expires_at->toIso8601String(),
+            'message'           => $this->message,
+            'invited_by'        => $this->whenLoaded('inviter', function () {
                 return $this->inviter ? [
-                    'name' => $this->inviter->name,
+                    'name'  => $this->inviter->name,
                     'email' => $this->inviter->email,
                 ] : null;
             }),
 
             // Workspace assignments (only for member role invitations)
             'workspace_assignments' => $this->when(
-                $this->role === 'member' && ! empty($this->workspace_assignments),
+                $this->role === 'member' && !empty($this->workspace_assignments),
                 function () {
-                    if (! is_array($this->workspace_assignments)) {
+                    if (!is_array($this->workspace_assignments)) {
                         return [];
                     }
 
@@ -64,7 +64,7 @@ class PendingInvitationResource extends JsonResource
                         return [
                             'workspace_uuid' => $assignment['workspace_id'],
                             'workspace_name' => $workspace->name ?? 'Unknown Workspace',
-                            'role' => $assignment['role'] ?? 'viewer',
+                            'role'           => $assignment['role'] ?? 'viewer',
                         ];
                     });
 

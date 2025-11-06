@@ -8,19 +8,19 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * @property int $id
- * @property string $uuid
- * @property int $organization_id
- * @property int $user_id
- * @property int|null $organization_plan_id
- * @property string $gateway
- * @property float $amount
- * @property string $currency
- * @property string $status
- * @property string|null $gateway_transaction_id
- * @property array|null $gateway_response
- * @property array|null $metadata
- * @property string|null $notes
+ * @property int            $id
+ * @property string         $uuid
+ * @property int            $organization_id
+ * @property int            $user_id
+ * @property int|null       $organization_plan_id
+ * @property string         $gateway
+ * @property float          $amount
+ * @property string         $currency
+ * @property string         $status
+ * @property string|null    $gateway_transaction_id
+ * @property array|null     $gateway_response
+ * @property array|null     $metadata
+ * @property string|null    $notes
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
  */
@@ -49,14 +49,14 @@ class Payment extends Model
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
-        'commission_rate' => 'decimal:2',
+        'amount'            => 'decimal:2',
+        'commission_rate'   => 'decimal:2',
         'commission_amount' => 'decimal:2',
-        'net_amount' => 'decimal:2',
-        'gateway_response' => 'array',
-        'metadata' => 'array',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+        'net_amount'        => 'decimal:2',
+        'gateway_response'  => 'array',
+        'metadata'          => 'array',
+        'created_at'        => 'datetime',
+        'updated_at'        => 'datetime',
     ];
 
     protected $hidden = [
@@ -91,7 +91,7 @@ class Payment extends Model
     }
 
     /**
-     * Check if payment is pending
+     * Check if payment is pending.
      */
     public function isPending(): bool
     {
@@ -99,7 +99,7 @@ class Payment extends Model
     }
 
     /**
-     * Check if payment is completed
+     * Check if payment is completed.
      */
     public function isCompleted(): bool
     {
@@ -107,7 +107,7 @@ class Payment extends Model
     }
 
     /**
-     * Check if payment failed
+     * Check if payment failed.
      */
     public function isFailed(): bool
     {
@@ -115,7 +115,7 @@ class Payment extends Model
     }
 
     /**
-     * Check if payment was refunded
+     * Check if payment was refunded.
      */
     public function isRefunded(): bool
     {
@@ -143,9 +143,9 @@ class Payment extends Model
         $netAmount = round($this->amount - $commissionAmount, 2);
 
         return [
-            'commission_rate' => $rate,
+            'commission_rate'   => $rate,
             'commission_amount' => $commissionAmount,
-            'net_amount' => $netAmount,
+            'net_amount'        => $netAmount,
         ];
     }
 

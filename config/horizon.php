@@ -55,7 +55,7 @@ return [
 
     'prefix' => env(
         'HORIZON_PREFIX',
-        Str::slug(env('APP_NAME', 'laravel'), '_').'_horizon:'
+        Str::slug(env('APP_NAME', 'laravel'), '_') . '_horizon:'
     ),
 
     /*
@@ -83,7 +83,7 @@ return [
     */
 
     'waits' => [
-        'redis:default' => 60,
+        'redis:default'     => 60,
         'redis:bulk-events' => 120, // Longer wait time for bulk events
     ],
 
@@ -99,12 +99,12 @@ return [
     */
 
     'trim' => [
-        'recent' => 60,
-        'pending' => 60,
-        'completed' => 60,
+        'recent'        => 60,
+        'pending'       => 60,
+        'completed'     => 60,
         'recent_failed' => 10080,
-        'failed' => 10080,
-        'monitored' => 10080,
+        'failed'        => 10080,
+        'monitored'     => 10080,
     ],
 
     /*
@@ -135,7 +135,7 @@ return [
 
     'metrics' => [
         'trim_snapshots' => [
-            'job' => 24,
+            'job'   => 24,
             'queue' => 24,
         ],
     ],
@@ -181,45 +181,45 @@ return [
 
     'defaults' => [
         'supervisor-1' => [
-            'connection' => 'redis',
-            'queue' => ['default', 'emails'],
-            'balance' => 'auto',
+            'connection'          => 'redis',
+            'queue'               => ['default', 'emails'],
+            'balance'             => 'auto',
             'autoScalingStrategy' => 'time',
-            'maxProcesses' => 2,
-            'maxTime' => 0,
-            'maxJobs' => 0,
-            'memory' => 256,
-            'tries' => 1,
-            'timeout' => 180,
-            'nice' => 0,
+            'maxProcesses'        => 2,
+            'maxTime'             => 0,
+            'maxJobs'             => 0,
+            'memory'              => 256,
+            'tries'               => 1,
+            'timeout'             => 180,
+            'nice'                => 0,
         ],
         'webhook-supervisor' => [
-            'connection' => 'redis',
-            'queue' => ['webhooks'],
-            'balance' => 'auto',
+            'connection'          => 'redis',
+            'queue'               => ['webhooks'],
+            'balance'             => 'auto',
             'autoScalingStrategy' => 'time',
-            'maxProcesses' => 2,
-            'maxTime' => 0,
-            'maxJobs' => 0,
-            'memory' => 256,
-            'tries' => 4, // Match our webhook retry logic
-            'timeout' => 60, // Webhook timeout
-            'nice' => 0,
+            'maxProcesses'        => 2,
+            'maxTime'             => 0,
+            'maxJobs'             => 0,
+            'memory'              => 256,
+            'tries'               => 4, // Match our webhook retry logic
+            'timeout'             => 60, // Webhook timeout
+            'nice'                => 0,
         ],
     ],
 
     'environments' => [
         'production' => [
             'supervisor-1' => [
-                'maxProcesses' => 10,
+                'maxProcesses'    => 10,
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
             'webhook-supervisor' => [
-                'maxProcesses' => 5, // More webhook processes in production
+                'maxProcesses'    => 5, // More webhook processes in production
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
-                'memory' => 256,
+                'memory'          => 256,
             ],
         ],
 
@@ -229,7 +229,7 @@ return [
             ],
             'webhook-supervisor' => [
                 'maxProcesses' => 1, // Single webhook process for local
-                'memory' => 128,
+                'memory'       => 128,
             ],
         ],
     ],

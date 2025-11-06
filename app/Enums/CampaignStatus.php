@@ -16,11 +16,11 @@ enum CampaignStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::DRAFT => 'Draft',
-            self::OPEN => 'Open',
+            self::DRAFT       => 'Draft',
+            self::OPEN        => 'Open',
             self::IN_PROGRESS => 'In Progress',
-            self::COMPLETED => 'Completed',
-            self::CANCELLED => 'Cancelled',
+            self::COMPLETED   => 'Completed',
+            self::CANCELLED   => 'Cancelled',
         };
     }
 
@@ -30,11 +30,11 @@ enum CampaignStatus: string
     public function badgeColor(): string
     {
         return match ($this) {
-            self::DRAFT => 'gray',
-            self::OPEN => 'blue',
+            self::DRAFT       => 'gray',
+            self::OPEN        => 'blue',
             self::IN_PROGRESS => 'yellow',
-            self::COMPLETED => 'green',
-            self::CANCELLED => 'red',
+            self::COMPLETED   => 'green',
+            self::CANCELLED   => 'red',
         };
     }
 

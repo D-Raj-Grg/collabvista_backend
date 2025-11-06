@@ -13,7 +13,10 @@ use Illuminate\Support\Facades\Log;
 
 class SendWebhookJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     /**
      * The number of times the job may be attempted.
@@ -67,8 +70,8 @@ class SendWebhookJob implements ShouldQueue
     public function handle(): void
     {
         Log::info('Sending webhook', [
-            'url' => $this->url,
-            'method' => $this->method,
+            'url'     => $this->url,
+            'method'  => $this->method,
             'attempt' => $this->attempts(),
         ]);
 
@@ -76,17 +79,17 @@ class SendWebhookJob implements ShouldQueue
             $response = $this->sendWebhook();
 
             Log::info('Webhook sent successfully', [
-                'url' => $this->url,
-                'status' => $response->status(),
+                'url'     => $this->url,
+                'status'  => $response->status(),
                 'attempt' => $this->attempts(),
             ]);
 
             // Check if response indicates we should not retry
             if ($response->clientError()) {
                 Log::warning('Webhook returned client error, will not retry', [
-                    'url' => $this->url,
+                    'url'    => $this->url,
                     'status' => $response->status(),
-                    'body' => $response->body(),
+                    'body'   => $response->body(),
                 ]);
 
                 // Delete the job to prevent retries on 4xx errors
@@ -94,15 +97,15 @@ class SendWebhookJob implements ShouldQueue
             }
         } catch (\Exception $e) {
             Log::error('Webhook failed', [
-                'url' => $this->url,
-                'error' => $e->getMessage(),
+                'url'     => $this->url,
+                'error'   => $e->getMessage(),
                 'attempt' => $this->attempts(),
             ]);
 
             // Check if we should retry
             if ($this->attempts() >= $this->tries) {
                 Log::error('Webhook permanently failed after max attempts', [
-                    'url' => $this->url,
+                    'url'      => $this->url,
                     'attempts' => $this->attempts(),
                 ]);
                 $this->fail($e);
@@ -120,24 +123,24 @@ class SendWebhookJob implements ShouldQueue
     {
         $httpClient = Http::timeout($this->timeout)
             ->withHeaders($this->headers)
-            ->withUserAgent(config('app.name', 'Laravel').'/Webhook');
+            ->withUserAgent(config('app.name', 'Laravel') . '/Webhook');
 
         // Add default content type if not specified
-        if (! isset($this->headers['Content-Type'])) {
+        if (!isset($this->headers['Content-Type'])) {
             $httpClient = $httpClient->contentType('application/json');
         }
         // Add same for Accept header
-        if (! isset($this->headers['Accept'])) {
+        if (!isset($this->headers['Accept'])) {
             $httpClient = $httpClient->accept('application/json');
         }
 
         return match (strtoupper($this->method)) {
-            'GET' => $httpClient->get($this->url, $this->payload),
-            'POST' => $httpClient->post($this->url, $this->payload),
-            'PUT' => $httpClient->put($this->url, $this->payload),
-            'PATCH' => $httpClient->patch($this->url, $this->payload),
+            'GET'    => $httpClient->get($this->url, $this->payload),
+            'POST'   => $httpClient->post($this->url, $this->payload),
+            'PUT'    => $httpClient->put($this->url, $this->payload),
+            'PATCH'  => $httpClient->patch($this->url, $this->payload),
             'DELETE' => $httpClient->delete($this->url, $this->payload),
-            default => throw new \InvalidArgumentException("Unsupported HTTP method: {$this->method}"),
+            default  => throw new \InvalidArgumentException("Unsupported HTTP method: {$this->method}"),
         };
     }
 
@@ -158,11 +161,11 @@ class SendWebhookJob implements ShouldQueue
     public function failed(\Throwable $exception): void
     {
         Log::error('Webhook job permanently failed', [
-            'url' => $this->url,
-            'method' => $this->method,
+            'url'     => $this->url,
+            'method'  => $this->method,
             'payload' => $this->payload,
-            'error' => $exception->getMessage(),
-            'trace' => $exception->getTraceAsString(),
+            'error'   => $exception->getMessage(),
+            'trace'   => $exception->getTraceAsString(),
         ]);
 
         // You can add additional failure handling here
@@ -184,6 +187,6 @@ class SendWebhookJob implements ShouldQueue
      */
     public function displayName(): string
     {
-        return 'Webhook: '.$this->method.' '.$this->url;
+        return 'Webhook: ' . $this->method . ' ' . $this->url;
     }
 }

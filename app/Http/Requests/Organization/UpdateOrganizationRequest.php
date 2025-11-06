@@ -24,10 +24,10 @@ class UpdateOrganizationRequest extends FormRequest
         $organizationUuid = $this->route('organization');
 
         return [
-            'name' => 'sometimes|required|string|max:255',
-            'slug' => 'sometimes|string|max:255|unique:organizations,slug,'.$organizationUuid.',uuid',
+            'name'        => 'sometimes|required|string|max:255',
+            'slug'        => 'sometimes|string|max:255|unique:organizations,slug,' . $organizationUuid . ',uuid',
             'description' => 'sometimes|nullable|string|max:1000',
-            'settings' => 'sometimes|nullable|array',
+            'settings'    => 'sometimes|nullable|array',
         ];
     }
 
@@ -37,9 +37,9 @@ class UpdateOrganizationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Organization name is required',
-            'name.max' => 'Organization name must not exceed 255 characters',
-            'slug.unique' => 'This organization slug is already taken',
+            'name.required'   => 'Organization name is required',
+            'name.max'        => 'Organization name must not exceed 255 characters',
+            'slug.unique'     => 'This organization slug is already taken',
             'description.max' => 'Description must not exceed 1000 characters',
         ];
     }

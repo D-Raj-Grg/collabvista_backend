@@ -20,20 +20,20 @@ class NotificationService
         ?string $actionUrl = null
     ): Notification {
         $notification = Notification::create([
-            'user_id' => $user->id,
-            'type' => $type,
-            'title' => $title,
-            'message' => $message,
-            'data' => $data,
+            'user_id'    => $user->id,
+            'type'       => $type,
+            'title'      => $title,
+            'message'    => $message,
+            'data'       => $data,
             'action_url' => $actionUrl,
         ]);
 
         // Broadcast real-time notification event via Reverb
         \Log::info('[NotificationService] Broadcasting notification', [
             'user_id' => $user->id,
-            'type' => $type,
-            'title' => $title,
-            'channel' => 'user.'.$user->id,
+            'type'    => $type,
+            'title'   => $title,
+            'channel' => 'user.' . $user->id,
         ]);
 
         broadcast(new NotificationSent($notification));
@@ -214,8 +214,8 @@ class NotificationService
             message: "NPR {$netAmount} has been released to your wallet from collaboration #{$collaboration->id}",
             data: [
                 'collaboration_uuid' => $collaboration->uuid,
-                'net_amount' => $netAmount,
-                'total_amount' => $collaboration->agreed_price,
+                'net_amount'         => $netAmount,
+                'total_amount'       => $collaboration->agreed_price,
             ],
             actionUrl: '/wallet'
         );

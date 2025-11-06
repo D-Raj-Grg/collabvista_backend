@@ -9,17 +9,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * @property int $id
- * @property string $uuid
- * @property int $user_id
- * @property float $amount
- * @property string $method
- * @property array|null $account_details
- * @property string $status
- * @property string|null $admin_note
- * @property int|null $approved_by
+ * @property int                 $id
+ * @property string              $uuid
+ * @property int                 $user_id
+ * @property float               $amount
+ * @property string              $method
+ * @property array|null          $account_details
+ * @property string              $status
+ * @property string|null         $admin_note
+ * @property int|null            $approved_by
  * @property \Carbon\Carbon|null $processed_at
- * @property int|null $payment_id
+ * @property int|null            $payment_id
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property \Carbon\Carbon|null $deleted_at
@@ -43,9 +43,9 @@ class PayoutRequest extends Model
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
+        'amount'          => 'decimal:2',
         'account_details' => 'array',
-        'processed_at' => 'datetime',
+        'processed_at'    => 'datetime',
     ];
 
     protected $hidden = [

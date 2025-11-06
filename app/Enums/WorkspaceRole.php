@@ -26,8 +26,8 @@ enum WorkspaceRole: string
     {
         return match ($this) {
             self::MANAGER => 'Manager',
-            self::EDITOR => 'Editor',
-            self::VIEWER => 'Viewer',
+            self::EDITOR  => 'Editor',
+            self::VIEWER  => 'Viewer',
         };
     }
 
@@ -46,8 +46,8 @@ enum WorkspaceRole: string
     {
         return match ($this) {
             self::MANAGER => 'Can manage workspace settings, content, and members',
-            self::EDITOR => 'Can create and modify content within the workspace',
-            self::VIEWER => 'Read-only access to workspace content',
+            self::EDITOR  => 'Can create and modify content within the workspace',
+            self::VIEWER  => 'Read-only access to workspace content',
         };
     }
 
@@ -58,8 +58,8 @@ enum WorkspaceRole: string
     {
         return match ($this) {
             self::MANAGER => 'purple',
-            self::EDITOR => 'blue',
-            self::VIEWER => 'gray',
+            self::EDITOR  => 'blue',
+            self::VIEWER  => 'gray',
         };
     }
 
@@ -70,8 +70,8 @@ enum WorkspaceRole: string
     {
         return match ($this) {
             self::MANAGER => 'briefcase',
-            self::EDITOR => 'edit',
-            self::VIEWER => 'eye',
+            self::EDITOR  => 'edit',
+            self::VIEWER  => 'eye',
         };
     }
 
@@ -82,8 +82,8 @@ enum WorkspaceRole: string
     {
         return match ($this) {
             self::MANAGER => 30,
-            self::EDITOR => 20,
-            self::VIEWER => 10,
+            self::EDITOR  => 20,
+            self::VIEWER  => 10,
         };
     }
 
@@ -144,8 +144,8 @@ enum WorkspaceRole: string
     {
         return match ($this) {
             self::MANAGER => [self::EDITOR, self::VIEWER],
-            self::EDITOR => [],
-            self::VIEWER => [],
+            self::EDITOR  => [],
+            self::VIEWER  => [],
         };
     }
 }

@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 class MessageController extends BaseApiController
 {
     /**
-     * Get conversation messages
+     * Get conversation messages.
      *
      * Retrieve ALL messages between the brand-creator pair across all their collaborations.
      * Uses any collaboration UUID to identify the partner, then fetches all messages.
@@ -67,7 +67,7 @@ class MessageController extends BaseApiController
             }
         }
 
-        if (! $authorized) {
+        if (!$authorized) {
             return $this->forbiddenResponse('You do not have access to this conversation');
         }
 
@@ -109,7 +109,7 @@ class MessageController extends BaseApiController
     }
 
     /**
-     * Send message
+     * Send message.
      *
      * Send a new message in a collaboration conversation.
      *
@@ -135,8 +135,8 @@ class MessageController extends BaseApiController
         $user = $request->user();
 
         $validated = $request->validate([
-            'message' => 'required|string|max:2000',
-            'attachments' => 'nullable|array|max:5',
+            'message'       => 'required|string|max:2000',
+            'attachments'   => 'nullable|array|max:5',
             'attachments.*' => 'string',
         ]);
 
@@ -160,15 +160,15 @@ class MessageController extends BaseApiController
             }
         }
 
-        if (! $authorized) {
+        if (!$authorized) {
             return $this->forbiddenResponse('You do not have access to this conversation');
         }
 
         // Check if conversation allows new messages
-        if (! $collaboration->canSendMessages()) {
+        if (!$collaboration->canSendMessages()) {
             return $this->forbiddenResponse(
-                'Cannot send messages. Conversation is '.
-                strtolower($collaboration->conversation_status).
+                'Cannot send messages. Conversation is ' .
+                strtolower($collaboration->conversation_status) .
                 '. Please reopen the conversation first.'
             );
         }
@@ -176,10 +176,10 @@ class MessageController extends BaseApiController
         return DB::transaction(function () use ($collaboration, $user, $receiverId, $validated) {
             $message = Message::create([
                 'collaboration_id' => $collaboration->id,
-                'sender_id' => $user->id,
-                'receiver_id' => $receiverId,
-                'message' => $validated['message'],
-                'attachments' => $validated['attachments'] ?? null,
+                'sender_id'        => $user->id,
+                'receiver_id'      => $receiverId,
+                'message'          => $validated['message'],
+                'attachments'      => $validated['attachments'] ?? null,
             ]);
 
             $message->load(['sender', 'receiver', 'collaboration']);
@@ -187,15 +187,15 @@ class MessageController extends BaseApiController
             // Calculate channel name for debugging
             $ids = [$message->sender_id, $message->receiver_id];
             sort($ids);
-            $channelName = 'conversation.'.implode('-', $ids);
+            $channelName = 'conversation.' . implode('-', $ids);
 
             \Log::info('[MessageController] Broadcasting message', [
-                'message_id' => $message->id,
-                'sender_id' => $message->sender_id,
-                'sender_type' => $user->user_type,
-                'receiver_id' => $message->receiver_id,
-                'channel' => $channelName,
-                'event' => 'MessageSent',
+                'message_id'         => $message->id,
+                'sender_id'          => $message->sender_id,
+                'sender_type'        => $user->user_type,
+                'receiver_id'        => $message->receiver_id,
+                'channel'            => $channelName,
+                'event'              => 'MessageSent',
                 'collaboration_uuid' => $collaboration->uuid,
             ]);
 
@@ -209,7 +209,7 @@ class MessageController extends BaseApiController
     }
 
     /**
-     * Mark message as read
+     * Mark message as read.
      *
      * Manually mark a specific message as read.
      *
@@ -238,7 +238,7 @@ class MessageController extends BaseApiController
     }
 
     /**
-     * List all conversations
+     * List all conversations.
      *
      * Get a list of all conversations grouped by brand-creator pair.
      * Each conversation includes messages from ALL collaborations between the same partners.
@@ -295,9 +295,9 @@ class MessageController extends BaseApiController
             $partnerId = $partner->id;
 
             // Initialize conversation for this partner if not exists
-            if (! isset($conversationsMap[$partnerId])) {
+            if (!isset($conversationsMap[$partnerId])) {
                 $conversationsMap[$partnerId] = [
-                    'partner' => $partner,
+                    'partner'        => $partner,
                     'collaborations' => [],
                 ];
             }
@@ -335,27 +335,27 @@ class MessageController extends BaseApiController
             $conversationUuid = 'conv-' . md5(implode('-', $ids));
 
             return [
-                'uuid' => $conversationUuid,
+                'uuid'    => $conversationUuid,
                 'partner' => [
-                    'id' => $partner->id,
-                    'uuid' => $partner->uuid,
-                    'name' => $partner->name,
+                    'id'     => $partner->id,
+                    'uuid'   => $partner->uuid,
+                    'name'   => $partner->name,
                     'avatar' => $partner->profile_image ?? $partner->logo ?? null,
                 ],
                 'latest_collaboration' => [
-                    'uuid' => $latestCollaboration->uuid,
-                    'brief' => $latestCollaboration->brief,
-                    'status' => $latestCollaboration->status,
+                    'uuid'                => $latestCollaboration->uuid,
+                    'brief'               => $latestCollaboration->brief,
+                    'status'              => $latestCollaboration->status,
                     'conversation_status' => $latestCollaboration->conversation_status ?? 'ACTIVE',
-                    'can_send_messages' => $latestCollaboration->canSendMessages(),
-                    'campaign' => $latestCollaboration->campaign ? [
+                    'can_send_messages'   => $latestCollaboration->canSendMessages(),
+                    'campaign'            => $latestCollaboration->campaign ? [
                         'title' => $latestCollaboration->campaign->title,
                     ] : null,
                 ],
                 'collaborations_count' => $collaborations->count(),
-                'latest_message' => $latestMessage ? [
-                    'message' => $latestMessage->message,
-                    'is_system' => $latestMessage->is_system,
+                'latest_message'       => $latestMessage ? [
+                    'message'    => $latestMessage->message,
+                    'is_system'  => $latestMessage->is_system,
                     'created_at' => $latestMessage->created_at,
                 ] : null,
                 'unread_count' => $unreadCount,
@@ -381,7 +381,7 @@ class MessageController extends BaseApiController
     }
 
     /**
-     * Update conversation status
+     * Update conversation status.
      *
      * Change the status of a conversation (ACTIVE, COMPLETED, ARCHIVED).
      * Either creator or brand can change status.
@@ -428,14 +428,14 @@ class MessageController extends BaseApiController
             }
         }
 
-        if (! $authorized) {
+        if (!$authorized) {
             return $this->forbiddenResponse('You do not have access to this collaboration');
         }
 
         return DB::transaction(function () use ($collaboration, $user, $validated) {
             $success = $collaboration->updateConversationStatus($validated['status'], $user);
 
-            if (! $success) {
+            if (!$success) {
                 return $this->errorResponse('Invalid conversation status', 400);
             }
 
@@ -443,7 +443,7 @@ class MessageController extends BaseApiController
             broadcast(new ConversationStatusChanged($collaboration))->toOthers();
 
             return $this->successResponse([
-                'conversation_status' => $collaboration->conversation_status,
+                'conversation_status'            => $collaboration->conversation_status,
                 'conversation_status_changed_at' => $collaboration->conversation_status_changed_at,
                 'conversation_status_changed_by' => [
                     'uuid' => $user->uuid,
@@ -454,7 +454,7 @@ class MessageController extends BaseApiController
     }
 
     /**
-     * Mark conversation as read
+     * Mark conversation as read.
      *
      * Mark all messages from partner as read.
      *
@@ -489,7 +489,7 @@ class MessageController extends BaseApiController
             }
         }
 
-        if (! $authorized) {
+        if (!$authorized) {
             return $this->forbiddenResponse('You do not have access to this conversation');
         }
 

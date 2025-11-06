@@ -166,7 +166,7 @@ class WorkspacePolicy
      */
     public function leave(User $user, Workspace $workspace): bool
     {
-        if (! $user->belongsToWorkspace($workspace)) {
+        if (!$user->belongsToWorkspace($workspace)) {
             return false;
         }
 
@@ -195,14 +195,14 @@ class WorkspacePolicy
      */
     public function removeUser(User $user, Workspace $workspace, User $targetUser): bool
     {
-        if (! $user->canPerformInWorkspace($workspace, 'workspace.remove_users')) {
+        if (!$user->canPerformInWorkspace($workspace, 'workspace.remove_users')) {
             return false;
         }
 
         $userRole = $user->getRoleInWorkspace($workspace);
         $targetRole = $targetUser->getRoleInWorkspace($workspace);
 
-        if (! $userRole || ! $targetRole) {
+        if (!$userRole || !$targetRole) {
             return false;
         }
 
@@ -215,24 +215,24 @@ class WorkspacePolicy
      */
     public function changeUserRole(User $user, Workspace $workspace, User $targetUser, WorkspaceRole $newRole): bool
     {
-        if (! $user->canPerformInWorkspace($workspace, 'workspace.change_user_roles')) {
+        if (!$user->canPerformInWorkspace($workspace, 'workspace.change_user_roles')) {
             return false;
         }
 
         $userRole = $user->getRoleInWorkspace($workspace);
         $targetRole = $targetUser->getRoleInWorkspace($workspace);
 
-        if (! $userRole || ! $targetRole) {
+        if (!$userRole || !$targetRole) {
             return false;
         }
 
         // Can't change roles of users with equal or higher role
-        if (! $this->isRoleHigherThan($userRole, $targetRole)) {
+        if (!$this->isRoleHigherThan($userRole, $targetRole)) {
             return false;
         }
 
         // Can't assign roles higher than or equal to your own role
-        if (! $this->isRoleHigherThan($userRole, $newRole)) {
+        if (!$this->isRoleHigherThan($userRole, $newRole)) {
             return false;
         }
 
@@ -244,13 +244,13 @@ class WorkspacePolicy
      */
     public function inviteUserWithRole(User $user, Workspace $workspace, WorkspaceRole $role): bool
     {
-        if (! $user->canPerformInWorkspace($workspace, 'workspace.invite_users')) {
+        if (!$user->canPerformInWorkspace($workspace, 'workspace.invite_users')) {
             return false;
         }
 
         $userRole = $user->getRoleInWorkspace($workspace);
 
-        if (! $userRole) {
+        if (!$userRole) {
             return false;
         }
 

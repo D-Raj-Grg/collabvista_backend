@@ -29,12 +29,11 @@ class EmailVerificationController extends BaseApiController
     public function verify(VerifyEmailRequest $request): JsonResponse
     {
         try {
-
             $verification = UserVerification::where('token', $request->token)
                 ->where('type', UserVerification::TYPE_EMAIL_VERIFY)
                 ->first();
 
-            if (! $verification) {
+            if (!$verification) {
                 return $this->errorResponse('Invalid verification token', 404);
             }
 
@@ -47,7 +46,7 @@ class EmailVerificationController extends BaseApiController
             }
 
             $user = User::find($verification->user_id);
-            if (! $user) {
+            if (!$user) {
                 return $this->errorResponse('User not found', 404);
             }
 
@@ -72,10 +71,10 @@ class EmailVerificationController extends BaseApiController
 
             return $this->successResponse([
                 'user' => [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'email_verified' => true,
+                    'id'                => $user->id,
+                    'name'              => $user->name,
+                    'email'             => $user->email,
+                    'email_verified'    => true,
                     'email_verified_at' => $user->email_verified_at,
                 ],
             ], 'Email verified successfully');
@@ -102,11 +101,11 @@ class EmailVerificationController extends BaseApiController
             }
 
             // Rate limiting: 1 request per minute per user
-            $key = 'verify-email:resend:'.$user->id;
+            $key = 'verify-email:resend:' . $user->id;
             if (RateLimiter::tooManyAttempts($key, 1)) {
                 $seconds = RateLimiter::availableIn($key);
 
-                return $this->errorResponse('Too many requests. Please try again in '.$seconds.' seconds.', 429);
+                return $this->errorResponse('Too many requests. Please try again in ' . $seconds . ' seconds.', 429);
             }
 
             RateLimiter::hit($key, 60); // 60 seconds
@@ -137,7 +136,7 @@ class EmailVerificationController extends BaseApiController
             $user = $request->user();
 
             return $this->successResponse([
-                'email_verified' => (bool) $user->email_verified_at,
+                'email_verified'    => (bool) $user->email_verified_at,
                 'email_verified_at' => $user->email_verified_at,
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {

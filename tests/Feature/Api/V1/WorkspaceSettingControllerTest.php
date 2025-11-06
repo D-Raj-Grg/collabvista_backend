@@ -121,9 +121,9 @@ class WorkspaceSettingControllerTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
+                'data'    => [
                     'workspace_uuid' => $this->workspace->uuid,
-                    'settings' => [],
+                    'settings'       => [],
                 ],
             ]);
     }
@@ -132,12 +132,12 @@ class WorkspaceSettingControllerTest extends TestCase
     {
         $settings = [
             'default_traffic_split' => 60,
-            'timezone' => 'America/New_York',
+            'timezone'              => 'America/New_York',
         ];
 
         WorkspaceSetting::factory()->create([
             'workspace_id' => $this->workspace->id,
-            'settings' => $settings,
+            'settings'     => $settings,
         ]);
 
         Sanctum::actingAs($this->member);
@@ -146,9 +146,9 @@ class WorkspaceSettingControllerTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
+                'data'    => [
                     'workspace_uuid' => $this->workspace->uuid,
-                    'settings' => $settings,
+                    'settings'       => $settings,
                 ],
             ]);
     }
@@ -161,12 +161,12 @@ class WorkspaceSettingControllerTest extends TestCase
 
         WorkspaceSetting::factory()->create([
             'workspace_id' => $this->workspace->id,
-            'settings' => $settings1,
+            'settings'     => $settings1,
         ]);
 
         WorkspaceSetting::factory()->create([
             'workspace_id' => $this->otherWorkspace->id,
-            'settings' => $settings2,
+            'settings'     => $settings2,
         ]);
 
         // Check member gets settings for their current workspace
@@ -212,7 +212,7 @@ class WorkspaceSettingControllerTest extends TestCase
 
         $newSettings = [
             'default_traffic_split' => 70,
-            'timezone' => 'Europe/London',
+            'timezone'              => 'Europe/London',
         ];
 
         $response = $this->putJson('/api/v1/workspace/settings', [
@@ -223,21 +223,21 @@ class WorkspaceSettingControllerTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'message' => 'Workspace settings updated successfully',
-                'data' => [
+                'data'    => [
                     'workspace_uuid' => $this->workspace->uuid,
-                    'settings' => $newSettings,
+                    'settings'       => $newSettings,
                 ],
             ])
             ->assertJsonMissing([
                 'data' => [
-                    'id' => null,
+                    'id'           => null,
                     'workspace_id' => null,
                 ],
             ]);
 
         $this->assertDatabaseHas('workspace_settings', [
             'workspace_id' => $this->workspace->id,
-            'settings' => json_encode($newSettings),
+            'settings'     => json_encode($newSettings),
         ]);
     }
 
@@ -247,7 +247,7 @@ class WorkspaceSettingControllerTest extends TestCase
 
         $newSettings = [
             'default_traffic_split' => 80,
-            'auto_stop_enabled' => true,
+            'auto_stop_enabled'     => true,
         ];
 
         $response = $this->putJson('/api/v1/workspace/settings', [
@@ -277,28 +277,28 @@ class WorkspaceSettingControllerTest extends TestCase
 
         $this->assertDatabaseHas('workspace_settings', [
             'workspace_id' => $this->workspace->id,
-            'settings' => json_encode($settings),
+            'settings'     => json_encode($settings),
         ]);
     }
 
     public function test_update_workspace_settings_updates_existing_record(): void
     {
         $originalSettings = [
-            'timezone' => 'UTC',
+            'timezone'              => 'UTC',
             'default_traffic_split' => 50,
         ];
 
         WorkspaceSetting::factory()->create([
             'workspace_id' => $this->workspace->id,
-            'settings' => $originalSettings,
+            'settings'     => $originalSettings,
         ]);
 
         Sanctum::actingAs($this->admin);
 
         $newSettings = [
-            'timezone' => 'America/Los_Angeles',
+            'timezone'              => 'America/Los_Angeles',
             'default_traffic_split' => 60,
-            'new_field' => 'new_value',
+            'new_field'             => 'new_value',
         ];
 
         $response = $this->putJson('/api/v1/workspace/settings', [
@@ -309,7 +309,7 @@ class WorkspaceSettingControllerTest extends TestCase
 
         $this->assertDatabaseHas('workspace_settings', [
             'workspace_id' => $this->workspace->id,
-            'settings' => json_encode($newSettings),
+            'settings'     => json_encode($newSettings),
         ]);
 
         $this->assertDatabaseCount('workspace_settings', 1);
@@ -369,12 +369,12 @@ class WorkspaceSettingControllerTest extends TestCase
     {
         $settings = [
             'data_retention_days' => 30,
-            'cookie_lifetime' => 30,
+            'cookie_lifetime'     => 30,
         ];
 
         WorkspaceSetting::factory()->create([
             'workspace_id' => $this->workspace->id,
-            'settings' => $settings,
+            'settings'     => $settings,
         ]);
 
         Sanctum::actingAs($this->member);
@@ -401,7 +401,7 @@ class WorkspaceSettingControllerTest extends TestCase
 
         $newSettings = [
             'data_retention_days' => 5, // Within the 7 day limit
-            'cookie_lifetime' => 30,
+            'cookie_lifetime'     => 30,
         ];
 
         $response = $this->putJson('/api/v1/workspace/settings', [
@@ -431,7 +431,7 @@ class WorkspaceSettingControllerTest extends TestCase
         // The free plan has a limit of 7 days (from PlanSeeder)
         $validSettings = [
             'data_retention_days' => 5, // Within the 7 day limit
-            'cookie_lifetime' => 30,
+            'cookie_lifetime'     => 30,
         ];
 
         $response = $this->putJson('/api/v1/workspace/settings', [
@@ -441,7 +441,7 @@ class WorkspaceSettingControllerTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
+                'data'    => [
                     'settings' => $validSettings,
                 ],
             ]);
@@ -454,7 +454,7 @@ class WorkspaceSettingControllerTest extends TestCase
         // The free plan has a limit of 7 days (from PlanSeeder)
         $invalidSettings = [
             'data_retention_days' => 10, // Exceeds the 7 day plan limit
-            'cookie_lifetime' => 30,
+            'cookie_lifetime'     => 30,
         ];
 
         $response = $this->putJson('/api/v1/workspace/settings', [
@@ -481,7 +481,7 @@ class WorkspaceSettingControllerTest extends TestCase
         // Test setting exactly at the plan limit (7 days for free plan)
         $boundarySettings = [
             'data_retention_days' => 7, // Exactly at the plan limit
-            'cookie_lifetime' => 30,
+            'cookie_lifetime'     => 30,
         ];
 
         $response = $this->putJson('/api/v1/workspace/settings', [
@@ -491,7 +491,7 @@ class WorkspaceSettingControllerTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
+                'data'    => [
                     'settings' => $boundarySettings,
                 ],
             ]);
@@ -502,9 +502,9 @@ class WorkspaceSettingControllerTest extends TestCase
         // Create a plan with unlimited data retention (-1)
         $unlimitedPlan = Plan::factory()->create(['name' => 'Unlimited Plan']);
         $unlimitedPlan->limits()->create([
-            'feature' => 'data_retention_days',
-            'value' => '-1',
-            'type' => 'limit',
+            'feature'        => 'data_retention_days',
+            'value'          => '-1',
+            'type'           => 'limit',
             'tracking_scope' => 'organization',
         ]);
 
@@ -515,7 +515,7 @@ class WorkspaceSettingControllerTest extends TestCase
 
         $settings = [
             'data_retention_days' => 999, // Should be allowed with unlimited plan
-            'cookie_lifetime' => 30,
+            'cookie_lifetime'     => 30,
         ];
 
         $response = $this->putJson('/api/v1/workspace/settings', [
@@ -525,7 +525,7 @@ class WorkspaceSettingControllerTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
+                'data'    => [
                     'settings' => $settings,
                 ],
             ]);
@@ -536,9 +536,9 @@ class WorkspaceSettingControllerTest extends TestCase
         // Create a plan without data retention limit (but has other limits)
         $limitedPlan = Plan::factory()->create(['name' => 'Limited Plan']);
         $limitedPlan->limits()->create([
-            'feature' => 'team_members',
-            'value' => '10',
-            'type' => 'limit',
+            'feature'        => 'team_members',
+            'value'          => '10',
+            'type'           => 'limit',
             'tracking_scope' => 'organization',
         ]);
 
@@ -549,7 +549,7 @@ class WorkspaceSettingControllerTest extends TestCase
 
         $settings = [
             'data_retention_days' => 100, // Should be allowed when no limit is set
-            'cookie_lifetime' => 30,
+            'cookie_lifetime'     => 30,
         ];
 
         $response = $this->putJson('/api/v1/workspace/settings', [
@@ -559,7 +559,7 @@ class WorkspaceSettingControllerTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
+                'data'    => [
                     'settings' => $settings,
                 ],
             ]);
@@ -571,7 +571,7 @@ class WorkspaceSettingControllerTest extends TestCase
 
         $settings = [
             'cookie_lifetime' => 30,
-            'timezone' => 'UTC',
+            'timezone'        => 'UTC',
         ];
 
         $response = $this->putJson('/api/v1/workspace/settings', [
@@ -581,7 +581,7 @@ class WorkspaceSettingControllerTest extends TestCase
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
+                'data'    => [
                     'settings' => $settings,
                 ],
             ]);

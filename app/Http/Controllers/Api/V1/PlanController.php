@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Log;
 class PlanController extends Controller
 {
     /**
-     * List all plans
+     * List all plans.
      *
      * Returns all active subscription plans with their features and limits.
      * Plans are grouped by plan group (e.g., "pro-monthly", "pro-yearly").
@@ -91,32 +91,32 @@ class PlanController extends Controller
             $plansData = [];
             foreach ($plansToReturn as $plan) {
                 $plansData[$plan->slug] = [
-                    'uuid' => $plan->uuid,
-                    'group' => $plan->group,
-                    'name' => $plan->name,
-                    'slug' => $plan->slug,
-                    'user_type' => $plan->user_type ?? 'GLOBAL',
-                    'description' => $plan->description,
-                    'price' => (float) $plan->price,
-                    'currency' => $plan->currency,
-                    'market' => $plan->market,
-                    'prices' => $plan->prices ?? null,
-                    'max_price' => (float) $plan->max_price,
+                    'uuid'          => $plan->uuid,
+                    'group'         => $plan->group,
+                    'name'          => $plan->name,
+                    'slug'          => $plan->slug,
+                    'user_type'     => $plan->user_type ?? 'GLOBAL',
+                    'description'   => $plan->description,
+                    'price'         => (float) $plan->price,
+                    'currency'      => $plan->currency,
+                    'market'        => $plan->market,
+                    'prices'        => $plan->prices ?? null,
+                    'max_price'     => (float) $plan->max_price,
                     'billing_cycle' => $plan->billing_cycle,
-                    'priority' => $plan->priority,
-                    'is_free' => $plan->isFree(),
+                    'priority'      => $plan->priority,
+                    'is_free'       => $plan->isFree(),
                 ];
             }
 
             // Build features array (metadata only, no limits)
             $featuresData = $allFeatures->map(function ($feature) {
                 return [
-                    'feature' => $feature->feature,
-                    'name' => $feature->name,
+                    'feature'     => $feature->feature,
+                    'name'        => $feature->name,
                     'description' => $feature->description,
-                    'type' => $feature->type,
-                    'category' => $feature->category,
-                    'period' => $feature->period,
+                    'type'        => $feature->type,
+                    'category'    => $feature->category,
+                    'period'      => $feature->period,
                 ];
             })->values();
 
@@ -131,17 +131,17 @@ class PlanController extends Controller
                 foreach ($planLimits as $limit) {
                     $limitsData[$key][$limit->feature] = [
                         'value' => $limit->value,
-                        'type' => $limit->type,
+                        'type'  => $limit->type,
                     ];
                 }
             }
 
             return response()->json([
                 'success' => true,
-                'data' => [
-                    'plans' => $plansData,
+                'data'    => [
+                    'plans'    => $plansData,
                     'features' => $featuresData,
-                    'limits' => $limitsData,
+                    'limits'   => $limitsData,
                 ],
             ]);
         } catch (Exception $e) {

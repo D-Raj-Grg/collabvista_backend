@@ -24,11 +24,11 @@ describe('Email Verification', function (): void {
         ]);
 
         $verification = UserVerification::create([
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_EMAIL_VERIFY,
-            'channel' => UserVerification::CHANNEL_EMAIL,
+            'user_id'    => $user->id,
+            'type'       => UserVerification::TYPE_EMAIL_VERIFY,
+            'channel'    => UserVerification::CHANNEL_EMAIL,
             'identifier' => $user->email,
-            'token' => 'test-token-123',
+            'token'      => 'test-token-123',
             'expires_at' => Carbon::now()->addHours(48),
         ]);
 
@@ -40,10 +40,10 @@ describe('Email Verification', function (): void {
             ->assertJson([
                 'success' => true,
                 'message' => 'Email verified successfully',
-                'data' => [
+                'data'    => [
                     'user' => [
-                        'id' => $user->id,
-                        'email' => $user->email,
+                        'id'             => $user->id,
+                        'email'          => $user->email,
                         'email_verified' => true,
                     ],
                 ],
@@ -74,11 +74,11 @@ describe('Email Verification', function (): void {
         ]);
 
         UserVerification::create([
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_EMAIL_VERIFY,
-            'channel' => UserVerification::CHANNEL_EMAIL,
+            'user_id'    => $user->id,
+            'type'       => UserVerification::TYPE_EMAIL_VERIFY,
+            'channel'    => UserVerification::CHANNEL_EMAIL,
             'identifier' => $user->email,
-            'token' => 'expired-token',
+            'token'      => 'expired-token',
             'expires_at' => Carbon::now()->subHour(),
         ]);
 
@@ -99,12 +99,12 @@ describe('Email Verification', function (): void {
         ]);
 
         UserVerification::create([
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_EMAIL_VERIFY,
-            'channel' => UserVerification::CHANNEL_EMAIL,
-            'identifier' => $user->email,
-            'token' => 'used-token',
-            'expires_at' => Carbon::now()->addHours(48),
+            'user_id'     => $user->id,
+            'type'        => UserVerification::TYPE_EMAIL_VERIFY,
+            'channel'     => UserVerification::CHANNEL_EMAIL,
+            'identifier'  => $user->email,
+            'token'       => 'used-token',
+            'expires_at'  => Carbon::now()->addHours(48),
             'verified_at' => Carbon::now()->subMinute(),
         ]);
 
@@ -125,11 +125,11 @@ describe('Email Verification', function (): void {
         ]);
 
         UserVerification::create([
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_EMAIL_VERIFY,
-            'channel' => UserVerification::CHANNEL_EMAIL,
+            'user_id'    => $user->id,
+            'type'       => UserVerification::TYPE_EMAIL_VERIFY,
+            'channel'    => UserVerification::CHANNEL_EMAIL,
             'identifier' => $user->email,
-            'token' => 'valid-token',
+            'token'      => 'valid-token',
             'expires_at' => Carbon::now()->addHours(48),
         ]);
 
@@ -173,8 +173,8 @@ describe('Email Verification Resend', function (): void {
 
         // Check verification was created
         $this->assertDatabaseHas('user_verifications', [
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_EMAIL_VERIFY,
+            'user_id'    => $user->id,
+            'type'       => UserVerification::TYPE_EMAIL_VERIFY,
             'identifier' => $user->email,
         ]);
     });
@@ -225,20 +225,20 @@ describe('Email Verification Resend', function (): void {
 
         // Create existing verification tokens
         $oldVerification1 = UserVerification::create([
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_EMAIL_VERIFY,
-            'channel' => UserVerification::CHANNEL_EMAIL,
+            'user_id'    => $user->id,
+            'type'       => UserVerification::TYPE_EMAIL_VERIFY,
+            'channel'    => UserVerification::CHANNEL_EMAIL,
             'identifier' => $user->email,
-            'token' => 'old-token-1',
+            'token'      => 'old-token-1',
             'expires_at' => Carbon::now()->addHours(24),
         ]);
 
         $oldVerification2 = UserVerification::create([
-            'user_id' => $user->id,
-            'type' => UserVerification::TYPE_EMAIL_VERIFY,
-            'channel' => UserVerification::CHANNEL_EMAIL,
+            'user_id'    => $user->id,
+            'type'       => UserVerification::TYPE_EMAIL_VERIFY,
+            'channel'    => UserVerification::CHANNEL_EMAIL,
             'identifier' => $user->email,
-            'token' => 'old-token-2',
+            'token'      => 'old-token-2',
             'expires_at' => Carbon::now()->addHours(48),
         ]);
 
@@ -285,8 +285,8 @@ describe('Email Verification Status', function (): void {
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
-                    'email_verified' => true,
+                'data'    => [
+                    'email_verified'    => true,
                     'email_verified_at' => $user->email_verified_at->toJSON(),
                 ],
             ]);
@@ -304,8 +304,8 @@ describe('Email Verification Status', function (): void {
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
-                'data' => [
-                    'email_verified' => false,
+                'data'    => [
+                    'email_verified'    => false,
                     'email_verified_at' => null,
                 ],
             ]);
@@ -377,7 +377,7 @@ describe('Email Verification Integration', function (): void {
 
         // Create multiple verification requests
         for ($i = 0; $i < 3; $i++) {
-            RateLimiter::clear('verify-email:resend:'.$user->id);
+            RateLimiter::clear('verify-email:resend:' . $user->id);
             $this->postJson("{$this->apiPrefix}/email/resend")->assertStatus(200);
         }
 

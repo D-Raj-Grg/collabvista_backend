@@ -9,22 +9,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
- * @property int $id
- * @property string $uuid
- * @property string $email
- * @property string $role
- * @property string $status
- * @property string|null $message
- * @property string $token
- * @property int|null $inviter_id
- * @property int|null $organization_id
+ * @property int                                   $id
+ * @property string                                $uuid
+ * @property string                                $email
+ * @property string                                $role
+ * @property string                                $status
+ * @property string|null                           $message
+ * @property string                                $token
+ * @property int|null                              $inviter_id
+ * @property int|null                              $organization_id
  * @property array<int, array<string, mixed>>|null $workspace_assignments
- * @property \Carbon\Carbon|null $accepted_at
- * @property \Carbon\Carbon|null $declined_at
- * @property \Carbon\Carbon|null $cancelled_at
- * @property \Carbon\Carbon $expires_at
- * @property \Carbon\Carbon|null $created_at
- * @property \Carbon\Carbon|null $updated_at
+ * @property \Carbon\Carbon|null                   $accepted_at
+ * @property \Carbon\Carbon|null                   $declined_at
+ * @property \Carbon\Carbon|null                   $cancelled_at
+ * @property \Carbon\Carbon                        $expires_at
+ * @property \Carbon\Carbon|null                   $created_at
+ * @property \Carbon\Carbon|null                   $updated_at
  * @property-read User|null $inviter
  * @property-read Organization|null $organization
  */
@@ -53,10 +53,10 @@ class Invitation extends Model
 
     protected $casts = [
         'workspace_assignments' => 'array',
-        'accepted_at' => 'datetime',
-        'declined_at' => 'datetime',
-        'cancelled_at' => 'datetime',
-        'expires_at' => 'datetime',
+        'accepted_at'           => 'datetime',
+        'declined_at'           => 'datetime',
+        'cancelled_at'          => 'datetime',
+        'expires_at'            => 'datetime',
     ];
 
     protected $hidden = [
@@ -140,7 +140,7 @@ class Invitation extends Model
     public function regenerateToken(): void
     {
         $this->update([
-            'token' => Str::random(64),
+            'token'      => Str::random(64),
             'expires_at' => now()->addDays(7),
         ]);
     }
@@ -150,14 +150,15 @@ class Invitation extends Model
      */
     public function getAcceptanceUrl(): string
     {
-        return config('app.frontend_url').'/invitations/'.$this->token.'/accept';
+        return config('app.frontend_url') . '/invitations/' . $this->token . '/accept';
     }
 
     /**
      * Scope to get only pending invitations.
      */
     /**
-     * @param  \Illuminate\Database\Eloquent\Builder<Invitation>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<Invitation> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<Invitation>
      */
     public function scopePending(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
@@ -169,7 +170,8 @@ class Invitation extends Model
      * Scope to get only valid invitations.
      */
     /**
-     * @param  \Illuminate\Database\Eloquent\Builder<Invitation>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<Invitation> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<Invitation>
      */
     public function scopeValid(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
@@ -182,7 +184,8 @@ class Invitation extends Model
      * Scope to get only expired invitations.
      */
     /**
-     * @param  \Illuminate\Database\Eloquent\Builder<Invitation>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<Invitation> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<Invitation>
      */
     public function scopeExpired(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
@@ -195,7 +198,8 @@ class Invitation extends Model
      * Scope to get invitations by email.
      */
     /**
-     * @param  \Illuminate\Database\Eloquent\Builder<Invitation>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<Invitation> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<Invitation>
      */
     public function scopeByEmail(\Illuminate\Database\Eloquent\Builder $query, string $email): \Illuminate\Database\Eloquent\Builder
@@ -207,7 +211,8 @@ class Invitation extends Model
      * Scope to get invitations by token.
      */
     /**
-     * @param  \Illuminate\Database\Eloquent\Builder<Invitation>  $query
+     * @param \Illuminate\Database\Eloquent\Builder<Invitation> $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder<Invitation>
      */
     public function scopeByToken(\Illuminate\Database\Eloquent\Builder $query, string $token): \Illuminate\Database\Eloquent\Builder
@@ -220,7 +225,7 @@ class Invitation extends Model
      */
     public static function findByToken(string $token): ?self
     {
-        /** @var Invitation|null */
+        /* @var Invitation|null */
         return static::where('token', $token)->first();
     }
 
@@ -229,7 +234,7 @@ class Invitation extends Model
      */
     public static function findValidByToken(string $token): ?self
     {
-        /** @var Invitation|null */
+        /* @var Invitation|null */
         return static::valid()->where('token', $token)->first();
     }
 
