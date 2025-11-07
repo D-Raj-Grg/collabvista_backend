@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Api\BaseApiController;
 use App\Models\BrandProfile;
+use App\Services\RatingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -157,5 +158,60 @@ class BrandController extends BaseApiController
         }
 
         return $this->successResponse($profile);
+    }
+
+    /**
+     * Get reviews for a brand.
+     *
+     * Retrieve paginated reviews for a brand (public endpoint).
+     *
+     * @urlParam identifier string required Brand profile UUID or organization slug. Example: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @queryParam page integer optional Page number (default: 1). Example: 1
+     * @queryParam per_page integer optional Items per page (default: 10). Example: 10
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "",
+     *   "data": {
+     *     "reviews": [
+     *       {
+     *         "uuid": "123e4567-e89b-12d3-a456-426614174000",
+     *         "rating": 5,
+     *         "review": "Great brand to work with!",
+     *         "reviewer": {"name": "John Creator", "type": "creator"},
+     *         "created_at_human": "2 days ago"
+     *       }
+     *     ],
+     *     "total": 10,
+     *     "average_rating": 4.6,
+     *     "page": 1,
+     *     "per_page": 10,
+     *     "total_pages": 1
+     *   }
+     * }
+     */
+    public function getReviews(string $identifier, Request $request): JsonResponse
+    {
+        $page = $request->input('page', 1);
+        $perPage = $request->input('per_page', 10);
+
+        // Find brand by organization slug or UUID
+        $profile = BrandProfile::query()
+            ->whereHas('organization', function ($query) use ($identifier): void {
+                $query->where('slug', $identifier)
+                    ->orWhere('uuid', $identifier);
+            })
+            ->with('organization')
+            ->first();
+
+        if (!$profile) {
+            return $this->notFoundResponse('Brand profile not found');
+        }
+
+        $ratingService = app(RatingService::class);
+        $reviews = $ratingService->getBrandReviews($profile->organization_id, $page, $perPage);
+
+        return $this->successResponse($reviews);
     }
 }

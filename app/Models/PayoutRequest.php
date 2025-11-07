@@ -32,20 +32,26 @@ class PayoutRequest extends Model
 
     protected $fillable = [
         'user_id',
+        'organization_id',
+        'user_type',
         'amount',
         'method',
         'account_details',
+        'verification_documents',
         'status',
         'admin_note',
         'approved_by',
         'processed_at',
+        'last_payout_date',
         'payment_id',
     ];
 
     protected $casts = [
-        'amount'          => 'decimal:2',
-        'account_details' => 'array',
-        'processed_at'    => 'datetime',
+        'amount'                 => 'decimal:2',
+        'account_details'        => 'array',
+        'verification_documents' => 'array',
+        'processed_at'           => 'datetime',
+        'last_payout_date'       => 'datetime',
     ];
 
     protected $hidden = [
@@ -78,6 +84,14 @@ class PayoutRequest extends Model
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
+    }
+
+    /**
+     * Get the organization (for brand payouts).
+     */
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
     }
 
     /**
@@ -126,5 +140,82 @@ class PayoutRequest extends Model
     public function canBeRejected(): bool
     {
         return in_array($this->status, ['PENDING', 'APPROVED']);
+    }
+
+    /**
+     * Get minimum payout amount based on user type.
+     */
+    public static function getMinimumAmount(string $userType): float
+    {
+        return $userType === 'BRAND' ? 5000.00 : 1000.00;
+    }
+
+    /**
+     * Get allowed payment methods based on user type.
+     */
+    public static function getAllowedMethods(string $userType): array
+    {
+        if ($userType === 'BRAND') {
+            return ['bank_transfer'];
+        }
+
+        return ['esewa', 'khalti', 'bank_transfer'];
+    }
+
+    /**
+     * Check if user can request a new payout (frequency limit for brands).
+     */
+    public static function canRequestPayout(int $userId, ?int $organizationId, string $userType): bool
+    {
+        // Creators have no frequency limit
+        if ($userType === 'CREATOR') {
+            return true;
+        }
+
+        // Brands: Check for payout in last 30 days
+        $lastPayout = self::where('organization_id', $organizationId)
+            ->where('user_type', 'BRAND')
+            ->whereIn('status', ['COMPLETED'])
+            ->where('last_payout_date', '>=', now()->subDays(30))
+            ->first();
+
+        return $lastPayout === null;
+    }
+
+    /**
+     * Get days remaining until next payout allowed (for brands).
+     */
+    public static function getDaysUntilNextPayout(?int $organizationId): ?int
+    {
+        $lastPayout = self::where('organization_id', $organizationId)
+            ->where('user_type', 'BRAND')
+            ->whereIn('status', ['COMPLETED'])
+            ->orderBy('last_payout_date', 'desc')
+            ->first();
+
+        if (!$lastPayout || !$lastPayout->last_payout_date) {
+            return null;
+        }
+
+        $nextAllowedDate = $lastPayout->last_payout_date->addDays(30);
+        $daysRemaining = now()->diffInDays($nextAllowedDate, false);
+
+        return $daysRemaining > 0 ? (int) ceil($daysRemaining) : null;
+    }
+
+    /**
+     * Check if organization has pending payout.
+     */
+    public static function hasPendingPayout(int $userId, ?int $organizationId, string $userType): bool
+    {
+        $query = self::whereIn('status', ['PENDING', 'APPROVED', 'PROCESSING']);
+
+        if ($userType === 'BRAND' && $organizationId) {
+            $query->where('organization_id', $organizationId);
+        } else {
+            $query->where('user_id', $userId);
+        }
+
+        return $query->exists();
     }
 }

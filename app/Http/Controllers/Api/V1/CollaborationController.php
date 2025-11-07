@@ -3,6 +3,15 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Api\BaseApiController;
+use App\Http\Requests\CollabVista\Collaboration\CounterOfferRequest;
+use App\Http\Requests\CollabVista\Collaboration\RateCollaborationRequest;
+use App\Http\Requests\CollabVista\Collaboration\StoreCollaborationRequest;
+use App\Http\Requests\CollabVista\Collaboration\UploadDeliverableRequest;
+use App\Mail\CollaborationAcceptedByCreator;
+use App\Mail\CollaborationCompletedNotification;
+use App\Mail\CollaborationRequestReceived;
+use App\Mail\DeliverableApprovedNotification;
+use App\Mail\DeliverableSubmittedNotification;
 use App\Models\Collaboration;
 use App\Models\Organization;
 use App\Models\Payment;
@@ -10,9 +19,11 @@ use App\Models\User;
 use App\Services\BillingService;
 use App\Services\NotificationService;
 use App\Services\PaymentService;
+use App\Services\RatingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -25,9 +36,14 @@ class CollaborationController extends BaseApiController
 {
     protected NotificationService $notificationService;
 
-    public function __construct(NotificationService $notificationService)
-    {
+    protected RatingService $ratingService;
+
+    public function __construct(
+        NotificationService $notificationService,
+        RatingService $ratingService
+    ) {
         $this->notificationService = $notificationService;
+        $this->ratingService = $ratingService;
     }
 
     /**
@@ -134,24 +150,9 @@ class CollaborationController extends BaseApiController
      *   }
      * }
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreCollaborationRequest $request): JsonResponse
     {
-        // Only brands can create collaboration requests
-        if ($request->user()->user_type !== 'BRAND') {
-            return $this->forbiddenResponse('Only brands can create collaboration requests');
-        }
-
-        $validated = $request->validate([
-            'creator_uuid'      => 'required|string|exists:users,uuid',
-            'campaign_uuid'     => 'nullable|string|exists:campaigns,uuid',
-            'service_uuid'      => 'nullable|string|exists:services,uuid',
-            'brief'             => 'required|string|max:2000',
-            'agreed_price'      => 'required|numeric|min:100',
-            'deadline'          => 'required|date|after:today',
-            'allowed_revisions' => 'nullable|integer|min:0|max:10',
-            'deliverables'      => 'nullable|array',
-            'deliverables.*'    => 'string|max:500',
-        ]);
+        $validated = $request->validated();
 
         return DB::transaction(function () use ($request, $validated) {
             $user = $request->user();
@@ -210,6 +211,9 @@ class CollaborationController extends BaseApiController
                 'agreed_price' => $validated['agreed_price'],
                 'deadline'     => $validated['deadline'],
             ]);
+
+            // Send email notification to creator (new request)
+            Mail::to($creator->email)->queue(new CollaborationRequestReceived($collaboration));
 
             // Send confirmation notification to brand users
             $brandUsers = $organization->users()->get();
@@ -320,6 +324,9 @@ class CollaborationController extends BaseApiController
                 'brief'        => $collaboration->brief,
                 'agreed_price' => $collaboration->agreed_price,
             ]);
+
+            // Send email notification to brand (accepted)
+            Mail::to($brandUser->email)->queue(new CollaborationAcceptedByCreator($collaboration));
         }
 
         // Send confirmation notification to creator
@@ -418,19 +425,10 @@ class CollaborationController extends BaseApiController
      *   }
      * }
      */
-    public function counterOffer(string $uuid, Request $request): JsonResponse
+    public function counterOffer(string $uuid, CounterOfferRequest $request): JsonResponse
     {
         $user = $request->user();
-
-        if ($user->user_type !== 'CREATOR') {
-            return $this->forbiddenResponse('Only creators can send counter offers');
-        }
-
-        $validated = $request->validate([
-            'agreed_price' => 'nullable|numeric|min:100',
-            'deadline'     => 'nullable|date|after:today',
-            'message'      => 'required|string|max:1000',
-        ]);
+        $validated = $request->validated();
 
         $collaboration = Collaboration::where('uuid', $uuid)
             ->where('creator_id', $user->id)
@@ -570,19 +568,10 @@ class CollaborationController extends BaseApiController
      *   }
      * }
      */
-    public function uploadDeliverable(string $uuid, Request $request): JsonResponse
+    public function uploadDeliverable(string $uuid, UploadDeliverableRequest $request): JsonResponse
     {
         $user = $request->user();
-
-        if ($user->user_type !== 'CREATOR') {
-            return $this->forbiddenResponse('Only creators can upload deliverables');
-        }
-
-        $validated = $request->validate([
-            'file_paths'   => 'required|array|min:1',
-            'file_paths.*' => 'required|string',
-            'message'      => 'nullable|string|max:1000',
-        ]);
+        $validated = $request->validated();
 
         $collaboration = Collaboration::where('uuid', $uuid)
             ->where('creator_id', $user->id)
@@ -610,6 +599,9 @@ class CollaborationController extends BaseApiController
                 'creator_name' => $user->name,
                 'message'      => $validated['message'] ?? 'Deliverable uploaded',
             ]);
+
+            // Send email notification to brand (deliverable submitted)
+            Mail::to($brandUser->email)->queue(new DeliverableSubmittedNotification($collaboration));
         }
 
         // Send confirmation notification to creator
@@ -641,7 +633,7 @@ class CollaborationController extends BaseApiController
      *   }
      * }
      */
-    public function approveDeliverable(string $uuid, Request $request, PaymentService $paymentService, NotificationService $notificationService): JsonResponse
+    public function approveDeliverable(string $uuid, Request $request, PaymentService $paymentService, NotificationService $notificationService, RatingService $ratingService): JsonResponse
     {
         $user = $request->user();
 
@@ -653,7 +645,7 @@ class CollaborationController extends BaseApiController
             'feedback' => 'nullable|string|max:1000',
         ]);
 
-        return DB::transaction(function () use ($uuid, $user, $paymentService, $notificationService) {
+        return DB::transaction(function () use ($uuid, $user, $paymentService, $notificationService, $ratingService) {
             $collaboration = Collaboration::where('uuid', $uuid)
                 ->with(['payment', 'creator'])
                 ->lockForUpdate()
@@ -673,10 +665,17 @@ class CollaborationController extends BaseApiController
                 'status' => 'COMPLETED',
             ]);
 
+            // Update collaboration counts for both creator and brand profiles
+            $ratingService->updateCreatorRating($collaboration->creator_id);
+            $ratingService->updateBrandRating($collaboration->brand_id);
+
             // Send deliverable approved notification to creator
             $notificationService->notifyDeliverableApproved($collaboration->creator, [
                 'uuid' => $collaboration->uuid,
             ]);
+
+            // Send email notification to both parties (completed + rating request)
+            Mail::to($collaboration->creator->email)->queue(new CollaborationCompletedNotification($collaboration, $collaboration->creator));
 
             // Send confirmation notification to brand users
             $brandUsers = $collaboration->brand->users()->get();
@@ -685,6 +684,9 @@ class CollaborationController extends BaseApiController
                     'uuid'            => $collaboration->uuid,
                     'is_confirmation' => true,
                 ]);
+
+                // Send email notification to brand (completed + rating request)
+                Mail::to($brandUser->email)->queue(new CollaborationCompletedNotification($collaboration, $brandUser));
             }
 
             // Auto-release payment to creator's wallet
@@ -701,6 +703,9 @@ class CollaborationController extends BaseApiController
                     $collaboration,
                     $result['net_amount']
                 );
+
+                // Send email notification to creator (approved + payment released)
+                Mail::to($collaboration->creator->email)->queue(new DeliverableApprovedNotification($collaboration, $collaboration->payment));
 
                 // Send payment released notification to brand users
                 foreach ($brandUsers as $brandUser) {
@@ -808,14 +813,10 @@ class CollaborationController extends BaseApiController
      *   }
      * }
      */
-    public function rate(string $uuid, Request $request): JsonResponse
+    public function rate(string $uuid, RateCollaborationRequest $request): JsonResponse
     {
         $user = $request->user();
-
-        $validated = $request->validate([
-            'rating' => 'required|integer|min:1|max:5',
-            'review' => 'nullable|string|max:500',
-        ]);
+        $validated = $request->validated();
 
         $collaboration = Collaboration::where('uuid', $uuid)
             ->with(['creator', 'brand'])
@@ -877,6 +878,15 @@ class CollaborationController extends BaseApiController
                 'rating'             => $validated['rating'],
                 'comment'            => $validated['review'] ?? 'No comment',
             ]);
+        }
+
+        // Update aggregated ratings on profiles
+        if ($isCreator) {
+            // Creator rated the brand - update brand profile rating
+            $this->ratingService->updateBrandRating($collaboration->brand_id);
+        } else {
+            // Brand rated the creator - update creator profile rating
+            $this->ratingService->updateCreatorRating($collaboration->creator_id);
         }
 
         return $this->successResponse($collaboration, 'Rating submitted successfully');

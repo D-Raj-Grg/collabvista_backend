@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Api\BaseApiController;
+use App\Mail\UserSuspendedNotification;
+use App\Mail\UserUnsuspendedNotification;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * @group Admin - User Management
@@ -75,7 +78,8 @@ class AdminUserController extends BaseApiController
             'suspended_reason' => $request->reason,
         ]);
 
-        // TODO: Send suspension notification email to user
+        // Send suspension notification email to user
+        Mail::to($user->email)->queue(new UserSuspendedNotification($user, $request->reason));
 
         return $this->successResponse($user, 'User suspended successfully');
     }
@@ -93,7 +97,8 @@ class AdminUserController extends BaseApiController
             'suspended_reason' => null,
         ]);
 
-        // TODO: Send unsuspension notification email to user
+        // Send unsuspension notification email to user
+        Mail::to($user->email)->queue(new UserUnsuspendedNotification($user));
 
         return $this->successResponse($user, 'User unsuspended successfully');
     }

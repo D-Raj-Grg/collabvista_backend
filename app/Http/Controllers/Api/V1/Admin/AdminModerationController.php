@@ -330,18 +330,22 @@ class AdminModerationController extends BaseApiController
 
             case 'SERVICE':
                 $service = Service::with('creatorProfile.user')->find($report->target_id);
+
                 return $service?->creatorProfile?->user;
 
             case 'CAMPAIGN':
                 $campaign = Campaign::with('brandProfile.user')->find($report->target_id);
+
                 return $campaign?->brandProfile?->user;
 
             case 'COLLABORATION':
                 $collaboration = Collaboration::with('creator')->find($report->target_id);
+
                 return $collaboration?->creator;
 
             case 'MESSAGE':
                 $message = Message::with('sender')->find($report->target_id);
+
                 return $message?->sender;
 
             default:

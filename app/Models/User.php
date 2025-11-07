@@ -142,8 +142,6 @@ class User extends Authenticatable
 
     /**
      * Set username mutator - ensures lowercase and no @ symbol.
-     *
-     * @param string|null $value
      */
     public function setUsernameAttribute(?string $value): void
     {

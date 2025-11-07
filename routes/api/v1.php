@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\MessageController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\OrganizationWalletController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PayoutController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Api\V1\PlanController;
 use App\Http\Controllers\Api\V1\ServiceController;
 use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Controllers\Api\V1\UsernameController;
+use App\Http\Controllers\Api\V1\UserPreferencesController;
 use App\Http\Controllers\Api\V1\UserSessionController;
 use App\Http\Controllers\Api\V1\WaitlistController;
 use App\Http\Controllers\Api\V1\WalletController;
@@ -91,7 +93,9 @@ Route::middleware(['App\Http\Middleware\RateLimitHeaders'])->group(function (): 
     Route::middleware('throttle:api')->group(function (): void {
         Route::get('/creators', [CreatorController::class, 'index']); // Search/filter creators
         Route::get('/creators/{identifier}', [CreatorController::class, 'showPublic']); // Public creator profile
+        Route::get('/creators/{identifier}/reviews', [CreatorController::class, 'getReviews']); // Public creator reviews
         Route::get('/brands/{identifier}', [BrandController::class, 'showPublic']); // Public brand profile
+        Route::get('/brands/{identifier}/reviews', [BrandController::class, 'getReviews']); // Public brand reviews
     });
 
     // Public payment endpoints (support guest checkout)
@@ -134,6 +138,10 @@ Route::middleware(['App\Http\Middleware\RateLimitHeaders'])->group(function (): 
             Route::get('/user/username/history', [UsernameController::class, 'getHistory']);
             Route::put('/user/username', [UsernameController::class, 'update']);
 
+            // User preferences (authenticated)
+            Route::get('/user/preferences/notifications', [UserPreferencesController::class, 'getNotificationPreferences']);
+            Route::put('/user/preferences/notifications', [UserPreferencesController::class, 'updateNotificationPreferences']);
+
             // WebSocket listener management (authenticated)
             Route::post('/websocket/connect', [WebSocketController::class, 'connect']);
             Route::post('/websocket/disconnect', [WebSocketController::class, 'disconnect']);
@@ -152,12 +160,17 @@ Route::middleware(['App\Http\Middleware\RateLimitHeaders'])->group(function (): 
             Route::post('/upload/video', [UploadController::class, 'uploadVideo']);
             Route::delete('/upload/file', [UploadController::class, 'deleteFile']);
 
-            // Wallet (Creator only)
+            // Wallet (Legacy - user wallets, kept for backward compatibility)
             Route::get('/wallet/balance', [WalletController::class, 'getBalance']);
             Route::get('/wallet/transactions', [WalletController::class, 'getTransactions']);
             Route::get('/wallet/statistics', [WalletController::class, 'getStatistics']);
 
-            // Payouts (Creator only)
+            // Organization Wallet (Both Creator & Brand organizations)
+            Route::get('/organization-wallet/balance', [OrganizationWalletController::class, 'balance']);
+            Route::get('/organization-wallet/transactions', [OrganizationWalletController::class, 'transactions']);
+            Route::get('/organization-wallet/statistics', [OrganizationWalletController::class, 'statistics']);
+
+            // Payouts (Both Creator & Brand organizations)
             Route::get('/payouts', [PayoutController::class, 'index']);
             Route::post('/payouts/request', [PayoutController::class, 'store']);
             Route::get('/payouts/{uuid}', [PayoutController::class, 'show']);
@@ -263,9 +276,12 @@ Route::middleware(['App\Http\Middleware\RateLimitHeaders'])->group(function (): 
             Route::get('/conversations', [MessageController::class, 'conversations']); // List all conversations
             Route::get('/collaborations/{uuid}/messages', [MessageController::class, 'index']); // Get conversation messages
             Route::post('/collaborations/{uuid}/messages', [MessageController::class, 'store']); // Send message
+            Route::patch('/messages/{uuid}', [MessageController::class, 'update']); // Edit message (1-minute window)
             Route::patch('/messages/{uuid}/read', [MessageController::class, 'markAsRead']); // Mark single message as read
             Route::patch('/collaborations/{uuid}/conversation-status', [MessageController::class, 'updateConversationStatus']); // Update conversation status
             Route::patch('/conversations/{uuid}/mark-as-read', [MessageController::class, 'markConversationAsRead']); // Mark conversation as read
+            Route::post('/messages/{uuid}/reactions', [MessageController::class, 'addReaction']); // Add emoji reaction
+            Route::delete('/messages/{uuid}/reactions/{emoji}', [MessageController::class, 'removeReaction']); // Remove emoji reaction
         });
 
         // Workspace Settings

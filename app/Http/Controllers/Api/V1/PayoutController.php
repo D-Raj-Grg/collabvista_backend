@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\UserType;
 use App\Http\Controllers\Api\BaseApiController;
+use App\Mail\NewPayoutRequestNotification;
+use App\Models\OrganizationWallet;
 use App\Models\PayoutRequest;
+use App\Models\User;
 use App\Models\Wallet;
 use App\Services\PaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -55,7 +60,18 @@ class PayoutController extends BaseApiController
      */
     public function index(Request $request): JsonResponse
     {
-        $query = PayoutRequest::where('user_id', $request->user()->id);
+        $user = $request->user();
+        $userType = $user->user_type->value;
+        $organizationId = $user->current_organization_id;
+
+        // Query based on user type
+        if ($userType === 'BRAND' && $organizationId) {
+            $query = PayoutRequest::where('organization_id', $organizationId)
+                ->where('user_type', 'BRAND');
+        } else {
+            // Creator payouts (both old user_id-based and new organization-based)
+            $query = PayoutRequest::where('user_id', $user->id);
+        }
 
         // Filter by status if provided
         if ($request->has('status')) {
@@ -131,23 +147,54 @@ class PayoutController extends BaseApiController
      */
     public function store(Request $request): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'amount'                => 'required|numeric|min:1000',
-            'method'                => 'required|string|in:esewa,khalti',
-            'account_details'       => 'required|array',
-            'account_details.phone' => 'required|string',
-            'account_details.name'  => 'required|string',
-        ]);
+        $user = $request->user();
+        $userType = $user->user_type->value;
+        $organizationId = $user->current_organization_id;
+
+        // Get user-type specific validation rules
+        $minAmount = PayoutRequest::getMinimumAmount($userType);
+        $allowedMethods = PayoutRequest::getAllowedMethods($userType);
+
+        // Build validation rules dynamically
+        $rules = [
+            'amount'          => "required|numeric|min:$minAmount",
+            'method'          => 'required|string|in:' . implode(',', $allowedMethods),
+            'account_details' => 'required|array',
+        ];
+
+        // Add method-specific validation
+        if ($request->method === 'bank_transfer') {
+            $rules['account_details.account_name'] = 'required|string';
+            $rules['account_details.account_number'] = 'required|string';
+            $rules['account_details.bank_name'] = 'required|string';
+        } else {
+            $rules['account_details.phone'] = 'required|string';
+            $rules['account_details.name'] = 'required|string';
+        }
+
+        $validator = Validator::make($request->all(), $rules);
 
         if ($validator->fails()) {
             return $this->errorResponse('Validation failed', 422, $validator->errors()->toArray());
         }
 
-        return DB::transaction(function () use ($request) {
-            $user = $request->user();
+        return DB::transaction(function () use ($request, $user, $userType, $organizationId, $minAmount) {
+            // Check frequency limit (brands only)
+            if (!PayoutRequest::canRequestPayout($user->id, $organizationId, $userType)) {
+                $daysRemaining = PayoutRequest::getDaysUntilNextPayout($organizationId);
 
-            // Get or create wallet
-            $wallet = Wallet::getOrCreate($user->id);
+                return $this->errorResponse(
+                    "Brand organizations can request payouts once per month. Next payout available in $daysRemaining days.",
+                    400
+                );
+            }
+
+            // Get wallet based on user type
+            if ($userType === 'BRAND' && $organizationId) {
+                $wallet = OrganizationWallet::getOrCreate($organizationId);
+            } else {
+                $wallet = Wallet::getOrCreate($user->id);
+            }
 
             // Check wallet balance
             if (!$wallet->hasSufficientBalance($request->amount)) {
@@ -155,11 +202,7 @@ class PayoutController extends BaseApiController
             }
 
             // Check for pending payout requests
-            $pendingPayout = PayoutRequest::where('user_id', $user->id)
-                ->whereIn('status', ['PENDING', 'APPROVED', 'PROCESSING'])
-                ->first();
-
-            if ($pendingPayout) {
+            if (PayoutRequest::hasPendingPayout($user->id, $organizationId, $userType)) {
                 return $this->errorResponse('You already have a pending payout request. Please wait for it to be processed.', 400);
             }
 
@@ -170,25 +213,35 @@ class PayoutController extends BaseApiController
                 PayoutRequest::class,
                 null,
                 [
-                    'method' => $request->method,
-                    'status' => 'PENDING',
+                    'method'    => $request->method,
+                    'status'    => 'PENDING',
+                    'user_type' => $userType,
                 ]
             );
 
             // Create payout request
             $payout = PayoutRequest::create([
-                'user_id'         => $user->id,
-                'amount'          => $request->amount,
-                'method'          => $request->method,
-                'account_details' => $request->account_details,
-                'status'          => 'PENDING',
+                'user_id'                => $user->id,
+                'organization_id'        => $userType === 'BRAND' ? $organizationId : null,
+                'user_type'              => $userType,
+                'amount'                 => $request->amount,
+                'method'                 => $request->method,
+                'account_details'        => $request->account_details,
+                'verification_documents' => $request->input('verification_documents', null),
+                'status'                 => 'PENDING',
             ]);
 
-            // TODO: Send notification to admins
+            // Send notification to admins
+            $adminUsers = User::where('user_type', UserType::ADMIN)->get();
+            foreach ($adminUsers as $admin) {
+                Mail::to($admin->email)->queue(new NewPayoutRequestNotification($payout, $user));
+            }
+
+            $processingTime = $userType === 'BRAND' ? '5-7 business days' : '3-5 business days';
 
             return $this->successResponse(
                 $payout,
-                'Payout request submitted successfully. It will be reviewed by our team.',
+                "Payout request submitted successfully. It will be reviewed by our team within $processingTime.",
                 201
             );
         });
@@ -212,8 +265,14 @@ class PayoutController extends BaseApiController
      */
     public function cancel(string $uuid): JsonResponse
     {
+        $user = request()->user();
+
+        // Find payout (check both user_id and organization_id)
         $payout = PayoutRequest::where('uuid', $uuid)
-            ->where('user_id', request()->user()->id)
+            ->where(function ($query) use ($user): void {
+                $query->where('user_id', $user->id)
+                    ->orWhere('organization_id', $user->current_organization_id);
+            })
             ->firstOrFail();
 
         if ($payout->status !== 'PENDING') {
@@ -221,14 +280,19 @@ class PayoutController extends BaseApiController
         }
 
         return DB::transaction(function () use ($payout) {
-            // Refund amount to wallet
-            $wallet = Wallet::getOrCreate($payout->user_id);
+            // Refund amount to wallet based on user type
+            if ($payout->user_type === 'BRAND' && $payout->organization_id) {
+                $wallet = OrganizationWallet::getOrCreate($payout->organization_id);
+            } else {
+                $wallet = Wallet::getOrCreate($payout->user_id);
+            }
+
             $wallet->credit(
                 $payout->amount,
                 'Payout request cancelled - Amount refunded',
                 PayoutRequest::class,
                 $payout->id,
-                ['payout_uuid' => $payout->uuid]
+                ['payout_uuid' => $payout->uuid, 'user_type' => $payout->user_type]
             );
 
             // Mark as rejected

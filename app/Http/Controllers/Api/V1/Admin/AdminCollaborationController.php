@@ -69,10 +69,11 @@ class AdminCollaborationController extends BaseApiController
     public function resolve(string $uuid, Request $request): JsonResponse
     {
         $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
-            'resolution_type'    => 'required|in:CREATOR_WIN,BRAND_WIN,SPLIT',
-            'creator_percentage' => 'required_if:resolution_type,SPLIT|nullable|numeric|min:0|max:100',
-            'brand_percentage'   => 'required_if:resolution_type,SPLIT|nullable|numeric|min:0|max:100',
-            'admin_notes'        => 'required|string|min:10',
+            'resolution_type'            => 'required|in:CREATOR_WIN,BRAND_WIN,SPLIT',
+            'creator_percentage'         => 'required_if:resolution_type,SPLIT|nullable|numeric|min:0|max:100',
+            'brand_percentage'           => 'required_if:resolution_type,SPLIT|nullable|numeric|min:0|max:100',
+            'admin_notes'                => 'required|string|min:10',
+            'refund_includes_commission' => 'sometimes|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -91,19 +92,27 @@ class AdminCollaborationController extends BaseApiController
         return \Illuminate\Support\Facades\DB::transaction(function () use ($collaboration, $request) {
             $resolutionType = $request->resolution_type;
             $escrowAmount = $collaboration->agreed_price;
+            $refundIncludesCommission = $request->input('refund_includes_commission', false);
+            $commissionRate = 15.0; // Platform commission rate (15%)
             $creatorPayout = 0;
             $brandRefund = 0;
 
             // Calculate payouts based on resolution type
             switch ($resolutionType) {
                 case 'CREATOR_WIN':
-                    $creatorPayout = $escrowAmount;
+                    // Creator gets net amount (after commission)
+                    $creatorPayout = $escrowAmount * (1 - $commissionRate / 100);
                     $brandRefund = 0;
                     break;
 
                 case 'BRAND_WIN':
                     $creatorPayout = 0;
-                    $brandRefund = $escrowAmount;
+                    // Brand refund: full amount or minus commission based on fault
+                    if ($refundIncludesCommission) {
+                        $brandRefund = $escrowAmount; // Full refund (100%)
+                    } else {
+                        $brandRefund = $escrowAmount * (1 - $commissionRate / 100); // 85% refund
+                    }
                     break;
 
                 case 'SPLIT':
@@ -115,27 +124,37 @@ class AdminCollaborationController extends BaseApiController
                         return $this->errorResponse('Creator and brand percentages must add up to 100%', 400);
                     }
 
+                    // For split, calculate based on agreed price
                     $creatorPayout = ($escrowAmount * $creatorPercentage) / 100;
-                    $brandRefund = ($escrowAmount * $brandPercentage) / 100;
+
+                    // Brand refund with optional commission
+                    $brandBaseRefund = ($escrowAmount * $brandPercentage) / 100;
+                    if ($refundIncludesCommission) {
+                        $brandRefund = $brandBaseRefund; // Full percentage
+                    } else {
+                        $brandRefund = $brandBaseRefund * (1 - $commissionRate / 100); // Minus commission
+                    }
                     break;
             }
 
             // Update collaboration with resolution details
             $collaboration->update([
-                'status'             => 'COMPLETED',
-                'resolution_type'    => $resolutionType,
-                'creator_percentage' => $resolutionType === 'SPLIT' ? $request->creator_percentage : null,
-                'brand_percentage'   => $resolutionType === 'SPLIT' ? $request->brand_percentage : null,
-                'creator_payout'     => $creatorPayout,
-                'brand_refund'       => $brandRefund,
-                'resolved_at'        => now(),
-                'resolved_by'        => $request->user()->id,
-                'resolution_notes'   => $request->admin_notes,
+                'status'                     => 'COMPLETED',
+                'resolution_type'            => $resolutionType,
+                'creator_percentage'         => $resolutionType === 'SPLIT' ? $request->creator_percentage : null,
+                'brand_percentage'           => $resolutionType === 'SPLIT' ? $request->brand_percentage : null,
+                'creator_payout'             => $creatorPayout,
+                'brand_refund'               => $brandRefund,
+                'refund_includes_commission' => $refundIncludesCommission,
+                'resolved_at'                => now(),
+                'resolved_by'                => $request->user()->id,
+                'resolution_notes'           => $request->admin_notes,
             ]);
 
-            // Process payouts using Wallet system
+            // Process payouts using Organization Wallet system
             if ($creatorPayout > 0) {
-                $creatorWallet = \App\Models\Wallet::getOrCreate($collaboration->creator_id);
+                // Use creator organization wallet (not user wallet)
+                $creatorWallet = \App\Models\OrganizationWallet::getOrCreate($collaboration->creator_organization_id);
                 $creatorWallet->credit(
                     $creatorPayout,
                     'Dispute resolved - Payment released',
@@ -150,7 +169,8 @@ class AdminCollaborationController extends BaseApiController
             }
 
             if ($brandRefund > 0) {
-                $brandWallet = \App\Models\Wallet::getOrCreate($collaboration->brand_id);
+                // Use organization wallet for brand refunds
+                $brandWallet = \App\Models\OrganizationWallet::getOrCreate($collaboration->brand_id);
                 $brandWallet->credit(
                     $brandRefund,
                     'Dispute resolved - Refund issued',
@@ -162,6 +182,12 @@ class AdminCollaborationController extends BaseApiController
                         'admin_notes'        => $request->admin_notes,
                     ]
                 );
+
+                // Update payment status to refunded
+                if ($collaboration->payment) {
+                    $collaboration->payment->update(['status' => 'refunded']);
+                }
+                $collaboration->update(['payment_status' => 'REFUNDED']);
             }
 
             // Send notification emails to both creator and brand
@@ -176,10 +202,12 @@ class AdminCollaborationController extends BaseApiController
             }
 
             if ($brandRefund > 0) {
-                \Illuminate\Support\Facades\Mail::to($collaboration->brand->email)
+                // Send email to the brand organization's owner
+                $brandOwner = $collaboration->brand->owner;
+                \Illuminate\Support\Facades\Mail::to($brandOwner->email)
                     ->send(new \App\Mail\DisputeResolvedNotification(
                         $collaboration,
-                        $collaboration->brand,
+                        $brandOwner,
                         'brand',
                         $brandRefund
                     ));

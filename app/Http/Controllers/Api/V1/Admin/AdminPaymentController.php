@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Api\BaseApiController;
+use App\Mail\PaymentRefundedNotification;
+use App\Mail\PayoutApprovedNotification;
+use App\Mail\PayoutProcessedNotification;
+use App\Mail\PayoutRejectedNotification;
 use App\Models\Payment;
 use App\Models\PayoutRequest;
 use App\Models\Wallet;
@@ -11,6 +15,7 @@ use App\Services\PaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -73,12 +78,12 @@ class AdminPaymentController extends BaseApiController
 
         // Add statistics to meta
         $statistics = [
-            'total_count'      => Payment::count(),
-            'total_amount'     => Payment::sum('amount'),
-            'completed_count'  => Payment::where('status', 'RELEASED')->count(),
-            'escrowed_count'   => Payment::where('status', 'ESCROWED')->count(),
-            'refunded_count'   => Payment::where('status', 'REFUNDED')->count(),
-            'pending_count'    => Payment::where('status', 'PENDING')->count(),
+            'total_count'     => Payment::count(),
+            'total_amount'    => Payment::sum('amount'),
+            'completed_count' => Payment::where('status', 'RELEASED')->count(),
+            'escrowed_count'  => Payment::where('status', 'ESCROWED')->count(),
+            'refunded_count'  => Payment::where('status', 'REFUNDED')->count(),
+            'pending_count'   => Payment::where('status', 'PENDING')->count(),
         ];
 
         return $this->successResponse($payments->toArray() + ['statistics' => $statistics]);
@@ -165,6 +170,9 @@ class AdminPaymentController extends BaseApiController
             ]
         );
 
+        // Send email notification to creator
+        Mail::to($payout->user->email)->queue(new PayoutApprovedNotification($payout));
+
         return $this->successResponse($payout, 'Payout approved successfully');
     }
 
@@ -215,6 +223,9 @@ class AdminPaymentController extends BaseApiController
                 ]
             );
 
+            // Send email notification to creator
+            Mail::to($payout->user->email)->queue(new PayoutRejectedNotification($payout, $request->admin_note));
+
             return $this->successResponse($payout, 'Payout rejected and amount refunded to wallet');
         });
     }
@@ -244,6 +255,9 @@ class AdminPaymentController extends BaseApiController
             'admin_note'   => $request->admin_note ?? $payout->admin_note,
             'processed_at' => now(),
         ]);
+
+        // Send email notification to creator
+        Mail::to($payout->user->email)->queue(new PayoutProcessedNotification($payout));
 
         return $this->successResponse($payout, 'Payout marked as completed');
     }
@@ -291,8 +305,8 @@ class AdminPaymentController extends BaseApiController
             $payment->update([
                 'status'   => 'REFUNDED',
                 'metadata' => array_merge($payment->metadata ?? [], [
-                    'refund_uuid' => $refund->uuid,
-                    'refund_date' => now()->toDateTimeString(),
+                    'refund_uuid'   => $refund->uuid,
+                    'refund_date'   => now()->toDateTimeString(),
                     'refund_reason' => $request->reason,
                 ]),
             ]);
@@ -311,12 +325,15 @@ class AdminPaymentController extends BaseApiController
             $this->notificationService->notifyPaymentRefunded(
                 $payment->user,
                 [
-                    'amount'        => $payment->amount,
-                    'currency'      => $payment->currency,
-                    'reason'        => $request->reason,
-                    'payment_uuid'  => $payment->uuid,
+                    'amount'       => $payment->amount,
+                    'currency'     => $payment->currency,
+                    'reason'       => $request->reason,
+                    'payment_uuid' => $payment->uuid,
                 ]
             );
+
+            // Send refund notification to brand
+            Mail::to($payment->user->email)->queue(new PaymentRefundedNotification($payment, $payment->collaboration, $request->reason));
 
             return $this->successResponse([
                 'original_payment' => $payment,
@@ -359,11 +376,11 @@ class AdminPaymentController extends BaseApiController
             ->get()
             ->map(function ($item) {
                 return [
-                    'month'           => $item->month,
-                    'count'           => $item->count,
-                    'total_amount'    => (float) $item->total_amount,
-                    'successful'      => $item->successful,
-                    'success_rate'    => $item->count > 0 ? round(($item->successful / $item->count) * 100, 2) : 0,
+                    'month'        => $item->month,
+                    'count'        => $item->count,
+                    'total_amount' => (float) $item->total_amount,
+                    'successful'   => $item->successful,
+                    'success_rate' => $item->count > 0 ? round(($item->successful / $item->count) * 100, 2) : 0,
                 ];
             });
 

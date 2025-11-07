@@ -48,6 +48,7 @@ class Collaboration extends Model
     protected $fillable = [
         'campaign_id',
         'creator_id',
+        'creator_organization_id',
         'brand_id',
         'service_id',
         'brief',
@@ -80,6 +81,7 @@ class Collaboration extends Model
         'brand_percentage',
         'creator_payout',
         'brand_refund',
+        'refund_includes_commission',
         'resolved_at',
         'resolved_by',
         'resolution_notes',
@@ -127,11 +129,21 @@ class Collaboration extends Model
     }
 
     /**
-     * Get the creator for the collaboration.
+     * Get the creator user for the collaboration.
+     * Note: This is the legacy relationship. Use creatorOrganization() for wallet operations.
      */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    /**
+     * Get the creator organization for the collaboration.
+     * Use this for wallet operations and payouts.
+     */
+    public function creatorOrganization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class, 'creator_organization_id');
     }
 
     /**

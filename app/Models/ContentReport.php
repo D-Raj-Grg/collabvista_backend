@@ -9,19 +9,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
- * @property int                 $id
- * @property string              $uuid
- * @property int                 $reporter_id
- * @property string              $target_type
- * @property int                 $target_id
- * @property string              $reason
- * @property string|null         $evidence
- * @property string              $status
- * @property int|null            $reviewed_by
- * @property string|null         $review_notes
- * @property string|null         $action_taken
- * @property \Carbon\Carbon      $created_at
- * @property \Carbon\Carbon      $updated_at
+ * @property int            $id
+ * @property string         $uuid
+ * @property int            $reporter_id
+ * @property string         $target_type
+ * @property int            $target_id
+ * @property string         $reason
+ * @property string|null    $evidence
+ * @property string         $status
+ * @property int|null       $reviewed_by
+ * @property string|null    $review_notes
+ * @property string|null    $action_taken
+ * @property \Carbon\Carbon $created_at
+ * @property \Carbon\Carbon $updated_at
  */
 class ContentReport extends Model
 {

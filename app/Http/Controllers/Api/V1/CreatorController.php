@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Api\BaseApiController;
 use App\Models\CreatorProfile;
+use App\Services\RatingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -308,5 +309,35 @@ class CreatorController extends BaseApiController
         $userData['organization'] = $profile->organization?->toArray();
 
         return $this->successResponse($userData);
+    }
+
+    /**
+     * Get reviews for a creator.
+     */
+    public function getReviews(string $identifier, Request $request): JsonResponse
+    {
+        $page = $request->input('page', 1);
+        $perPage = $request->input('per_page', 10);
+
+        // Find creator by username or UUID
+        $profile = CreatorProfile::query()
+            ->whereHas('user', function ($query) use ($identifier): void {
+                $query->where('username', $identifier);
+            })
+            ->orWhereHas('organization', function ($query) use ($identifier): void {
+                $query->where('slug', $identifier)
+                    ->orWhere('uuid', $identifier);
+            })
+            ->with(['user', 'organization'])
+            ->first();
+
+        if (!$profile) {
+            return $this->notFoundResponse('Creator profile not found');
+        }
+
+        $ratingService = app(RatingService::class);
+        $reviews = $ratingService->getCreatorReviews($profile->user_id, $page, $perPage);
+
+        return $this->successResponse($reviews);
     }
 }

@@ -6,6 +6,7 @@ use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -18,6 +19,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string              $message
  * @property array|null          $attachments
  * @property \Carbon\Carbon|null $read_at
+ * @property \Carbon\Carbon|null $edited_at
+ * @property int                 $edit_count
+ * @property bool                $is_evidence_locked
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property \Carbon\Carbon|null $deleted_at
@@ -36,12 +40,18 @@ class Message extends Model
         'message',
         'attachments',
         'read_at',
+        'edited_at',
+        'edit_count',
+        'is_evidence_locked',
     ];
 
     protected $casts = [
-        'is_system'   => 'boolean',
-        'attachments' => 'array',
-        'read_at'     => 'datetime',
+        'is_system'          => 'boolean',
+        'is_evidence_locked' => 'boolean',
+        'attachments'        => 'array',
+        'read_at'            => 'datetime',
+        'edited_at'          => 'datetime',
+        'edit_count'         => 'integer',
     ];
 
     protected $hidden = [
@@ -131,5 +141,56 @@ class Message extends Model
     public function isSystemMessage(): bool
     {
         return $this->is_system === true;
+    }
+
+    /**
+     * Get the edit history for this message.
+     */
+    public function history(): HasMany
+    {
+        return $this->hasMany(MessageHistory::class)->orderBy('version');
+    }
+
+    /**
+     * Get the reactions for this message.
+     */
+    public function reactions(): HasMany
+    {
+        return $this->hasMany(MessageReaction::class);
+    }
+
+    /**
+     * Check if message can be edited.
+     */
+    public function canBeEdited(): bool
+    {
+        // Cannot edit system messages
+        if ($this->is_system) {
+            return false;
+        }
+
+        // Cannot edit if evidence-locked
+        if ($this->is_evidence_locked) {
+            return false;
+        }
+
+        // Cannot edit if collaboration is disputed
+        if ($this->collaboration && $this->collaboration->status === 'DISPUTED') {
+            return false;
+        }
+
+        // Must be within 60 seconds
+        $editWindowSeconds = 60;
+        $timeSinceCreation = now()->diffInSeconds($this->created_at);
+
+        return $timeSinceCreation <= $editWindowSeconds;
+    }
+
+    /**
+     * Check if message has been edited.
+     */
+    public function isEdited(): bool
+    {
+        return $this->edit_count > 0;
     }
 }

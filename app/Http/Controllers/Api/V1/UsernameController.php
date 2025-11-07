@@ -19,7 +19,6 @@ class UsernameController extends Controller
     /**
      * Check username availability.
      *
-     * @param Request $request
      *
      * @return \Illuminate\Http\JsonResponse
      */
@@ -58,7 +57,6 @@ class UsernameController extends Controller
     /**
      * Update username.
      *
-     * @param Request $request
      *
      * @return \Illuminate\Http\JsonResponse
      */
@@ -131,7 +129,6 @@ class UsernameController extends Controller
     /**
      * Get username change info.
      *
-     * @param Request $request
      *
      * @return \Illuminate\Http\JsonResponse
      */
@@ -153,7 +150,6 @@ class UsernameController extends Controller
     /**
      * Get username change history.
      *
-     * @param Request $request
      *
      * @return \Illuminate\Http\JsonResponse
      */

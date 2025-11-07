@@ -41,6 +41,8 @@ class PaymentService
      * Process collaboration payment and credit creator wallet.
      *
      *
+     *
+     *
      * @throws \Exception
      *
      * @return array ['commission' => float, 'net_amount' => float, 'transaction' => WalletTransaction]
@@ -59,10 +61,10 @@ class PaymentService
         $commission = $this->calculateCommission($totalAmount);
         $netAmount = $this->calculateNetAmount($totalAmount);
 
-        // Get or create creator wallet
-        $wallet = Wallet::getOrCreate($collaboration->creator_id);
+        // Get or create creator organization wallet (not user wallet)
+        $wallet = \App\Models\OrganizationWallet::getOrCreate($collaboration->creator_organization_id);
 
-        // Credit creator wallet with net amount
+        // Credit creator organization wallet with net amount
         $briefPreview = $collaboration->brief
             ? (strlen($collaboration->brief) > 50
                 ? substr($collaboration->brief, 0, 50) . '...'

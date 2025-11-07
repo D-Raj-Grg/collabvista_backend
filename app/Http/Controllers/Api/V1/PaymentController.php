@@ -6,6 +6,7 @@ use App\Enums\OrganizationRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Payment\InitiatePaymentRequest;
 use App\Http\Requests\Payment\VerifyPaymentRequest;
+use App\Mail\PaymentSecuredNotification;
 use App\Models\Organization;
 use App\Models\Payment;
 use App\Models\Plan;
@@ -19,6 +20,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * @group Payments
@@ -316,6 +318,11 @@ class PaymentController extends Controller
                     'status'         => 'IN_PROGRESS',
                     'payment_status' => 'ESCROWED',
                 ]);
+
+                // Send email notification to creator (payment secured)
+                if ($payment->collaboration) {
+                    Mail::to($payment->collaboration->creator->email)->queue(new PaymentSecuredNotification($payment->collaboration, $payment));
+                }
 
                 return response()->json([
                     'success' => true,

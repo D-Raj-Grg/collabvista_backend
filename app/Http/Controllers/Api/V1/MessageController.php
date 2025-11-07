@@ -3,13 +3,21 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Events\ConversationStatusChanged;
+use App\Events\MessageEdited;
 use App\Events\MessageSent;
+use App\Events\ReactionAdded;
+use App\Events\ReactionRemoved;
 use App\Http\Controllers\Api\BaseApiController;
+use App\Mail\NewMessageNotification;
 use App\Models\Collaboration;
 use App\Models\Message;
+use App\Models\MessageHistory;
+use App\Models\MessageReaction;
+use App\Models\ReactionHistory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * @group Messages
@@ -89,7 +97,7 @@ class MessageController extends BaseApiController
 
         // Fetch ALL messages from all collaborations with this partner
         $query = Message::whereIn('collaboration_id', $allCollaborationIds)
-            ->with(['sender', 'receiver', 'collaboration']);
+            ->with(['sender', 'receiver', 'collaboration', 'reactions.user']);
 
         // If 'since' parameter provided, only fetch newer messages (for polling)
         if ($request->filled('since')) {
@@ -202,7 +210,10 @@ class MessageController extends BaseApiController
             // Broadcast real-time message event via Reverb
             broadcast(new MessageSent($message))->toOthers();
 
-            // TODO: Send notification to receiver (email + in-app)
+            // Send notification to receiver (email + in-app)
+            $receiver = \App\Models\User::find($receiverId);
+            $sender = $user;
+            Mail::to($receiver->email)->queue(new NewMessageNotification($message, $sender, $receiver));
 
             return $this->createdResponse($message, 'Message sent successfully');
         });
@@ -514,5 +525,204 @@ class MessageController extends BaseApiController
             ->update(['read_at' => now()]);
 
         return $this->successResponse(null, 'Conversation marked as read');
+    }
+
+    /**
+     * Edit a message (1-minute window with audit trail).
+     *
+     * Allows message sender to edit their message within 60 seconds.
+     * Stores original message in history table before updating.
+     *
+     * @urlParam uuid string required Message UUID. Example: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @bodyParam message string required New message content. Example: Fixed typo: Hello!
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Message updated successfully",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "message": "Fixed typo: Hello!",
+     *     "edited_at": "2025-11-07T04:00:00.000000Z",
+     *     "edit_count": 1
+     *   }
+     * }
+     */
+    public function update(string $uuid, Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'message' => 'required|string|max:5000',
+        ]);
+
+        return DB::transaction(function () use ($uuid, $user, $validated, $request) {
+            $message = Message::where('uuid', $uuid)
+                ->with('collaboration')
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Authorization: Must be the sender
+            if ($message->sender_id !== $user->id) {
+                return $this->forbiddenResponse('You can only edit your own messages');
+            }
+
+            // Check if message can be edited
+            if (!$message->canBeEdited()) {
+                return $this->errorResponse('This message cannot be edited (time limit expired, disputed, or locked)');
+            }
+
+            // Store original message in history before updating
+            $currentVersion = $message->edit_count + 1;
+
+            MessageHistory::create([
+                'message_id'       => $message->id,
+                'content_snapshot' => $message->message,
+                'version'          => $currentVersion,
+                'edited_by'        => $user->id,
+                'ip_address'       => $request->ip(),
+                'user_agent'       => $request->userAgent(),
+                'created_at'       => now(),
+            ]);
+
+            // Update message
+            $message->update([
+                'message'    => $validated['message'],
+                'edited_at'  => now(),
+                'edit_count' => $currentVersion,
+            ]);
+
+            // Broadcast the edited message event
+            broadcast(new MessageEdited($message->fresh()))->toOthers();
+
+            return $this->successResponse(
+                $message->fresh()->load('reactions.user'),
+                'Message updated successfully'
+            );
+        });
+    }
+
+    /**
+     * Add reaction to a message.
+     *
+     * Add an emoji reaction to a message. Reactions are tracked with audit history.
+     * Supported emojis: 👍 ❤️ 😊 🎉 🤔
+     *
+     * @urlParam uuid string required Message UUID. Example: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @bodyParam emoji string required Emoji to add. Example: 👍
+     *
+     * @response 201 {
+     *   "success": true,
+     *   "message": "Reaction added successfully",
+     *   "data": {
+     *     "uuid": "reaction-550e8400-e29b-41d4-a716-446655440000",
+     *     "emoji": "👍",
+     *     "user": {"uuid": "user-123", "name": "John Doe"},
+     *     "created_at": "2025-11-07T04:00:00.000000Z"
+     *   }
+     * }
+     */
+    public function addReaction(string $uuid, Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'emoji' => 'required|string|max:10|in:👍,❤️,😊,🎉,🤔',
+        ]);
+
+        $message = Message::where('uuid', $uuid)->firstOrFail();
+
+        return DB::transaction(function () use ($message, $user, $validated, $request) {
+            // Check if reaction already exists
+            $existingReaction = MessageReaction::where('message_id', $message->id)
+                ->where('user_id', $user->id)
+                ->where('emoji', $validated['emoji'])
+                ->withTrashed()
+                ->first();
+
+            if ($existingReaction && is_null($existingReaction->deleted_at)) {
+                return $this->errorResponse('You have already reacted with this emoji');
+            }
+
+            // Restore if soft-deleted, otherwise create new
+            if ($existingReaction && !is_null($existingReaction->deleted_at)) {
+                $existingReaction->restore();
+                $reaction = $existingReaction;
+            } else {
+                $reaction = MessageReaction::create([
+                    'message_id' => $message->id,
+                    'user_id'    => $user->id,
+                    'emoji'      => $validated['emoji'],
+                ]);
+            }
+
+            // Record in audit history
+            ReactionHistory::create([
+                'reaction_id' => $reaction->id,
+                'action'      => 'added',
+                'actor_id'    => $user->id,
+                'ip_address'  => $request->ip(),
+                'user_agent'  => $request->userAgent(),
+                'created_at'  => now(),
+            ]);
+
+            // Load user relationship for response
+            $reaction->load('user', 'message');
+
+            // Broadcast the reaction added event
+            broadcast(new ReactionAdded($reaction))->toOthers();
+
+            return $this->successResponse($reaction, 'Reaction added successfully', 201);
+        });
+    }
+
+    /**
+     * Remove reaction from a message.
+     *
+     * Remove a previously added emoji reaction. Tracked in audit history.
+     *
+     * @urlParam uuid string required Message UUID. Example: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam emoji string required Emoji to remove. Example: 👍
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Reaction removed successfully"
+     * }
+     */
+    public function removeReaction(string $uuid, string $emoji, Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $message = Message::where('uuid', $uuid)->firstOrFail();
+
+        return DB::transaction(function () use ($message, $user, $emoji, $request) {
+            $reaction = MessageReaction::where('message_id', $message->id)
+                ->where('user_id', $user->id)
+                ->where('emoji', $emoji)
+                ->firstOrFail();
+
+            // Record in audit history before removing
+            ReactionHistory::create([
+                'reaction_id' => $reaction->id,
+                'action'      => 'removed',
+                'actor_id'    => $user->id,
+                'ip_address'  => $request->ip(),
+                'user_agent'  => $request->userAgent(),
+                'created_at'  => now(),
+            ]);
+
+            // Store emoji and user_id before deletion for broadcast
+            $emojiToRemove = $reaction->emoji;
+            $userIdToRemove = $reaction->user_id;
+
+            // Soft delete the reaction
+            $reaction->delete();
+
+            // Broadcast the reaction removed event
+            broadcast(new ReactionRemoved($message, $emojiToRemove, $userIdToRemove))->toOthers();
+
+            return $this->successResponse(null, 'Reaction removed successfully');
+        });
     }
 }

@@ -624,4 +624,12 @@ class Organization extends Model
     {
         return $this->hasMany(Collaboration::class, 'brand_id');
     }
+
+    /**
+     * Get the wallet for the organization.
+     */
+    public function wallet(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(OrganizationWallet::class);
+    }
 }

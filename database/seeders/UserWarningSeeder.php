@@ -17,6 +17,7 @@ class UserWarningSeeder extends Seeder
 
         if ($users->count() < 3) {
             $this->command->warn('Not enough users to create warnings. Please run UserSeeder first.');
+
             return;
         }
 

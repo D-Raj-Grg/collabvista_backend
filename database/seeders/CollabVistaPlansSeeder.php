@@ -317,6 +317,7 @@ class CollabVistaPlansSeeder extends Seeder
 
             if (!$featureConfig) {
                 $this->command->warn("  ⚠ Feature not found: {$feature} (skipping)");
+
                 continue;
             }
 

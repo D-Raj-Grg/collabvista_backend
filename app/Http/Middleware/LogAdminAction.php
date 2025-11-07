@@ -97,6 +97,7 @@ class LogAdminAction
             // Convert route name to readable action
             // e.g., "admin.users.suspend" -> "users.suspend"
             $action = Str::after($routeName, 'admin.');
+
             return Str::replace('.', '_', $action);
         }
 
