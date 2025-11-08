@@ -87,6 +87,8 @@ class OrganizationController extends BaseApiController
     {
         $this->authorize('create', Organization::class);
 
+        // Note: Organization limit validation is handled in CreateOrganizationRequest
+
         try {
             $organization = DB::transaction(function () use ($request) {
                 /** @var \App\Models\User $user */

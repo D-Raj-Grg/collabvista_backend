@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Api\BaseApiController;
 use App\Models\Campaign;
+use App\Services\CampaignStatusService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -19,7 +20,7 @@ class CampaignController extends BaseApiController
      *
      * Get all campaigns for the authenticated brand.
      *
-     * @queryParam status string optional Filter by status (DRAFT/OPEN/IN_PROGRESS/COMPLETED/CANCELLED)
+     * @queryParam status string optional Filter by status (DRAFT/RUNNING/PAUSED/COMPLETED/CANCELLED)
      * @queryParam category string optional Filter by category
      *
      * @response 200 {
@@ -34,7 +35,7 @@ class CampaignController extends BaseApiController
      *       "budget_min": "10000.00",
      *       "budget_max": "50000.00",
      *       "deadline": "2025-12-31",
-     *       "status": "OPEN",
+     *       "status": "RUNNING",
      *       "created_at": "2025-10-19T10:00:00.000000Z"
      *     }
      *   ]
@@ -86,7 +87,7 @@ class CampaignController extends BaseApiController
      * @bodyParam budget_max number optional Maximum budget in NPR. Example: 50000
      * @bodyParam deadline date optional Campaign deadline (YYYY-MM-DD). Example: 2025-12-31
      * @bodyParam target_creators object optional Target creator criteria. Example: {"categories": ["fashion", "lifestyle"], "platforms": ["INSTAGRAM"]}
-     * @bodyParam status string optional Status (DRAFT/OPEN). Example: OPEN
+     * @bodyParam status string optional Status (DRAFT/RUNNING). Example: RUNNING
      *
      * @response 201 {
      *   "success": true,
@@ -99,7 +100,7 @@ class CampaignController extends BaseApiController
      *     "budget_min": "10000.00",
      *     "budget_max": "50000.00",
      *     "deadline": "2025-12-31",
-     *     "status": "OPEN"
+     *     "status": "RUNNING"
      *   }
      * }
      */
@@ -128,7 +129,7 @@ class CampaignController extends BaseApiController
             'budget_max'      => 'nullable|numeric|min:0|gte:budget_min',
             'deadline'        => 'nullable|date|after:today',
             'target_creators' => 'nullable|array',
-            'status'          => 'nullable|string|in:DRAFT,OPEN',
+            'status'          => 'nullable|string|in:DRAFT,RUNNING,PAUSED',
         ]);
 
         // Create campaign
@@ -143,7 +144,7 @@ class CampaignController extends BaseApiController
             'budget_max'      => $validated['budget_max'] ?? null,
             'deadline'        => $validated['deadline'] ?? null,
             'target_creators' => $validated['target_creators'] ?? null,
-            'status'          => $validated['status'] ?? 'DRAFT',
+            'status'          => $validated['status'] ?? 'RUNNING',
         ]);
 
         return $this->createdResponse($campaign, 'Campaign created successfully');
@@ -167,7 +168,11 @@ class CampaignController extends BaseApiController
      *     "budget_min": "10000.00",
      *     "budget_max": "50000.00",
      *     "deadline": "2025-12-31",
-     *     "status": "OPEN"
+     *     "status": "RUNNING",
+     *     "active_collaborations_count": 2,
+     *     "is_editable": true,
+     *     "editable_fields": ["title", "description", "category", "brief_document", "target_creators"],
+     *     "available_transitions": ["PAUSED", "CANCELLED"]
      *   }
      * }
      */
@@ -186,7 +191,14 @@ class CampaignController extends BaseApiController
             return $this->forbiddenResponse('You do not have permission to view this campaign');
         }
 
-        return $this->successResponse($campaign);
+        // Add metadata for frontend
+        $campaignData = $campaign->toArray();
+        $campaignData['active_collaborations_count'] = $campaign->getActiveCollaborationsCount();
+        $campaignData['is_editable'] = $campaign->isEditable();
+        $campaignData['editable_fields'] = $campaign->getEditableFields();
+        $campaignData['available_transitions'] = CampaignStatusService::getAvailableTransitions($campaign);
+
+        return $this->successResponse($campaignData);
     }
 
     /**
@@ -204,7 +216,7 @@ class CampaignController extends BaseApiController
      * @bodyParam budget_max number optional Maximum budget in NPR. Example: 60000
      * @bodyParam deadline date optional Campaign deadline. Example: 2025-12-31
      * @bodyParam target_creators object optional Target creator criteria
-     * @bodyParam status string optional Status. Example: OPEN
+     * @bodyParam status string optional Status. Example: RUNNING
      *
      * @response 200 {
      *   "success": true,
@@ -230,6 +242,15 @@ class CampaignController extends BaseApiController
             return $this->forbiddenResponse('You do not have permission to update this campaign');
         }
 
+        // Check if campaign is editable (terminal states cannot be edited)
+        if (!$campaign->isEditable()) {
+            return $this->errorResponse(
+                'This campaign cannot be edited. Completed and cancelled campaigns are locked.',
+                422,
+                'CAMPAIGN_NOT_EDITABLE'
+            );
+        }
+
         // Validate request
         $validated = $request->validate([
             'title'           => 'sometimes|required|string|max:255',
@@ -240,8 +261,46 @@ class CampaignController extends BaseApiController
             'budget_max'      => 'nullable|numeric|min:0|gte:budget_min',
             'deadline'        => 'nullable|date|after:today',
             'target_creators' => 'nullable|array',
-            'status'          => 'nullable|string|in:DRAFT,OPEN,IN_PROGRESS,COMPLETED,CANCELLED',
+            'status'          => 'nullable|string|in:DRAFT,RUNNING,PAUSED,COMPLETED,CANCELLED',
         ]);
+
+        // Get editable fields for this campaign
+        $editableFields = $campaign->getEditableFields();
+
+        // Check if any locked fields are being updated
+        $lockedFields = array_diff(array_keys($validated), $editableFields);
+
+        if (!empty($lockedFields)) {
+            $lockedFieldsList = implode(', ', $lockedFields);
+
+            // Special message for budget/deadline fields
+            if (array_intersect($lockedFields, ['budget_min', 'budget_max', 'deadline'])) {
+                return $this->errorResponse(
+                    "Cannot edit budget or deadline fields. This campaign has {$campaign->getActiveCollaborationsCount()} active collaboration(s) with agreed terms.",
+                    422,
+                    'FIELD_LOCKED'
+                );
+            }
+
+            return $this->errorResponse(
+                "The following fields cannot be edited: {$lockedFieldsList}",
+                422,
+                'FIELD_LOCKED'
+            );
+        }
+
+        // If status is being updated, validate the transition
+        if (isset($validated['status']) && $validated['status'] !== $campaign->status) {
+            $validation = CampaignStatusService::validateTransition($campaign, $validated['status']);
+
+            if (!$validation['success']) {
+                return $this->errorResponse(
+                    $validation['error'],
+                    422,
+                    $validation['code'] ?? 'VALIDATION_ERROR'
+                );
+            }
+        }
 
         $campaign->update($validated);
 
@@ -288,14 +347,14 @@ class CampaignController extends BaseApiController
      *
      * @urlParam uuid string required Campaign UUID. Example: 550e8400-e29b-41d4-a716-446655440000
      *
-     * @bodyParam status string required New status (DRAFT/OPEN/IN_PROGRESS/COMPLETED/CANCELLED). Example: OPEN
+     * @bodyParam status string required New status (DRAFT/RUNNING/PAUSED/COMPLETED/CANCELLED). Example: RUNNING
      *
      * @response 200 {
      *   "success": true,
      *   "message": "Campaign status updated successfully",
      *   "data": {
      *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     *     "status": "OPEN"
+     *     "status": "RUNNING"
      *   }
      * }
      */
@@ -315,10 +374,23 @@ class CampaignController extends BaseApiController
         }
 
         $validated = $request->validate([
-            'status' => 'required|string|in:DRAFT,OPEN,IN_PROGRESS,COMPLETED,CANCELLED',
+            'status' => 'required|string|in:DRAFT,RUNNING,PAUSED,COMPLETED,CANCELLED',
         ]);
 
-        $campaign->update(['status' => $validated['status']]);
+        $newStatus = $validated['status'];
+
+        // Validate status transition using CampaignStatusService
+        $validation = CampaignStatusService::validateTransition($campaign, $newStatus);
+
+        if (!$validation['success']) {
+            return $this->errorResponse(
+                $validation['error'],
+                422,
+                $validation['code'] ?? 'VALIDATION_ERROR'
+            );
+        }
+
+        $campaign->update(['status' => $newStatus]);
 
         return $this->successResponse($campaign, 'Campaign status updated successfully');
     }

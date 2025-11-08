@@ -93,18 +93,121 @@ class Campaign extends Model
     }
 
     /**
-     * Scope to filter open campaigns.
+     * Scope to filter running campaigns.
      */
-    public function scopeOpen($query)
+    public function scopeRunning($query)
     {
-        return $query->where('status', 'OPEN');
+        return $query->where('status', 'RUNNING');
     }
 
     /**
-     * Scope to filter active campaigns (OPEN or IN_PROGRESS).
+     * Scope to filter active campaigns (RUNNING).
      */
     public function scopeActive($query)
     {
-        return $query->whereIn('status', ['OPEN', 'IN_PROGRESS']);
+        return $query->where('status', 'RUNNING');
+    }
+
+    /**
+     * Scope to get active collaborations (not terminal states).
+     */
+    public function scopeActiveCollaborations($query)
+    {
+        return $query->whereIn('status', ['PENDING', 'ACCEPTED', 'IN_PROGRESS', 'DELIVERED']);
+    }
+
+    /**
+     * Check if campaign has any active collaborations.
+     */
+    public function hasActiveCollaborations(): bool
+    {
+        return $this->collaborations()
+            ->whereIn('status', ['PENDING', 'ACCEPTED', 'IN_PROGRESS', 'DELIVERED'])
+            ->exists();
+    }
+
+    /**
+     * Get count of active collaborations.
+     */
+    public function getActiveCollaborationsCount(): int
+    {
+        return $this->collaborations()
+            ->whereIn('status', ['PENDING', 'ACCEPTED', 'IN_PROGRESS', 'DELIVERED'])
+            ->count();
+    }
+
+    /**
+     * Check if campaign is editable by brands.
+     * Terminal states (COMPLETED/CANCELLED) are not editable.
+     */
+    public function isEditable(): bool
+    {
+        return !in_array($this->status, ['COMPLETED', 'CANCELLED'], true);
+    }
+
+    /**
+     * Check if campaign is in a terminal state.
+     */
+    public function isTerminal(): bool
+    {
+        return in_array($this->status, ['COMPLETED', 'CANCELLED'], true);
+    }
+
+    /**
+     * Get list of editable fields based on current status and collaborations.
+     *
+     * @return array<string>
+     */
+    public function getEditableFields(): array
+    {
+        // Terminal states: no fields editable
+        if ($this->isTerminal()) {
+            return [];
+        }
+
+        // DRAFT: all fields editable
+        if ($this->status === 'DRAFT') {
+            return [
+                'title',
+                'description',
+                'category',
+                'brief_document',
+                'budget_min',
+                'budget_max',
+                'deadline',
+                'target_creators',
+            ];
+        }
+
+        // RUNNING/PAUSED with active collaborations: budget and deadline locked
+        if (($this->status === 'RUNNING' || $this->status === 'PAUSED') && $this->hasActiveCollaborations()) {
+            return [
+                'title',
+                'description',
+                'category',
+                'brief_document',
+                'target_creators',
+            ];
+        }
+
+        // RUNNING/PAUSED without active collaborations: all fields editable
+        return [
+            'title',
+            'description',
+            'category',
+            'brief_document',
+            'budget_min',
+            'budget_max',
+            'deadline',
+            'target_creators',
+        ];
+    }
+
+    /**
+     * Check if a specific field is editable.
+     */
+    public function isFieldEditable(string $field): bool
+    {
+        return in_array($field, $this->getEditableFields(), true);
     }
 }

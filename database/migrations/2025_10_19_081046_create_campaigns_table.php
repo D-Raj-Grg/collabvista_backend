@@ -39,7 +39,7 @@ return new class () extends Migration {
             $table->json('target_creators')->nullable()->comment('Search criteria for matching creators');
 
             // Status
-            $table->enum('status', ['DRAFT', 'OPEN', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'])->default('DRAFT');
+            $table->enum('status', ['DRAFT', 'RUNNING', 'PAUSED', 'COMPLETED', 'CANCELLED'])->default('RUNNING');
 
             $table->timestamps();
             $table->softDeletes();

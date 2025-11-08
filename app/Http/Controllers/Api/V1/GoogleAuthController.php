@@ -134,7 +134,14 @@ class GoogleAuthController extends BaseApiController
 
                     // Only create default organization if user wasn't invited
                     if (!$invitationAccepted) {
-                        $defaultPlanId = Plan::whereSlug(config('constants.default_org_plan_slug'))->value('id') ?? null;
+                        // Get user-type-specific plan slug (free-creator or free-brand)
+                        // Google OAuth users default to CREATOR type
+                        $planSlugs = config('constants.default_org_plan_slug');
+                        $planSlug = is_array($planSlugs)
+                            ? ($planSlugs[$user->user_type ?? 'CREATOR'] ?? $planSlugs['default'])
+                            : $planSlugs;
+
+                        $defaultPlanId = Plan::whereSlug($planSlug)->value('id') ?? null;
 
                         /** @var \App\Models\User $user */
                         $organization = $this->organizationService->create($user, [

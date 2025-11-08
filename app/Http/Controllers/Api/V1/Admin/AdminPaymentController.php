@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Api\BaseApiController;
+use App\Http\Resources\Admin\PaymentResource;
+use App\Http\Resources\Admin\PayoutResource;
 use App\Mail\PaymentRefundedNotification;
 use App\Mail\PayoutApprovedNotification;
 use App\Mail\PayoutProcessedNotification;
@@ -42,19 +44,41 @@ class AdminPaymentController extends BaseApiController
     {
         $query = Payment::with(['user', 'organization', 'collaboration']);
 
-        // Filter by type (escrow/payout/refund)
+        // Filter by transaction_type (frontend sends this parameter)
+        if ($request->has('transaction_type')) {
+            $query->where('payment_type', strtoupper($request->transaction_type));
+        }
+        // Backwards compatibility for 'type' parameter
         if ($request->has('type')) {
             $query->where('payment_type', strtoupper($request->type));
         }
 
         // Filter by status
         if ($request->has('status')) {
-            $query->where('status', strtoupper($request->status));
+            $query->where('status', strtolower($request->status));
         }
 
-        // Filter by gateway
+        // Filter by payment_gateway (frontend sends this parameter)
+        if ($request->has('payment_gateway')) {
+            $query->where('gateway', strtolower($request->payment_gateway));
+        }
+        // Backwards compatibility for 'gateway' parameter
         if ($request->has('gateway')) {
             $query->where('gateway', strtolower($request->gateway));
+        }
+
+        // Search by transaction ID or user
+        if ($request->has('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('uuid', 'like', "%{$search}%")
+                    ->orWhere('gateway_transaction_id', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%")
+                            ->orWhere('username', 'like', "%{$search}%");
+                    });
+            });
         }
 
         // Filter by date range
@@ -76,17 +100,31 @@ class AdminPaymentController extends BaseApiController
         $perPage = $request->input('per_page', 20);
         $payments = $query->orderBy('created_at', 'desc')->paginate($perPage);
 
-        // Add statistics to meta
-        $statistics = [
-            'total_count'     => Payment::count(),
-            'total_amount'    => Payment::sum('amount'),
-            'completed_count' => Payment::where('status', 'RELEASED')->count(),
-            'escrowed_count'  => Payment::where('status', 'ESCROWED')->count(),
-            'refunded_count'  => Payment::where('status', 'REFUNDED')->count(),
-            'pending_count'   => Payment::where('status', 'PENDING')->count(),
+        // Transform payments using PaymentResource
+        $transformedPayments = PaymentResource::collection($payments);
+
+        // Build paginated response
+        $response = [
+            'data'         => $transformedPayments,
+            'current_page' => $payments->currentPage(),
+            'last_page'    => $payments->lastPage(),
+            'per_page'     => $payments->perPage(),
+            'total'        => $payments->total(),
+            'from'         => $payments->firstItem(),
+            'to'           => $payments->lastItem(),
         ];
 
-        return $this->successResponse($payments->toArray() + ['statistics' => $statistics]);
+        // Add statistics to meta
+        $response['statistics'] = [
+            'total_count'     => Payment::count(),
+            'total_amount'    => Payment::sum('amount'),
+            'completed_count' => Payment::where('status', 'completed')->count(),
+            'escrowed_count'  => Payment::where('status', 'completed')->where('payment_type', 'ESCROW')->count(),
+            'refunded_count'  => Payment::where('status', 'refunded')->count(),
+            'pending_count'   => Payment::where('status', 'pending')->count(),
+        ];
+
+        return $this->successResponse($response);
     }
 
     /**
@@ -98,13 +136,11 @@ class AdminPaymentController extends BaseApiController
             ->with(['user', 'organization', 'collaboration'])
             ->firstOrFail();
 
-        // Get status change timeline from metadata if available
-        $timeline = $payment->metadata['status_changes'] ?? [];
+        // Transform payment using PaymentResource
+        $transformedPayment = new PaymentResource($payment);
 
-        return $this->successResponse([
-            'payment'  => $payment,
-            'timeline' => $timeline,
-        ]);
+        // Frontend expects the payment data directly, not wrapped in 'payment' key
+        return $this->successResponse($transformedPayment);
     }
 
     /**
@@ -112,7 +148,7 @@ class AdminPaymentController extends BaseApiController
      */
     public function payouts(Request $request): JsonResponse
     {
-        $query = PayoutRequest::with(['user']);
+        $query = PayoutRequest::with(['user', 'approver']);
 
         if ($request->has('status')) {
             $query->where('status', strtoupper($request->status));
@@ -121,7 +157,21 @@ class AdminPaymentController extends BaseApiController
         $perPage = $request->input('per_page', 20);
         $payouts = $query->orderBy('created_at', 'desc')->paginate($perPage);
 
-        return $this->successResponse($payouts);
+        // Transform payouts using PayoutResource
+        $transformedPayouts = PayoutResource::collection($payouts);
+
+        // Build paginated response
+        $response = [
+            'data'         => $transformedPayouts,
+            'current_page' => $payouts->currentPage(),
+            'last_page'    => $payouts->lastPage(),
+            'per_page'     => $payouts->perPage(),
+            'total'        => $payouts->total(),
+            'from'         => $payouts->firstItem(),
+            'to'           => $payouts->lastItem(),
+        ];
+
+        return $this->successResponse($response);
     }
 
     /**
@@ -129,9 +179,14 @@ class AdminPaymentController extends BaseApiController
      */
     public function showPayout(string $uuid): JsonResponse
     {
-        $payout = PayoutRequest::where('uuid', $uuid)->with(['user'])->firstOrFail();
+        $payout = PayoutRequest::where('uuid', $uuid)
+            ->with(['user', 'approver', 'payment'])
+            ->firstOrFail();
 
-        return $this->successResponse($payout);
+        // Transform payout using PayoutResource
+        $transformedPayout = new PayoutResource($payout);
+
+        return $this->successResponse($transformedPayout);
     }
 
     /**
@@ -173,7 +228,10 @@ class AdminPaymentController extends BaseApiController
         // Send email notification to creator
         Mail::to($payout->user->email)->queue(new PayoutApprovedNotification($payout));
 
-        return $this->successResponse($payout, 'Payout approved successfully');
+        // Reload relationships and transform
+        $payout->load(['user', 'approver']);
+
+        return $this->successResponse(new PayoutResource($payout), 'Payout approved successfully');
     }
 
     /**
@@ -226,7 +284,10 @@ class AdminPaymentController extends BaseApiController
             // Send email notification to creator
             Mail::to($payout->user->email)->queue(new PayoutRejectedNotification($payout, $request->admin_note));
 
-            return $this->successResponse($payout, 'Payout rejected and amount refunded to wallet');
+            // Reload relationships and transform
+            $payout->load(['user', 'approver']);
+
+            return $this->successResponse(new PayoutResource($payout), 'Payout rejected and amount refunded to wallet');
         });
     }
 
@@ -259,7 +320,10 @@ class AdminPaymentController extends BaseApiController
         // Send email notification to creator
         Mail::to($payout->user->email)->queue(new PayoutProcessedNotification($payout));
 
-        return $this->successResponse($payout, 'Payout marked as completed');
+        // Reload relationships and transform
+        $payout->load(['user', 'approver']);
+
+        return $this->successResponse(new PayoutResource($payout), 'Payout marked as completed');
     }
 
     /**

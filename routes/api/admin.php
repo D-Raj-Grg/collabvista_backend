@@ -8,7 +8,10 @@ use App\Http\Controllers\Api\V1\Admin\AdminModerationController;
 use App\Http\Controllers\Api\V1\Admin\AdminPaymentController;
 use App\Http\Controllers\Api\V1\Admin\AdminPlanController;
 use App\Http\Controllers\Api\V1\Admin\AdminPlanLimitController;
+use App\Http\Controllers\Api\V1\Admin\AdminUserActivityController;
 use App\Http\Controllers\Api\V1\Admin\AdminUserController;
+use App\Http\Controllers\Api\V1\Admin\AdminUserFinancialController;
+use App\Http\Controllers\Api\V1\Admin\AdminUserHistoryController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,10 +29,30 @@ Route::middleware(['auth:sanctum', 'admin', 'App\Http\Middleware\RateLimitHeader
     Route::middleware('throttle:api')->group(function (): void {
         Route::get('/users', [AdminUserController::class, 'index']);
         Route::get('/users/{uuid}', [AdminUserController::class, 'show']);
+        Route::patch('/users/{uuid}', [AdminUserController::class, 'update']);
         Route::patch('/users/{uuid}/suspend', [AdminUserController::class, 'suspend']);
         Route::patch('/users/{uuid}/unsuspend', [AdminUserController::class, 'unsuspend']);
         Route::patch('/users/{uuid}/verify', [AdminUserController::class, 'verify']);
+        Route::post('/users/{uuid}/send-password-reset', [AdminUserController::class, 'sendPasswordResetLink']);
+        Route::post('/users/{uuid}/reset-password', [AdminUserController::class, 'resetPassword']);
         Route::delete('/users/{uuid}', [AdminUserController::class, 'destroy']);
+
+        // User Financial Data
+        Route::get('/users/{uuid}/financial-summary', [AdminUserFinancialController::class, 'financialSummary']);
+        Route::get('/users/{uuid}/wallet-transactions', [AdminUserFinancialController::class, 'walletTransactions']);
+        Route::get('/users/{uuid}/payout-requests', [AdminUserFinancialController::class, 'payoutRequests']);
+
+        // User Activity Data
+        Route::get('/users/{uuid}/collaboration-stats', [AdminUserActivityController::class, 'collaborationStats']);
+        Route::get('/users/{uuid}/collaborations', [AdminUserActivityController::class, 'collaborations']);
+        Route::get('/users/{uuid}/services', [AdminUserActivityController::class, 'services']);
+        Route::get('/users/{uuid}/campaigns', [AdminUserActivityController::class, 'campaigns']);
+        Route::get('/users/{uuid}/activity-timeline', [AdminUserActivityController::class, 'activityTimeline']);
+        Route::get('/users/{uuid}/messages-overview', [AdminUserActivityController::class, 'messagesOverview']);
+
+        // User History Data
+        Route::get('/users/{uuid}/username-history', [AdminUserHistoryController::class, 'usernameHistory']);
+        Route::get('/users/{uuid}/audit-logs', [AdminUserHistoryController::class, 'auditLogs']);
     });
 
     // Payment Management
@@ -72,6 +95,10 @@ Route::middleware(['auth:sanctum', 'admin', 'App\Http\Middleware\RateLimitHeader
         Route::get('/metrics/revenue', [AdminMetricsController::class, 'revenue']);
         Route::get('/metrics/collaborations', [AdminMetricsController::class, 'collaborations']);
         Route::get('/metrics/platform-health', [AdminMetricsController::class, 'platformHealth']);
+        Route::get('/metrics/user-acquisition-funnel', [AdminMetricsController::class, 'userAcquisitionFunnel']);
+        Route::get('/metrics/collaboration-funnel', [AdminMetricsController::class, 'collaborationFunnel']);
+        Route::get('/metrics/top-creators', [AdminMetricsController::class, 'topCreators']);
+        Route::get('/metrics/top-brands', [AdminMetricsController::class, 'topBrands']);
     });
 
     // Plan Management

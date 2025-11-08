@@ -16,6 +16,7 @@ class CreateOrganizationRequest extends FormRequest
 
     /**
      * Configure the validator instance.
+     * Checks plan-based organization limits.
      *
      * @param \Illuminate\Validation\Validator $validator
      */
@@ -29,34 +30,40 @@ class CreateOrganizationRequest extends FormRequest
                 return;
             }
 
-            // If plan_id is not provided or is the free plan, check the limit
-            $planId = $this->input('plan_id');
-            $isFreeOrDefault = false;
+            // Check if user has reached their organization limit based on current plan
+            if (!$user->canCreateNewOrganization()) {
+                $ownedCount = $user->ownedOrganizations()->count();
+                $currentPlan = $user->getCurrentPlan();
+                $limit = $currentPlan ? $currentPlan->getLimit('organizations') : 1;
 
-            if (!$planId) {
-                // No plan specified, will default to free
-                $isFreeOrDefault = true;
-            } else {
-                $plan = \App\Models\Plan::find($planId);
-                if ($plan instanceof \App\Models\Plan && $plan->slug === 'free') {
+                // If trying to create a free org, show free-specific message
+                $planId = $this->input('plan_id');
+                $isFreeOrDefault = false;
+
+                if (!$planId) {
                     $isFreeOrDefault = true;
+                } else {
+                    $plan = \App\Models\Plan::find($planId);
+                    if ($plan instanceof \App\Models\Plan && $plan->slug === 'free') {
+                        $isFreeOrDefault = true;
+                    }
                 }
-            }
 
-            if ($isFreeOrDefault) {
-                // Check if user already has a free organization
-                $freeOrgCount = $user->ownedOrganizations()
-                    ->whereHas('plans', function ($query): void {
-                        $query->where('slug', 'free')
-                            ->where('status', 'active')
-                            ->where('is_revoked', false);
-                    })
-                    ->count();
-
-                if ($freeOrgCount >= 1) {
+                if ($isFreeOrDefault) {
                     $validator->errors()->add(
                         'plan_id',
                         'You already have a free organization. Please upgrade your existing organization or choose a paid plan.'
+                    );
+                } else {
+                    $validator->errors()->add(
+                        'plan_id',
+                        sprintf(
+                            'Organization limit reached (%d/%s). Your %s plan allows %s organizations. Please upgrade to create more.',
+                            $ownedCount,
+                            $limit === -1 ? 'unlimited' : $limit,
+                            $currentPlan?->name ?? 'Free',
+                            $limit === -1 ? 'unlimited' : $limit
+                        )
                     );
                 }
             }

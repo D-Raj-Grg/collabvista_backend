@@ -59,7 +59,14 @@ class CreateWaitlistUserAccountJob implements ShouldQueue
                 $user->save();
 
                 // Create default organization and workspace
-                $defaultPlanId = Plan::whereSlug(config('constants.default_org_plan_slug'))->value('id') ?? null;
+                // Get user-type-specific plan slug (free-creator or free-brand)
+                // Waitlist users default to CREATOR type
+                $planSlugs = config('constants.default_org_plan_slug');
+                $planSlug = is_array($planSlugs)
+                    ? ($planSlugs[$user->user_type ?? 'CREATOR'] ?? $planSlugs['default'])
+                    : $planSlugs;
+
+                $defaultPlanId = Plan::whereSlug($planSlug)->value('id') ?? null;
 
                 $organizationService = app(OrganizationService::class);
                 $workspaceService = app(WorkspaceService::class);

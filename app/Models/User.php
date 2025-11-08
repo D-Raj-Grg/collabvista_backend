@@ -87,6 +87,7 @@ class User extends Authenticatable
     protected $appends = [
         'current_organization_uuid',
         'current_workspace_uuid',
+        'display_username',
     ];
 
     /**
@@ -598,5 +599,22 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->user_type === 'ADMIN';
+    }
+
+    /**
+     * Get the user's current plan (highest priority plan across all owned organizations).
+     */
+    public function getCurrentPlan(): ?Plan
+    {
+        $currentPlan = null;
+
+        foreach ($this->ownedOrganizations as $org) {
+            $plan = $org->getCurrentPlan();
+            if ($plan && (!$currentPlan || $plan->priority > $currentPlan->priority)) {
+                $currentPlan = $plan;
+            }
+        }
+
+        return $currentPlan;
     }
 }

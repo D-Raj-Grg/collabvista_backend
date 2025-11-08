@@ -55,7 +55,10 @@ class AdminUserController extends BaseApiController
     public function show(string $uuid): JsonResponse
     {
         $user = User::where('uuid', $uuid)
-            ->with(['accessibleOrganizations', 'creatorProfile', 'accessibleOrganizations.brandProfile'])
+            ->with([
+                'accessibleOrganizations',
+                'creatorProfile',
+            ])
             ->firstOrFail();
 
         return $this->successResponse($user);
@@ -131,5 +134,69 @@ class AdminUserController extends BaseApiController
         $user->delete();
 
         return $this->successResponse(null, 'User deleted successfully');
+    }
+
+    /**
+     * Update user details.
+     */
+    public function update(string $uuid, Request $request): JsonResponse
+    {
+        $user = User::where('uuid', $uuid)->firstOrFail();
+
+        $validated = $request->validate([
+            'first_name' => 'sometimes|string|max:255',
+            'last_name'  => 'sometimes|string|max:255',
+            'email'      => 'sometimes|email|unique:users,email,' . $user->id,
+            'username'   => [
+                'sometimes',
+                'string',
+                'max:30',
+                'min:3',
+                'regex:/^[a-zA-Z0-9_]+$/',
+                'unique:users,username,' . $user->id,
+            ],
+            'user_type' => 'sometimes|in:CREATOR,BRAND,ADMIN',
+        ]);
+
+        $user->update($validated);
+
+        return $this->successResponse($user, 'User updated successfully');
+    }
+
+    /**
+     * Send password reset link.
+     */
+    public function sendPasswordResetLink(string $uuid): JsonResponse
+    {
+        $user = User::where('uuid', $uuid)->firstOrFail();
+
+        // Generate password reset token
+        $token = app('auth.password.broker')->createToken($user);
+
+        // Send password reset email
+        $user->sendPasswordResetNotification($token);
+
+        return $this->successResponse(null, 'Password reset link sent successfully');
+    }
+
+    /**
+     * Reset user password manually.
+     */
+    public function resetPassword(string $uuid, Request $request): JsonResponse
+    {
+        $request->validate([
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        $user = User::where('uuid', $uuid)->firstOrFail();
+
+        $user->update([
+            'password' => bcrypt($request->password),
+        ]);
+
+        // Optionally notify user
+        // Mail::to($user->email)->queue(new PasswordChangedNotification($user));
+
+        return $this->successResponse(null, 'Password reset successfully');
     }
 }

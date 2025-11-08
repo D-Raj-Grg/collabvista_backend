@@ -173,7 +173,13 @@ class AuthController extends BaseApiController
             // Only create default organization if user wasn't invited to one
 
             if (!$invitationAccepted) {
-                $defaultPlanId = Plan::whereSlug(config('constants.default_org_plan_slug'))->value('id') ?? null;
+                // Get user-type-specific plan slug (free-creator or free-brand)
+                $planSlugs = config('constants.default_org_plan_slug');
+                $planSlug = is_array($planSlugs)
+                    ? ($planSlugs[$request->user_type] ?? $planSlugs['default'])
+                    : $planSlugs;
+
+                $defaultPlanId = Plan::whereSlug($planSlug)->value('id') ?? null;
 
                 // Generate organization name based on user type
                 $orgName = $request->user_type === 'CREATOR'

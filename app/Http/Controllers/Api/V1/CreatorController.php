@@ -265,9 +265,9 @@ class CreatorController extends BaseApiController
     /**
      * Get public creator profile.
      *
-     * Get a single creator's public profile by UUID or organization slug.
+     * Get a single creator's public profile by username, UUID, or organization slug.
      *
-     * @urlParam uuid string required Creator profile UUID or organization slug. Example: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam identifier string required Creator username, profile UUID, or organization slug. Example: johndoe or 550e8400-e29b-41d4-a716-446655440000
      *
      * @response 200 {
      *   "success": true,
@@ -285,8 +285,17 @@ class CreatorController extends BaseApiController
      */
     public function showPublic(string $identifier): JsonResponse
     {
-        // Try to find by UUID first, then by organization slug
-        $profile = CreatorProfile::where('uuid', $identifier)
+        // Check if identifier is a valid UUID format
+        $isUuid = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $identifier);
+
+        // Build query: try UUID (if valid format), then username, then organization slug
+        $profile = CreatorProfile::query()
+            ->when($isUuid, function ($query) use ($identifier) {
+                $query->where('uuid', $identifier);
+            })
+            ->orWhereHas('user', function ($q) use ($identifier): void {
+                $q->where('username', $identifier);
+            })
             ->orWhereHas('organization', function ($q) use ($identifier): void {
                 $q->where('slug', $identifier);
             })

@@ -473,11 +473,20 @@ class AdminCollaborationController extends BaseApiController
             ->whereYear('resolved_at', now()->year)
             ->count();
 
-        // Average resolution time in hours
-        $avgResolutionTime = Collaboration::whereNotNull('resolved_at')
-            ->whereNotNull('disputed_at')
-            ->selectRaw('AVG(TIMESTAMPDIFF(HOUR, disputed_at, resolved_at)) as avg_hours')
-            ->value('avg_hours') ?? 0;
+        // Average resolution time in hours (support both MySQL and PostgreSQL)
+        $driver = DB::connection()->getDriverName();
+        if ($driver === 'pgsql') {
+            $avgResolutionTime = Collaboration::whereNotNull('resolved_at')
+                ->whereNotNull('disputed_at')
+                ->selectRaw('AVG(EXTRACT(EPOCH FROM (resolved_at - disputed_at)) / 3600) as avg_hours')
+                ->value('avg_hours') ?? 0;
+        } else {
+            // MySQL
+            $avgResolutionTime = Collaboration::whereNotNull('resolved_at')
+                ->whereNotNull('disputed_at')
+                ->selectRaw('AVG(TIMESTAMPDIFF(HOUR, disputed_at, resolved_at)) as avg_hours')
+                ->value('avg_hours') ?? 0;
+        }
 
         // Resolution type distribution
         $resolutionDistribution = Collaboration::whereNotNull('resolution_type')

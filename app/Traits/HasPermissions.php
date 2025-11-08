@@ -249,20 +249,30 @@ trait HasPermissions
 
     /**
      * Check if the user can create a new organization.
-     * Users can only have 1 free organization.
+     * Enforces plan-based organization limits (Free: 1, Pro: 2, Business: 10, Early Bird: unlimited).
      */
     public function canCreateNewOrganization(): bool
     {
-        // Count how many free plan organizations the user owns
-        $freeOrgCount = $this->ownedOrganizations()
-            ->whereHas('plans', function ($query): void {
-                $query->where('slug', 'free')
-                    ->where('status', 'active')
-                    ->where('is_revoked', false);
-            })
-            ->count();
+        // Count total owned organizations
+        $ownedOrgCount = $this->ownedOrganizations()->count();
 
-        // Users can create org if they don't have a free org (they can upgrade it or buy paid)
-        return $freeOrgCount < 1;
+        // Get current plan (highest priority plan across all owned organizations)
+        $currentPlan = $this->getCurrentPlan();
+
+        // If no plan found, allow 1 free organization (fallback for edge cases)
+        if (!$currentPlan) {
+            return $ownedOrgCount < 1;
+        }
+
+        // Get organization limit from plan features
+        $orgLimit = $currentPlan->getLimit('organizations');
+
+        // If unlimited (-1) or null (feature not defined), allow creation
+        if ($orgLimit === null || $orgLimit === -1) {
+            return true;
+        }
+
+        // Check if user is under their plan's organization limit
+        return $ownedOrgCount < $orgLimit;
     }
 }

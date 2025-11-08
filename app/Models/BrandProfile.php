@@ -52,7 +52,7 @@ class BrandProfile extends Model
         'goals'                        => 'array',
         'preferred_creator_categories' => 'array',
         'verified'                     => 'boolean',
-        'rating_avg'                   => 'decimal:2',
+        'rating_avg'                   => 'float',
         'total_collaborations'         => 'integer',
         'total_reviews'                => 'integer',
     ];

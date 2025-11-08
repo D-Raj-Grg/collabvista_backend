@@ -61,7 +61,7 @@ class CreatorProfile extends Model
         'content_samples'      => 'array',
         'hourly_rate'          => 'decimal:2',
         'project_rate'         => 'decimal:2',
-        'rating_avg'           => 'decimal:2',
+        'rating_avg'           => 'float',
         'total_collaborations' => 'integer',
         'total_reviews'        => 'integer',
     ];
