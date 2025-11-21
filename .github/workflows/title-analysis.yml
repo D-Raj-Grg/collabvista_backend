@@ -8,7 +8,7 @@ jobs:
   PR-TITLE:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: PR Title Check
         uses: naveenk1223/action-pr-title@master
         with:
